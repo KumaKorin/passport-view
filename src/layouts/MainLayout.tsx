@@ -1,0 +1,33 @@
+import styled from '@emotion/styled'
+import { Container } from '@ui/Container'
+import Footer from '@widgets/common/Footer'
+import Header from '@widgets/common/Header'
+import type { ReactNode } from 'react'
+
+interface MainLayoutProps {
+    children?: ReactNode
+}
+
+const MainLayout = ({ children }: MainLayoutProps) => {
+    return (
+        <MainLayoutWrapper>
+            <Header />
+            <Container>{children}</Container>
+            <FooterWrapper>
+                <Footer />
+            </FooterWrapper>
+        </MainLayoutWrapper>
+    )
+}
+
+export default MainLayout
+
+const MainLayoutWrapper = styled.main`
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+`
+
+const FooterWrapper = styled.div`
+    margin-top: auto;
+`

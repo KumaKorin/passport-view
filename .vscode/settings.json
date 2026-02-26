@@ -1,0 +1,30 @@
+{
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true,
+    "files.associations": {
+        "bun.lock": "plaintext",
+        "pnpm-lock.yaml": "plaintext",
+        "package-lock.json": "plaintext",
+        "yarn.lock": "plaintext"
+    },
+    "editor.codeActionsOnSave": {
+        "source.fixAll.eslint": "explicit",
+        "source.organizeImports": "explicit"
+    },
+
+    "typescript.tsdk": "node_modules\\typescript\\lib",
+
+    "editor.suggestSelection": "first",
+    "editor.quickSuggestions": {
+        "other": true,
+        "comments": false,
+        "strings": false
+    },
+    "editor.suggestOnTriggerCharacters": true,
+
+    "typescript.suggest.autoImports": true,
+    "javascript.suggest.autoImports": true,
+
+    "typescript.preferences.importModuleSpecifier": "non-relative",
+    "javascript.preferences.importModuleSpecifier": "non-relative"
+}

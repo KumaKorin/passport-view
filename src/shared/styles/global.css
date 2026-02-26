@@ -1,0 +1,97 @@
+:root {
+    /* 主要颜色 */
+    --color-primary: hsl(23.1, 82.08%, 58.43%);
+    --color-primary-500: var(--color-primary);
+    --color-primary-700: hsl(17.47, 88.35%, 40.39%);
+    --color-primary-hover: hsl(20.54, 90.24%, 48.24%);
+    --color-primary-light: hsl(18.46, 76.47%, 96.67%);
+    --color-primary-selected: hsl(20.77, 100%, 94.9%);
+
+    /* 主题色渐变 */
+    --color-gradient-primary: linear-gradient(135deg, var(--color-primary-500), var(--color-primary-700));
+
+    /* 通用颜色 */
+    --color-emphasis: hsl(17.47, 88.35%, 40.39%);
+    --color-success: hsl(160.12, 84.08%, 39.41%);
+    --color-success-hover: hsl(161.38, 93.55%, 30.39%);
+    --color-danger: hsl(0, 84.24%, 60.2%);
+    --color-danger-hover: hsl(0, 72.22%, 50.59%);
+
+    /* 两色模式颜色 */
+    --color-l-base-0: hsl(0, 0%, 100%);
+    --color-l-base-50: hsl(240, 4.76%, 95.88%);
+    --color-l-base-100: hsl(240, 4.76%, 95.88%);
+    --color-l-base-200: hsl(20, 5.88%, 90%);
+    --color-l-base-400: hsl(240, 5.03%, 64.9%);
+    --color-l-base-500: hsl(25, 5.26%, 44.71%);
+    --color-l-base-800: hsl(240, 5.26%, 26.08%);
+    --color-l-base-900: hsl(240, 3.7%, 15.88%);
+    --color-l-base-950: hsl(240, 5.88%, 10%);
+    --color-l-base-950-alt: hsl(12, 6.49%, 15.1%);
+
+    /* 通用字体大小 */
+    --font-size-regular: 16px;
+    --font-size-small: 14px;
+    --font-size-medium: 18px;
+    --font-size-large: 24px;
+    --font-size-xlarge: 32px;
+    --font-size-2xlarge: 48px;
+
+    /* 通用字体Fallback */
+    --font-family-sans: 'pingfang', 'misans', 'Microsoft Yahei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --font-family-monospace: 'Courier New', Courier, monospace;
+
+    /* 通用字重 */
+    --font-weight-heavy: 700;
+    --font-weight-bold: 600;
+    --font-weight-normal: 400;
+    --font-weight-light: 300;
+    --font-weight-thin: 200;
+}
+
+body {
+    /* 亮色模式下变量 */
+    --color-bg: var(--color-l-base-100);
+    --color-header-bg: var(--color-l-base-0);
+    --color-footer-bg: var(--color-l-base-0);
+
+    --color-font-regular: var(--color-l-base-800);
+    --color-font-secondary: var(--color-l-base-800);
+    --color-font-emphasis: var(--color-emphasis);
+    --color-font-black: var(--color-l-base-900);
+
+    --color-card-bg: var(--color-l-base-0);
+    --color-card-border: var(--color-l-base-200);
+    --color-card-text: var(--color-l-base-800);
+
+    --color-card-secondary-bg: var(--color-l-base-100);
+    --color-card-secondary-border: var(--color-l-base-400);
+    --color-card-secondary-text: var(--color-l-base-800);
+
+    --color-shadow: rgba(0, 0, 0, 0.1);
+
+    /* 按钮颜色 */
+    --btn-gradient-bg: var(--color-gradient-primary);
+
+    --btn-primary-bg: var(--color-primary);
+    --btn-primary-text: var(--color-l-base-0);
+
+    --btn-secondary-bg: var(--color-l-base-100);
+    --btn-secondary-border: var(--color-l-base-400);
+    --btn-secondary-text: var(--color-l-base-800);
+
+    --btn-disabled-bg: var(--color-l-base-200);
+    --btn-disabled-text: var(--color-l-base-400);
+}
+
+/* body [data-theme='dark'] {
+} */
+
+body {
+    background-color: var(--color-bg);
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-family-sans);
+}
