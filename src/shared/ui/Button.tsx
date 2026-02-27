@@ -1,12 +1,15 @@
 import styled from '@emotion/styled'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { Link } from 'react-router'
+
+type ButtonVariant = 'primary' | 'secondary' | 'gradient'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-    variant: 'primary' | 'secondary' | 'gradient'
+    variant: ButtonVariant
     children: ReactNode
 }
 
-const Button = ({ variant = 'primary', children, ...rest }: ButtonProps) => {
+export const Button = ({ variant = 'primary', children, ...rest }: ButtonProps) => {
     return (
         <StyledButton variant={variant} {...rest}>
             {children}
@@ -14,7 +17,19 @@ const Button = ({ variant = 'primary', children, ...rest }: ButtonProps) => {
     )
 }
 
-export default Button
+interface LinkButtonProps extends ButtonProps {
+    to: string
+}
+
+export const LinkButton = ({ variant = 'primary', to, children, ...rest }: LinkButtonProps) => {
+    return (
+        <Link to={to}>
+            <StyledButton variant={variant} {...rest}>
+                {children}
+            </StyledButton>
+        </Link>
+    )
+}
 
 const StyledButton = styled.button<{ variant: string }>`
     padding: 10px 30px;
@@ -28,15 +43,23 @@ const StyledButton = styled.button<{ variant: string }>`
     ${({ variant }) =>
         variant === 'gradient' &&
         `
-      background: var(--btn-gradient-bg);
-      color: white;
+    background: var(--btn-gradient-bg);
+    color: white;
+    :hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transform: scale(1.02);
+    }
     `}
 
     ${({ variant }) =>
         variant === 'primary' &&
         `
-      background: var(--btn-primary-bg);
-      color: var(--btn-primary-text);
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    :hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transform: scale(1.02);
+    }
     `}
 
     ${({ variant }) =>
@@ -45,5 +68,9 @@ const StyledButton = styled.button<{ variant: string }>`
       background: transparent;
       color: var(--btn-secondary-text);
       border: 2px solid var(--btn-secondary-border);
+        :hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: scale(1.02);
+        }
     `}
 `

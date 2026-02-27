@@ -1,5 +1,5 @@
 import styled from '@emotion/styled'
-import Button from '@ui/Button'
+import { LinkButton } from '@ui/Button'
 
 const LandingHero = () => {
     return (
@@ -11,8 +11,12 @@ const LandingHero = () => {
                     安全，可信的 MIAOMC 统一鉴权服务，使用统一控制台来管理您的身份。
                 </LandingHeroDescription>
                 <ButtonGroup>
-                    <Button variant="gradient">开始使用</Button>
-                    <Button variant="secondary">关于服务</Button>
+                    <LinkButton variant="gradient" to="/dashboard">
+                        开始使用
+                    </LinkButton>
+                    <LinkButton variant="secondary" to="/about">
+                        关于服务
+                    </LinkButton>
                 </ButtonGroup>
             </LandingHeroContent>
         </LandingHeroWrapper>
@@ -22,11 +26,12 @@ const LandingHero = () => {
 export default LandingHero
 
 const LandingHeroWrapper = styled.section`
+    user-select: none;
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
-    height: calc(100vh - 140px);
+    flex: 1;
 `
 
 const LandingHeroContent = styled.div`
@@ -59,7 +64,7 @@ const LandingHeroDescription = styled.p`
 `
 
 const ButtonGroup = styled.div`
-    margin-top: 24px;
+    margin-top: 32px;
     display: flex;
     gap: 72px;
     justify-content: center;

@@ -1,7 +1,8 @@
-import LandingPage from '@pages/Landing'
+import { appRouter } from '@routes/MainRoute'
+import { RouterProvider } from 'react-router'
 
 const App = () => {
-    return <LandingPage />
+    return <RouterProvider router={appRouter} />
 }
 
 export default App

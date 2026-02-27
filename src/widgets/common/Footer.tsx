@@ -15,6 +15,7 @@ const Footer = () => {
 export default Footer
 
 const FooterWrapper = styled.footer`
+    user-select: none;
     height: 50px;
     width: 100%;
     background-color: var(--color-footer-bg);

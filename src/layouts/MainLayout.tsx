@@ -12,7 +12,7 @@ const MainLayout = ({ children }: MainLayoutProps) => {
     return (
         <MainLayoutWrapper>
             <Header />
-            <Container>{children}</Container>
+            <LayoutContainer>{children}</LayoutContainer>
             <FooterWrapper>
                 <Footer />
             </FooterWrapper>
@@ -30,4 +30,14 @@ const MainLayoutWrapper = styled.main`
 
 const FooterWrapper = styled.div`
     margin-top: auto;
+`
+
+const LayoutContainer = styled(Container)`
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+
+    & > * {
+        width: 100%;
+    }
 `

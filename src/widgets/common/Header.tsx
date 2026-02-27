@@ -22,6 +22,7 @@ const Header = () => {
 export default Header
 
 const HeaderWrapper = styled.div`
+    user-select: none;
     height: 75px;
     width: 100%;
     background-color: var(--color-header-bg);
@@ -43,9 +44,9 @@ const HeaderLogo = styled.div`
     color: var(--color-font-secondary);
 
     .logo {
-        font-size: var(--font-size-medium);
-        color: var(--color-font-weight);
-        font-weight: var(--font-weight-bold);
+        font-size: var(--font-size-large);
+        color: var(--color-font-black);
+        font-weight: var(--font-weight-heavy);
         margin-right: 6px;
     }
 `
@@ -59,5 +60,11 @@ const HeaderItems = styled.div`
         padding: 0;
         margin: 0;
         gap: 30px;
+        li {
+            :hover {
+                cursor: pointer;
+            }
+            font-weight: var(--font-weight-normal);
+        }
     }
 `
