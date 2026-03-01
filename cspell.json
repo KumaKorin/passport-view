@@ -11,5 +11,13 @@
         ".gitignore",
         "cspell.json"
     ],
-    "words": ["Beian", "MIAOMC", "misans", "pingfang", "xlarge", "Yahei"]
+    "words": [
+        "Beian",
+        "MIAOMC",
+        "misans",
+        "pingfang",
+        "titlebg",
+        "xlarge",
+        "Yahei"
+    ]
 }

@@ -19,15 +19,15 @@
 
     /* 两色模式颜色 */
     --color-l-base-0: hsl(0, 0%, 100%);
-    --color-l-base-50: hsl(240, 4.76%, 95.88%);
-    --color-l-base-100: hsl(240, 4.76%, 95.88%);
-    --color-l-base-200: hsl(20, 5.88%, 90%);
-    --color-l-base-400: hsl(240, 5.03%, 64.9%);
-    --color-l-base-500: hsl(25, 5.26%, 44.71%);
+    --color-l-base-50: hsl(240, 4%, 97%);
+    --color-l-base-100: hsl(240, 4%, 95%);
+    --color-l-base-200: hsl(240, 4%, 92%);
+    --color-l-base-300: hsl(240, 4%, 88%);
+    --color-l-base-400: hsl(240, 5%, 70%);
+    --color-l-base-500: hsl(240, 4%, 45%);
     --color-l-base-800: hsl(240, 5.26%, 26.08%);
     --color-l-base-900: hsl(240, 3.7%, 15.88%);
     --color-l-base-950: hsl(240, 5.88%, 10%);
-    --color-l-base-950-alt: hsl(12, 6.49%, 15.1%);
 
     /* 通用字体大小 */
     --font-size-regular: 16px;
@@ -42,12 +42,9 @@
     --font-family-monospace: 'Courier New', Courier, monospace;
 
     /* 通用字重 */
-    --font-weight-heavy: 700;
-    --font-weight-bold: 600;
-    --font-weight-medium: 500;
-    --font-weight-normal: 400;
+    --font-weight-bold: 700;
+    --font-weight-regular: 400;
     --font-weight-light: 300;
-    --font-weight-thin: 200;
 }
 
 body {
@@ -57,7 +54,7 @@ body {
     --color-footer-bg: var(--color-l-base-0);
 
     --color-font-regular: var(--color-l-base-800);
-    --color-font-secondary: var(--color-l-base-800);
+    --color-font-secondary: var(--color-l-base-400);
     --color-font-emphasis: var(--color-emphasis);
     --color-font-black: var(--color-l-base-900);
 
@@ -70,6 +67,12 @@ body {
     --color-card-secondary-text: var(--color-l-base-800);
 
     --color-shadow: rgba(0, 0, 0, 0.1);
+
+    --color-input-bg: var(--color-l-base-100);
+    --color-input-border: var(--color-l-base-300);
+    --color-input-border-hover: var(--color-l-base-400);
+    --color-input-text: var(--color-l-base-500);
+    --color-input-placeholder: var(--color-l-base-400);
 
     /* 按钮颜色 */
     --btn-gradient-bg: var(--color-gradient-primary);

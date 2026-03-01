@@ -42,14 +42,14 @@ const LandingHeroContent = styled.div`
 
 const LandingHeroSubtitle = styled.p`
     font-size: var(--font-size-xlarge);
-    font-weight: var(--font-weight-heavy);
+    font-weight: var(--font-weight-bold);
     color: var(--color-font-black);
     margin: 0;
 `
 
 const LandingHeroTitle = styled.h1`
     font-size: var(--font-size-2xlarge);
-    font-weight: var(--font-weight-heavy);
+    font-weight: var(--font-weight-bold);
     margin-top: 8px;
     margin-bottom: 16px;
     background: var(--color-gradient-primary);

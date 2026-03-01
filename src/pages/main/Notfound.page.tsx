@@ -30,8 +30,8 @@ const Wrapper = styled.div`
 
 const PageTitle = styled.h1`
     font-size: var(--font-size-2xlarge);
-    font-weight: var(--font-weight-heavy);
-    color: var(--color-font-secondary);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-font-regular);
 `
 
 const PageDescription = styled.p`

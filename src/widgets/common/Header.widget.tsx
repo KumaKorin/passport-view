@@ -1,4 +1,5 @@
 import styled from '@emotion/styled'
+import { Link } from 'react-router'
 
 const Header = () => {
     return (
@@ -8,11 +9,12 @@ const Header = () => {
                     <span className="logo">MIAOMC</span> Passport Service
                 </HeaderLogo>
                 <HeaderItems>
-                    <ul>
-                        <li>主页</li>
-                        <li>关于</li>
-                        <li>控制台</li>
-                    </ul>
+                    <ItemWrapper>
+                        <Link to="/">主页</Link>
+                        <Link to="/about">关于</Link>
+
+                        <Link to="/console">控制台</Link>
+                    </ItemWrapper>
                 </HeaderItems>
             </HeaderContainer>
         </HeaderWrapper>
@@ -46,25 +48,30 @@ const HeaderLogo = styled.div`
     .logo {
         font-size: var(--font-size-large);
         color: var(--color-font-black);
-        font-weight: var(--font-weight-heavy);
+        font-weight: var(--font-weight-bold);
         margin-right: 6px;
+    }
+`
+
+const ItemWrapper = styled.div`
+    display: flex;
+    gap: 24px;
+
+    a {
+        text-decoration: none;
+        font-size: var(--font-size-regular);
+        font-weight: var(--font-weight-regular);
+        color: var(--color-font-regular);
+        transition: all 0.2s;
+        :hover {
+            cursor: pointer;
+            color: var(--color-font-emphasis);
+        }
     }
 `
 
 const HeaderItems = styled.div`
     font-size: var(--font-size-regular);
+
     margin-left: auto;
-    ul {
-        display: flex;
-        list-style: none;
-        padding: 0;
-        margin: 0;
-        gap: 30px;
-        li {
-            :hover {
-                cursor: pointer;
-            }
-            font-weight: var(--font-weight-normal);
-        }
-    }
 `
