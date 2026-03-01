@@ -1,7 +1,7 @@
 import styled from '@emotion/styled'
-import { Container } from '@ui/Container'
-import Footer from '@widgets/common/Footer'
-import Header from '@widgets/common/Header'
+import { Container } from '@ui/Container.ui'
+import Footer from '@widgets/common/Footer.widget'
+import Header from '@widgets/common/Header.widget'
 import type { ReactNode } from 'react'
 
 interface MainLayoutProps {

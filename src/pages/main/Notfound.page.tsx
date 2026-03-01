@@ -1,8 +1,8 @@
 import styled from '@emotion/styled'
-import MainLayout from '@layouts/MainLayout'
-import { LinkButton } from '@ui/Button'
+import MainLayout from '@layouts/Main.layouts'
+import { LinkButton } from '@ui/Button.ui'
 
-const Notfound = () => {
+const NotfoundPage = () => {
     return (
         <MainLayout>
             <Wrapper>
@@ -18,7 +18,7 @@ const Notfound = () => {
     )
 }
 
-export default Notfound
+export default NotfoundPage
 
 const Wrapper = styled.div`
     display: flex;

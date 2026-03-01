@@ -1,5 +1,5 @@
-import MainLayout from '@layouts/MainLayout'
-import LandingHero from '@widgets/landing/LandingHero'
+import MainLayout from '@layouts/Main.layouts'
+import LandingHero from '@widgets/landing/LandingHero.widget'
 
 const LandingPage = () => {
     return (

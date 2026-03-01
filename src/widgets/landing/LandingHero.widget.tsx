@@ -1,5 +1,5 @@
 import styled from '@emotion/styled'
-import { LinkButton } from '@ui/Button'
+import { LinkButton } from '@ui/Button.ui'
 
 const LandingHero = () => {
     return (
