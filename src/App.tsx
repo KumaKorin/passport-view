@@ -1,4 +1,4 @@
-import { appRouter } from '@routes/MainRoute'
+import { appRouter } from '@routes/main.route'
 import { RouterProvider } from 'react-router'
 
 const App = () => {
