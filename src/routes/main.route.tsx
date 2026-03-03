@@ -1,7 +1,9 @@
+import UIPage from '@pages/dev/ui'
 import LoginPage from '@pages/main/auth/Login.page'
 import RegisterPage from '@pages/main/auth/Register.page'
 import LandingPage from '@pages/main/Landing.page'
 import NotfoundPage from '@pages/main/Notfound.page'
+import PlayerBindPage from '@pages/verifier/PlayerBind.page'
 import VerifierPage from '@pages/verifier/Verifier.page'
 import { createBrowserRouter } from 'react-router'
 
@@ -10,6 +12,8 @@ const MainPageRoutes = [
     { path: '/login', Component: LoginPage },
     { path: '/register', Component: RegisterPage },
     { path: '/verifier', Component: VerifierPage },
+    { path: '/bind', Component: PlayerBindPage },
+    { path: '/dev/ui', Component: UIPage },
     { path: '*', Component: NotfoundPage }
 ]
 

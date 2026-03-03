@@ -1,6 +1,7 @@
 :root {
     /* 主要颜色 */
     --color-primary: hsl(23.1, 82.08%, 58.43%);
+    --color-primary-200: hsl(23.1, 82.08%, 68.43%);
     --color-primary-500: var(--color-primary);
     --color-primary-700: hsl(17.47, 88.35%, 40.39%);
     --color-primary-hover: hsl(20.54, 90.24%, 48.24%);
@@ -54,7 +55,7 @@ body {
     --color-footer-bg: var(--color-l-base-0);
 
     --color-font-regular: var(--color-l-base-800);
-    --color-font-secondary: var(--color-l-base-400);
+    --color-font-secondary: var(--color-l-base-500);
     --color-font-emphasis: var(--color-emphasis);
     --color-font-black: var(--color-l-base-900);
 
@@ -69,8 +70,8 @@ body {
     --color-shadow: rgba(0, 0, 0, 0.1);
 
     --color-input-bg: var(--color-l-base-100);
-    --color-input-border: var(--color-l-base-300);
-    --color-input-border-hover: var(--color-l-base-400);
+    --color-input-border: var(--color-l-base-400);
+    --color-input-border-hover: var(--color-l-base-500);
     --color-input-text: var(--color-l-base-500);
     --color-input-placeholder: var(--color-l-base-400);
 
@@ -86,6 +87,13 @@ body {
 
     --btn-disabled-bg: var(--color-l-base-200);
     --btn-disabled-text: var(--color-l-base-400);
+
+    --stepper-incomplete-bg: var(--color-l-base-400);
+    --stepper-complete-bg: var(--color-primary);
+    --stepper-current-bg: var(--color-primary);
+    --stepper-error-bg: var(--color-danger);
+    --stepper-line-complete-bg: var(--color-primary-200);
+    --stepper-line-incomplete-bg: var(--color-l-base-400);
 }
 
 /* body [data-theme='dark'] {
@@ -93,8 +101,10 @@ body {
 
 body {
     background-color: var(--color-bg);
-    height: 100%;
-    width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
+    min-width: 100vw;
+    min-width: 100svw;
     margin: 0;
     padding: 0;
     font-family: var(--font-family-sans);

@@ -11,7 +11,7 @@ const LandingHero = () => {
                     安全，可信的 MIAOMC 统一鉴权服务，使用统一控制台来管理您的身份。
                 </LandingHeroDescription>
                 <ButtonGroup>
-                    <LinkButton variant="gradient" to="/dashboard">
+                    <LinkButton variant="gradient" to="/console">
                         开始使用
                     </LinkButton>
                     <LinkButton variant="secondary" to="/about">
@@ -43,7 +43,7 @@ const LandingHeroContent = styled.div`
 const LandingHeroSubtitle = styled.p`
     font-size: var(--font-size-xlarge);
     font-weight: var(--font-weight-bold);
-    color: var(--color-font-black);
+    color: var(--color-font-regular);
     margin: 0;
 `
 

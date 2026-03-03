@@ -1,5 +1,5 @@
 import styled from '@emotion/styled'
-import { FailedIcon, SuccessIcon, SwapIcon } from '@ui/BigIcons'
+import { FailedIcon, SuccessIcon, SwapIcon } from '@ui/BigIcons.ui'
 import { Button, LinkButton } from '@ui/Button.ui'
 import { type JSX, useState } from 'react'
 
@@ -38,8 +38,10 @@ const VerifierFeatures = () => {
             <Description>
                 当前会话登录为 <span>XXX</span>，是否将登录切换至 <span>XXX</span>?
             </Description>
-            <StyledButton variant="secondary">不切换登录</StyledButton>
-            <StyledButton variant="secondary">切换登录</StyledButton>
+            <ButtonWrapper>
+                <StyledButton variant="secondary">不切换登录</StyledButton>
+                <StyledButton variant="secondary">切换登录</StyledButton>
+            </ButtonWrapper>
         </>
     )
 
@@ -72,6 +74,13 @@ const VerifierFeatures = () => {
 }
 
 export default VerifierFeatures
+
+const ButtonWrapper = styled.div`
+    display: flex;
+    gap: 12px;
+    width: min(100%, 420px);
+    justify-content: space-between;
+`
 
 const Wrapper = styled.div`
     width: 100%;
@@ -110,7 +119,7 @@ const VerifyingTitle = styled.h2`
     -webkit-text-fill-color: transparent;
     color: transparent;
 
-    animation: shimmer 2.5s infinite ease-in-out;
+    animation: shimmer 1.8s infinite ease-in-out;
 
     @keyframes shimmer {
         0% {

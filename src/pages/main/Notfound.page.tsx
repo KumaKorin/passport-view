@@ -26,6 +26,7 @@ const Wrapper = styled.div`
     flex: 1;
     align-items: center;
     justify-content: center;
+    user-select: none;
 `
 
 const PageTitle = styled.h1`
