@@ -83,16 +83,16 @@ const StepperItem = styled.div`
         font-size: var(--font-size-medium);
         font-weight: var(--font-weight-bold);
 
-        transition: background-color 0.8s ease;
+        transition: background-color 0.5s ease;
 
         &.completed {
             background-color: var(--stepper-complete-bg);
-            transition-delay: 0.3s;
+            transition-delay: 0.2s;
         }
 
         &.current {
             background-color: var(--stepper-current-bg);
-            transition-delay: 0.3s;
+            transition-delay: 0.2s;
         }
 
         &.error {
@@ -119,6 +119,7 @@ const StepperProgress = styled.div<StepperProgressProps>`
     position: absolute;
     width: calc(100% - 64px);
     top: 32px;
+    left: 32px;
     height: 4px;
     pointer-events: none;
 
