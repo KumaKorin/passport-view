@@ -3,6 +3,8 @@ import { Button } from '@ui/Button.ui'
 import { useState } from 'react'
 import { FaLink, FaUserPlus } from 'react-icons/fa6'
 
+// TODO: 抽离组件至 widgets 目录
+
 const PlayerBindFeature = () => {
     const [currentBindType, setCurrentBindType] = useState<'register' | 'login' | null>(null)
 

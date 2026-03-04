@@ -54,7 +54,7 @@ const ErrorMessage = styled.span`
 
 const Container = styled.div`
     width: min(100%, 960px);
-    height: 200px;
+    height: 100%;
     margin: 0 auto;
 `
 

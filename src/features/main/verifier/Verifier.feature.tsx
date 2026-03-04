@@ -3,6 +3,8 @@ import { FailedIcon, SuccessIcon, SwapIcon } from '@ui/BigIcons.ui'
 import { Button, LinkButton } from '@ui/Button.ui'
 import { type JSX, useState } from 'react'
 
+// TODO: 抽离组件至 widgets 目录
+
 const VerifierFeatures = () => {
     const verifyingElement = (
         <>
