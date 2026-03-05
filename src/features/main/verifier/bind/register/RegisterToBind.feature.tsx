@@ -4,6 +4,7 @@ import { SuccessIcon } from '@ui/BigIcons.ui'
 import { Button } from '@ui/Button.ui'
 import Stepper from '@widgets/common/Stepper.widget'
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 
 //TODO 抽离submit事件到单独函数
 
@@ -17,7 +18,29 @@ const steps = [
 ]
 
 const RegisterToBindFeature = () => {
+    const navigate = useNavigate()
+    const [currentError] = useState<boolean>(false)
     const [currentPhase, setCurrentPhase] = useState<(typeof phases)[number]>('fill')
+
+    if (currentError) {
+        return (
+            <Wrapper>
+                <Stepper steps={steps} current={phases.indexOf(currentPhase) + 1} shimmer currentError={true} />
+                <Container>
+                    <StatusContainer>
+                        {SuccessIcon({ bg: 'red', size: 72 })}
+                        <h3>绑定失败</h3>
+                        <p>
+                            身份 <span>XXX</span> 绑定失败，请重试
+                        </p>
+                        <StyledBtn variant="secondary" onClick={() => navigate('/')}>
+                            返回首页
+                        </StyledBtn>
+                    </StatusContainer>
+                </Container>
+            </Wrapper>
+        )
+    }
 
     if (currentPhase === 'complete') {
         return (
