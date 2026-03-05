@@ -1,44 +1,29 @@
 import styled from '@emotion/styled'
 import { Button } from '@ui/Button.ui'
 import { Input } from '@ui/Input.ui'
-import Stepper from '@ui/Stepper.ui'
-import { FaKey } from 'react-icons/fa6'
-import { MdEmail } from 'react-icons/md'
+import { FaKey, FaUser } from 'react-icons/fa6'
 import { Link } from 'react-router'
 
-// TODO: 抽离组件至 widgets 目录
+//TODO 抽离submit事件到单独函数
 
-const RegisterToBindFeature = () => {
+const LoginFormFeature = () => {
     return (
         <Wrapper>
-            <Stepper
-                steps={[
-                    { title: '选择绑定模式', description: '选择绑定模式' },
-                    { title: '填写账户信息', description: '填写信息来注册您的账户' },
-                    { title: '验证邮箱', description: '验证您的邮箱地址' },
-                    { title: '完成绑定', description: '完成绑定过程' }
-                ]}
-                current={1}
-                shimmer={true}
-                currentError={false}
-            />
             <Container>
-                <Title>注册并绑定</Title>
-                <CurrentPlayerTip>
-                    正在处理身份 <span>XXX</span> 的绑定
-                </CurrentPlayerTip>
+                <Title>账户登录</Title>
+                <LoginToContinue style={{ display: 'none' }}>若要继续访问，请先登录</LoginToContinue>
                 <StyledForm
                     onSubmit={(e) => {
                         e.preventDefault()
-                        alert('功能尚未实现')
+                        alert('登录功能尚未实现')
                     }}
                 >
                     <InputGroup>
                         <StyledInput
-                            placeholder={'请输入邮箱地址'}
-                            id="email"
-                            name="email"
-                            icon={<MdEmail />}
+                            placeholder={'请输入账号'}
+                            id="identifier"
+                            name="identifier"
+                            icon={<FaUser />}
                         ></StyledInput>
                         <StyledInput
                             placeholder={'请输入密码'}
@@ -47,12 +32,13 @@ const RegisterToBindFeature = () => {
                             icon={<FaKey />}
                         ></StyledInput>
                     </InputGroup>
-                    <StyledBtn variant="primary" type="submit">
-                        下一步
-                    </StyledBtn>
+                    <LoginButton variant="primary" type="submit">
+                        登录
+                    </LoginButton>
                     <TipsGroup>
-                        {/*Todo: 这里的链接地址需要修改为绑定方式选择页*/}
-                        <Link to="mailto:support@miaomc.cn">已有账户？点击重新选择绑定方式。</Link>
+                        <Link to="mailto:support@miaomc.cn">获取帮助</Link>
+                        <Link to="/register">注册账户</Link>
+                        <Link to="/forget">忘记密码</Link>
                     </TipsGroup>
                 </StyledForm>
             </Container>
@@ -60,15 +46,14 @@ const RegisterToBindFeature = () => {
     )
 }
 
-export default RegisterToBindFeature
+export default LoginFormFeature
 
-const CurrentPlayerTip = styled.p`
+const LoginToContinue = styled.p`
     margin: 8px 0 0 0;
     font-size: var(--font-size-regular);
     color: var(--color-font-regular);
     span {
         font-weight: var(--font-weight-bold);
-        color: var(--color-font-emphasis);
     }
 `
 
@@ -76,7 +61,7 @@ const TipsGroup = styled.div`
     display: flex;
     width: min(100%, 230px);
     margin-top: 32px;
-    justify-content: center;
+    justify-content: space-between;
     a {
         display: inline-block;
         text-decoration: none;
@@ -86,7 +71,7 @@ const TipsGroup = styled.div`
     }
 `
 
-const StyledBtn = styled(Button)`
+const LoginButton = styled(Button)`
     width: min(100%, 300px);
     font-size: var(--font-size-small);
     padding: 8px 32px;
@@ -122,9 +107,9 @@ const StyledForm = styled.form`
 const Wrapper = styled.div`
     display: flex;
     flex-direction: column;
-    gap: 72px;
-    width: min(100%, 728px);
-    margin: 72px auto;
+    gap: 16px;
+    width: 100%;
+    flex: 1;
     justify-content: center;
     align-items: center;
 `
@@ -155,7 +140,7 @@ const Title = styled.h2`
     }
 
     &::after {
-        content: 'REGISTER';
+        content: 'LOGIN';
         position: absolute;
 
         left: 50%;

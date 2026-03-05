@@ -88,6 +88,12 @@ body {
     --btn-disabled-bg: var(--color-l-base-200);
     --btn-disabled-text: var(--color-l-base-400);
 
+    --btn-safe-bg: var(--color-success);
+    --btn-safe-text: var(--color-l-base-0);
+
+    --btn-danger-bg: var(--color-danger);
+    --btn-danger-text: var(--color-l-base-0);
+
     --stepper-incomplete-bg: var(--color-l-base-400);
     --stepper-complete-bg: var(--color-primary);
     --stepper-current-bg: var(--color-primary);

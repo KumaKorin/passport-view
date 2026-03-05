@@ -1,7 +1,7 @@
 import { StopIcon } from '@ui/BigIcons.ui'
 import { Button } from '@ui/Button.ui'
 import { Container } from '@ui/Container.ui'
-import Stepper from '@ui/Stepper.ui'
+import Stepper from '@widgets/common/Stepper.widget'
 import { useState } from 'react'
 
 const UIPage = () => {
@@ -10,7 +10,7 @@ const UIPage = () => {
     const [currentShimmer, setCurrentShimmer] = useState<boolean>(false)
     return (
         <Container>
-            {StopIcon()}
+            {StopIcon({ bg: 'red', size: 120 })}
             <Button variant="primary">Primary</Button>
             <Button variant="secondary">Secondary</Button>
             <Button variant="disabled" disabled>

@@ -1,4 +1,5 @@
 import styled from '@emotion/styled'
+import type React from 'react'
 
 type Step = {
     title: string
@@ -10,6 +11,7 @@ interface StepperProps {
     current: number
     currentError?: boolean
     shimmer?: boolean
+    style?: React.CSSProperties
 }
 
 const stepperChecker = (steps: Step[], current: number) => {
@@ -20,14 +22,14 @@ const stepperChecker = (steps: Step[], current: number) => {
     return { status: true, message: 'Stepper用例检查通过' }
 }
 
-const Stepper = ({ steps, current, currentError, shimmer }: StepperProps) => {
+const Stepper = ({ steps, current, currentError, shimmer, style }: StepperProps) => {
     const checkResult = stepperChecker(steps, current)
     if (!checkResult.status) {
         return <ErrorMessage>{checkResult.message}</ErrorMessage>
     }
 
     return (
-        <Container>
+        <Container style={style}>
             <StepperContainer>
                 {steps.map((step, index) => (
                     <StepperItem key={index} title={step.description}>

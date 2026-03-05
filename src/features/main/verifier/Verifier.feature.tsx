@@ -3,7 +3,7 @@ import { FailedIcon, SuccessIcon, SwapIcon } from '@ui/BigIcons.ui'
 import { Button, LinkButton } from '@ui/Button.ui'
 import { type JSX, useState } from 'react'
 
-// TODO: 抽离组件至 widgets 目录
+//TODO 抽离submit事件到单独函数
 
 const VerifierFeatures = () => {
     const verifyingElement = (
@@ -15,7 +15,7 @@ const VerifierFeatures = () => {
 
     const successElement = (
         <>
-            {SuccessIcon('green')}
+            {SuccessIcon({ bg: 'green', size: 82 })}
             <Title>验证成功，正在执行跳转</Title>
             <StyledLinkButton variant="secondary" to="/">
                 如无跳转请点击此处
@@ -25,7 +25,7 @@ const VerifierFeatures = () => {
 
     const failedElement = (
         <>
-            {FailedIcon('red')}
+            {FailedIcon({ bg: 'red', size: 82 })}
             <Title>验证失败，请重试</Title>
             <StyledLinkButton variant="secondary" to="/">
                 返回首页
@@ -35,7 +35,7 @@ const VerifierFeatures = () => {
 
     const exchangeElement = (
         <>
-            {SwapIcon('gray')}
+            {SwapIcon({ bg: 'gray', size: 82 })}
             <Title>本地账户冲突</Title>
             <Description>
                 当前会话登录为 <span>XXX</span>，是否将登录切换至 <span>XXX</span>?

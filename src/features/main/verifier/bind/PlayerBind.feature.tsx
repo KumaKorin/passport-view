@@ -2,11 +2,13 @@ import styled from '@emotion/styled'
 import { Button } from '@ui/Button.ui'
 import { useState } from 'react'
 import { FaLink, FaUserPlus } from 'react-icons/fa6'
+import { useNavigate } from 'react-router'
 
-// TODO: 抽离组件至 widgets 目录
+//TODO 抽离submit事件到单独函数
 
 const PlayerBindFeature = () => {
     const [currentBindType, setCurrentBindType] = useState<'register' | 'login' | null>(null)
+    const navigate = useNavigate()
 
     return (
         <Wrapper>
@@ -36,7 +38,13 @@ const PlayerBindFeature = () => {
                     <FaLink />
                     <span>登录</span>并绑定为<span>次要身份</span>
                 </BindTypeButton>
-                <StyledButton variant={currentBindType ? 'primary' : 'disabled'} disabled={!currentBindType}>
+                <StyledButton
+                    variant={currentBindType ? 'primary' : 'disabled'}
+                    disabled={!currentBindType}
+                    onClick={() => {
+                        navigate(currentBindType === 'register' ? 'register' : 'login')
+                    }}
+                >
                     下一步
                 </StyledButton>
             </Container>

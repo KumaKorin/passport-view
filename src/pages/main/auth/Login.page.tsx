@@ -1,4 +1,4 @@
-import LoginFormFeature from '@features/main/auth/LoginForm.feature'
+import LoginFormFeature from '@features/main/auth/Login.feature'
 import MainLayout from '@layouts/Main.layouts'
 
 const LoginPage = () => {
