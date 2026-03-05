@@ -7,54 +7,50 @@ import { useState } from 'react'
 
 //TODO 抽离submit事件到单独函数
 
+const phases = ['fill', 'verify', 'complete'] as const
+
+const steps = [
+    { title: '选择绑定模式', description: '选择绑定模式' },
+    { title: '填写账户信息', description: '填写信息来注册您的账户' },
+    { title: '验证邮箱', description: '验证您的邮箱地址' },
+    { title: '完成绑定', description: '完成绑定过程' }
+]
+
 const RegisterToBindFeature = () => {
-    const phases = ['fill', 'verify', 'complete'] as const
     const [currentPhase, setCurrentPhase] = useState<(typeof phases)[number]>('fill')
+
+    if (currentPhase === 'complete') {
+        return (
+            <Wrapper>
+                <Stepper steps={steps} current={phases.indexOf(currentPhase) + 1} shimmer currentError={false} />
+                <Container>
+                    <StatusContainer>
+                        {SuccessIcon({ bg: 'green', size: 72 })}
+                        <h3>绑定完成</h3>
+                        <p>
+                            身份 <span>XXX</span> 已经成功绑定至您的账户
+                        </p>
+                        <StyledBtn variant="safe">前往我的账户</StyledBtn>
+                    </StatusContainer>
+                </Container>
+            </Wrapper>
+        )
+    }
+
+    const handleNext = () => {
+        if (currentPhase === 'fill') setCurrentPhase('verify')
+        if (currentPhase === 'verify') setCurrentPhase('complete')
+    }
 
     return (
         <Wrapper>
-            <Stepper
-                steps={[
-                    { title: '选择绑定模式', description: '选择绑定模式' },
-                    { title: '填写账户信息', description: '填写信息来注册您的账户' },
-                    { title: '验证邮箱', description: '验证您的邮箱地址' },
-                    { title: '完成绑定', description: '完成绑定过程' }
-                ]}
-                current={phases.indexOf(currentPhase) + 1}
-                shimmer={true}
-                currentError={false}
-                style={{ userSelect: 'none' }}
-            />
+            <Stepper steps={steps} current={phases.indexOf(currentPhase) + 1} shimmer currentError={false} />
             <Container>
-                {currentPhase === 'complete' ? (
-                    <>
-                        <StatusContainer>
-                            {SuccessIcon({ bg: 'green', size: 72 })}
-                            <h3>绑定完成</h3>
-                            <p>
-                                身份 <span>XXX</span> 已经成功绑定至您的账户
-                            </p>
-                            <StyledBtn variant="safe">前往我的账户</StyledBtn>
-                        </StatusContainer>
-                    </>
-                ) : (
-                    <>
-                        <Title>注册并绑定</Title>
-                        <CurrentPlayerTip>
-                            正在处理身份 <span>XXX</span> 的绑定
-                        </CurrentPlayerTip>
-                        <RegisterToBindPhaseElement
-                            currentPhase={currentPhase}
-                            buttonActions={() => {
-                                if (currentPhase === 'fill') {
-                                    setCurrentPhase('verify')
-                                } else if (currentPhase === 'verify') {
-                                    setCurrentPhase('complete')
-                                }
-                            }}
-                        />
-                    </>
-                )}
+                <Title>注册并绑定</Title>
+                <CurrentPlayerTip>
+                    正在处理身份 <span>XXX</span> 的绑定
+                </CurrentPlayerTip>
+                <RegisterToBindPhaseElement currentPhase={currentPhase} buttonActions={handleNext} />
             </Container>
         </Wrapper>
     )
