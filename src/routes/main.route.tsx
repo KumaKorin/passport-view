@@ -1,6 +1,7 @@
 import UIPage from '@pages/dev/ui'
 import LoginPage from '@pages/main/auth/Login.page'
 import RegisterPage from '@pages/main/auth/Register.page'
+import AuthorizePage from '@pages/main/Authorize.page'
 import LandingPage from '@pages/main/Landing.page'
 import NotfoundPage from '@pages/main/Notfound.page'
 import LoginToBindPage from '@pages/verifier/bind/LoginToBind.page'
@@ -17,6 +18,7 @@ const MainPageRoutes = [
     { path: '/bind', Component: PlayerBindPage },
     { path: '/bind/register', Component: RegisterToBindPage },
     { path: '/bind/login', Component: LoginToBindPage },
+    { path: '/authorize', Component: AuthorizePage },
     { path: '/dev/ui', Component: UIPage },
     { path: '*', Component: NotfoundPage }
 ]
