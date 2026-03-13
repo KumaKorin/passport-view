@@ -107,6 +107,14 @@ body {
 
     --color-appicon-bg: var(--color-l-base-100);
     --color-appicon-border: var(--color-l-base-400);
+
+    --color-permission-icon: var(--color-l-base-800);
+    --color-permission-icon-bg: var(--color-l-base-100);
+    --color-permission-icon-border: var(--color-l-base-400);
+
+    --color-permission-label: var(--color-l-base-800);
+    --color-permission-label-bg: var(--color-l-base-100);
+    --color-permission-label-border: var(--color-l-base-400);
 }
 
 /* body [data-theme='dark'] {
