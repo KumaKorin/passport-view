@@ -28,7 +28,7 @@ export const LoginToBindPhaseElement = ({ buttonActions }: { buttonActions: () =
             </StyledBtn>
             <TipsGroup>
                 {/*Todo: 这里的链接地址需要修改为绑定方式选择页*/}
-                <Link to="../">没有账户？点击重新选择绑定方式。</Link>
+                <Link to="/bind">没有账户？点击重新选择绑定方式。</Link>
             </TipsGroup>
         </StyledForm>
     )

@@ -34,7 +34,7 @@ export const RegisterToBindPhaseElement = ({
             </StyledBtn>
             <TipsGroup>
                 {/*Todo: 这里的链接地址需要修改为绑定方式选择页*/}
-                <Link to="../">已有账户？点击重新选择绑定方式。</Link>
+                <Link to="/bind">已有账户？点击重新选择绑定方式。</Link>
             </TipsGroup>
         </StyledForm>
     ) : (

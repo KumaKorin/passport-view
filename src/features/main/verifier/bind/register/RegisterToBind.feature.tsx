@@ -1,5 +1,5 @@
 import styled from '@emotion/styled'
-import { RegisterToBindPhaseElement } from '@features/main/verifier/bind/register/phaseElements'
+import { RegisterToBindPhaseElement } from '@features/main/verifier/bind/register/PhaseElements'
 import { SuccessIcon } from '@ui/BigIcons.ui'
 import { Button } from '@ui/Button.ui'
 import Stepper from '@widgets/common/Stepper.widget'
