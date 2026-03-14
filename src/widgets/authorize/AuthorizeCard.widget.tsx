@@ -1,68 +1,122 @@
 import styled from '@emotion/styled'
 import { SuccessIcon } from '@ui/BigIcons.ui'
 import { Button } from '@ui/Button.ui'
-import { FaUser } from 'react-icons/fa6'
-import { IoMdMail } from 'react-icons/io'
+import AuthorizeStatusWidget from '@widgets/authorize/AuthorizeStatus.widget'
+import type React from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 
-const AuthorizeCardWidget = () => {
-    return (
-        <Container>
+export interface AuthorizeCardWidgetProps {
+    app: {
+        icon: string
+        name: string
+        url: string
+        description: string
+        verified: boolean
+    }
+
+    permissions: {
+        name: string
+        description: string
+        required: boolean
+        icon: React.ReactNode
+        readonly: boolean
+    }[]
+
+    profiles: {
+        uuid: string
+        avatar: string
+        name: string
+        role: string
+        primary: boolean
+    }[]
+}
+
+interface SelectedProfile {
+    uuid: string
+    name: string
+}
+const AuthorizeCardWidget = (props: AuthorizeCardWidgetProps) => {
+    const [selectedProfile, setSelectedProfile] = useState<SelectedProfile | null>(null)
+
+    const [processStatus, setProcessStatus] = useState<'success' | 'failed' | 'aborted' | null>(null)
+
+    const handleProfileSelect = (uuid: string, name: string) => {
+        setSelectedProfile({ uuid, name })
+    }
+
+    interface AppInfoSectionProps {
+        app: AuthorizeCardWidgetProps['app']
+    }
+
+    const AppInfoSection = ({ app }: AppInfoSectionProps) => {
+        return (
             <AppInfo>
                 <AppBasicInfo>
                     <div className="app-icon">
-                        <img src="https://i1.mcobj.com/imgb/u1/20250807_68939c68977b5.png" alt="" />
+                        <img src={app.icon} alt="" />
                         <span className="verified-icon">
                             <SuccessIcon bg="green" size={16} />
                         </span>
                     </div>
                     <div className="app-info">
-                        <h2>App Name</h2>
-                        <p>https://example.com</p>
+                        <h2>{app.name}</h2>
+                        <p>{app.url}</p>
                     </div>
                 </AppBasicInfo>
                 <AppDescription>
                     <h2>应用描述</h2>
-                    <p>这是一个示例App，用于演示应用授权流程。</p>
+                    <p>{app.description}</p>
                 </AppDescription>
             </AppInfo>
+        )
+    }
+
+    if (processStatus) {
+        return (
+            <Container>
+                <AppInfoSection app={props.app} />
+                <Splitter />
+                <AuthorizeStatusWidget
+                    status={processStatus}
+                    appName={props.app.name}
+                    appUrl={props.app.url}
+                    profileName={selectedProfile?.name}
+                    redirectUrl=""
+                />
+            </Container>
+        )
+    }
+
+    return (
+        <Container>
+            <AppInfoSection app={props.app} />
             <Splitter />
             <PermissionRequirements>
                 <h2>需要访问您的身份</h2>
                 <p>
-                    应用 <span>App Name</span> 正在请求访问下列数据
+                    应用 <span>{props.app.name}</span> 正在请求访问下列数据
                 </p>
                 <PermissionList>
-                    <PermissionItem>
-                        <div className="permission-info">
-                            <div className="permission-icon">
-                                <IoMdMail />
-                            </div>
-                            <div className="permission-description">
-                                <h3>获取账户基础数据</h3>
-                                <span className="labels">必要</span>
-                                <p>获取您的邮箱以创建您的 MIAOMC 社区账号</p>
-                            </div>
-                        </div>
-                        <div>
-                            <Label>只读访问</Label>
-                        </div>
-                    </PermissionItem>
-                    <PermissionItem>
-                        <div className="permission-info">
-                            <div className="permission-icon">
-                                <FaUser />
-                            </div>
-                            <div className="permission-description">
-                                <h3>获取身份数据</h3>
-                                <span className="labels">必要</span>
-                                <p>获取您的身份数据以完善您的 MIAOMC 社区 账号信息</p>
-                            </div>
-                        </div>
-                        <div className="permission-info">
-                            <Label>只读访问</Label>
-                        </div>
-                    </PermissionItem>
+                    {props.permissions ? (
+                        props.permissions.map((permission, index) => (
+                            <PermissionItem key={index}>
+                                <div className="permission-info">
+                                    <div className="permission-icon">{permission.icon}</div>
+                                    <div className="permission-description">
+                                        <h3>{permission.name}</h3>
+                                        <span className="labels">{permission.required ? '必要' : '可选'}</span>
+                                        <p>{permission.description}</p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <Label>{permission.readonly ? '只读访问' : '读写访问'}</Label>
+                                </div>
+                            </PermissionItem>
+                        ))
+                    ) : (
+                        <p>暂无权限请求</p>
+                    )}
                 </PermissionList>
             </PermissionRequirements>
             <Splitter />
@@ -70,45 +124,37 @@ const AuthorizeCardWidget = () => {
                 <h2>身份选择</h2>
                 <p>选择身份以继续进行操作</p>
                 <ProfileGroup>
-                    <ProfileItem>
-                        <div className="profile-info">
-                            <img
-                                className="avatar"
-                                src="https://i1.mcobj.com/imgb/u1/20260313_69b3c8c476b38.png"
-                                alt="avatar"
-                            />
-                            <div className="profile-description">
-                                <h3>KumaKorin</h3>
-                                <p>超级管理员</p>
-                            </div>
-                        </div>
-                        <div>
-                            <Label className="primary">主要身份</Label>
-                        </div>
-                    </ProfileItem>
-                </ProfileGroup>
-                <ProfileGroup>
-                    <ProfileItem className="active">
-                        <div className="profile-info">
-                            <img
-                                className="avatar"
-                                src="https://i1.mcobj.com/imgb/u1/20260313_69b3cd95683b0.png"
-                                alt="avatar"
-                            />
-                            <div className="profile-description">
-                                <h3>KumaAli</h3>
-                                <p>玩家</p>
-                            </div>
-                        </div>
-                        <div>
-                            <Label>次要身份</Label>
-                        </div>
-                    </ProfileItem>
+                    {props.profiles ? (
+                        props.profiles.map((profile) => (
+                            <ProfileItem
+                                key={profile.uuid}
+                                className={selectedProfile?.uuid === profile.uuid ? 'active' : ''}
+                                onClick={() => handleProfileSelect(profile.uuid, profile.name)}
+                            >
+                                <div className="profile-info">
+                                    <img className="avatar" src={profile.avatar} alt="avatar" />
+                                    <div className="profile-description">
+                                        <h3>{profile.name}</h3>
+                                        <p>{profile.role}</p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <Label className={profile.primary ? 'primary' : ''}>
+                                        {profile.primary ? '主要身份' : '次要身份'}
+                                    </Label>
+                                </div>
+                            </ProfileItem>
+                        ))
+                    ) : (
+                        <p>暂无可用身份</p>
+                    )}
                 </ProfileGroup>
             </ProfileSection>
             <ButtonGroup>
                 <StyledBtn variant="secondary">中止授权</StyledBtn>
-                <StyledBtn variant="primary">确认授权</StyledBtn>
+                <StyledBtn variant={!selectedProfile ? 'disabled' : 'primary'} disabled={!selectedProfile}>
+                    确认授权
+                </StyledBtn>
             </ButtonGroup>
             <StyledLink to="/login">使用其他账户登录</StyledLink>
         </Container>
