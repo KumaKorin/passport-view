@@ -2,17 +2,15 @@ import styled from '@emotion/styled'
 import { Container } from '@ui/Container.ui'
 import Footer from '@widgets/common/Footer.widget'
 import Header from '@widgets/common/Header.widget'
-import type { ReactNode } from 'react'
+import { Outlet } from 'react-router'
 
-interface MainLayoutProps {
-    children?: ReactNode
-}
-
-const MainLayout = ({ children }: MainLayoutProps) => {
+const MainLayout = () => {
     return (
         <MainLayoutWrapper>
             <Header />
-            <LayoutContainer>{children}</LayoutContainer>
+            <LayoutContainer>
+                <Outlet />
+            </LayoutContainer>
             <FooterWrapper>
                 <Footer />
             </FooterWrapper>

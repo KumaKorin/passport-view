@@ -1,12 +1,7 @@
 import VerifierFeatures from '@features/main/verifier/Verifier.feature'
-import MainLayout from '@layouts/Main.layouts'
 
 const VerifierPage = () => {
-    return (
-        <MainLayout>
-            <VerifierFeatures />
-        </MainLayout>
-    )
+    return <VerifierFeatures />
 }
 
 export default VerifierPage

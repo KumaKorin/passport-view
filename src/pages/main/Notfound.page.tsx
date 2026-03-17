@@ -1,20 +1,17 @@
 import styled from '@emotion/styled'
-import MainLayout from '@layouts/Main.layouts'
 import { LinkButton } from '@ui/Button.ui'
 
 const NotfoundPage = () => {
     return (
-        <MainLayout>
-            <Wrapper>
-                <PageTitle>404 Not Found</PageTitle>
-                <PageDescription>抱歉，您访问的页面不存在。</PageDescription>
-                <PageBtnGroup>
-                    <LinkButton variant="secondary" to="/">
-                        返回首页
-                    </LinkButton>
-                </PageBtnGroup>
-            </Wrapper>
-        </MainLayout>
+        <Wrapper>
+            <PageTitle>404 Not Found</PageTitle>
+            <PageDescription>抱歉，您访问的页面不存在。</PageDescription>
+            <PageBtnGroup>
+                <LinkButton variant="secondary" to="/">
+                    返回首页
+                </LinkButton>
+            </PageBtnGroup>
+        </Wrapper>
     )
 }
 

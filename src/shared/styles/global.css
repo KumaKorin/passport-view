@@ -9,7 +9,7 @@
     --color-primary-selected: hsl(20.77, 100%, 94.9%);
 
     /* 主题色渐变 */
-    --color-gradient-primary: linear-gradient(135deg, var(--color-primary-500), var(--color-primary-700));
+    --color-gradient-primary: linear-gradient(135deg, var(--color-primary-200), var(--color-primary-700));
 
     /* 通用颜色 */
     --color-emphasis: hsl(17.47, 88.35%, 40.39%);
@@ -36,6 +36,7 @@
     --font-size-xsmall: 12px;
     --font-size-2xsmall: 10px;
     --font-size-medium: 18px;
+    --font-size-xmedium: 20px;
     --font-size-large: 24px;
     --font-size-xlarge: 32px;
     --font-size-2xlarge: 48px;

@@ -1,3 +1,4 @@
+import MainLayout from '@layouts/Main.layouts'
 import UIPage from '@pages/dev/ui'
 import LoginPage from '@pages/main/auth/Login.page'
 import RegisterPage from '@pages/main/auth/Register.page'
@@ -8,19 +9,22 @@ import LoginToBindPage from '@pages/verifier/bind/LoginToBind.page'
 import PlayerBindPage from '@pages/verifier/bind/PlayerBind.page'
 import RegisterToBindPage from '@pages/verifier/bind/RegisterToBind.page'
 import VerifierPage from '@pages/verifier/Verifier.page'
-import { createBrowserRouter } from 'react-router'
 
-const MainPageRoutes = [
-    { path: '/', Component: LandingPage },
-    { path: '/login', Component: LoginPage },
-    { path: '/register', Component: RegisterPage },
-    { path: '/verifier', Component: VerifierPage },
-    { path: '/bind', Component: PlayerBindPage },
-    { path: '/bind/register', Component: RegisterToBindPage },
-    { path: '/bind/login', Component: LoginToBindPage },
-    { path: '/authorize', Component: AuthorizePage },
-    { path: '/dev/ui', Component: UIPage },
-    { path: '*', Component: NotfoundPage }
+export const MainPageRoutes = [
+    {
+        path: '/',
+        Component: MainLayout,
+        children: [
+            { index: true, Component: LandingPage },
+            { path: '/login', Component: LoginPage },
+            { path: '/register', Component: RegisterPage },
+            { path: '/verifier', Component: VerifierPage },
+            { path: '/bind', Component: PlayerBindPage },
+            { path: '/bind/register', Component: RegisterToBindPage },
+            { path: '/bind/login', Component: LoginToBindPage },
+            { path: '/authorize', Component: AuthorizePage },
+            { path: '/dev/ui', Component: UIPage },
+            { path: '*', Component: NotfoundPage }
+        ]
+    }
 ]
-
-export const appRouter = createBrowserRouter(MainPageRoutes)
