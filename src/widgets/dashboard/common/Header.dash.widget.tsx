@@ -1,7 +1,8 @@
 import styled from '@emotion/styled'
 import { FaUser } from 'react-icons/fa6'
 import { RiDashboardHorizontalFill } from 'react-icons/ri'
-import { Link, NavLink } from 'react-router'
+import { TiSpanner } from 'react-icons/ti'
+import { NavLink } from 'react-router'
 
 const DashHeader = () => {
     return (
@@ -27,10 +28,12 @@ const DashHeader = () => {
                 {/* TODO: 添加用户相关操作 */}
                 <DashRight>
                     <ItemWrapper>
-                        <Link to="/">主页</Link>
-                        <Link to="/about">关于</Link>
-
-                        <Link to="/console">控制台</Link>
+                        <DashRightItem>
+                            <TiSpanner /> 管理员面板
+                        </DashRightItem>
+                        <DashRightItem>
+                            <img src="https://i1.mcobj.com/imgb/u1/20260313_69b3c8c476b38.png" /> KumaKorin
+                        </DashRightItem>
                     </ItemWrapper>
                 </DashRight>
             </HeaderContainer>
@@ -39,6 +42,28 @@ const DashHeader = () => {
 }
 
 export default DashHeader
+
+const DashRightItem = styled.div`
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+    font-size: var(--font-size-medium);
+    color: var(--color-font-regular);
+    font-weight: var(--font-weight-bold);
+    transition: all 0.2s ease;
+
+    img {
+        width: 32px;
+        height: 32px;
+        border-radius: 16%;
+    }
+
+    svg {
+        width: 24px;
+        height: 24px;
+    }
+`
 
 const DashItem = styled(NavLink)`
     display: flex;
@@ -131,7 +156,7 @@ const HeaderLogo = styled.div`
 
 const ItemWrapper = styled.div`
     display: flex;
-    gap: 24px;
+    gap: 48px;
 
     a {
         text-decoration: none;

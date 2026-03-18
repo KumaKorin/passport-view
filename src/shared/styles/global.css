@@ -119,6 +119,10 @@ body {
 
     --color-profileitem-bg: var(--color-l-base-100);
     --color-profileitem-border: var(--color-l-base-400);
+
+    --dash-bg: var(--color-l-base-200);
+
+    --color-tips-bg: var(--color-l-base-0);
 }
 
 /* body [data-theme='dark'] {

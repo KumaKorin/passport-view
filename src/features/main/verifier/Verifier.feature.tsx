@@ -1,6 +1,7 @@
 import styled from '@emotion/styled'
 import { FailedIcon, SuccessIcon, SwapIcon } from '@ui/BigIcons.ui'
 import { Button, LinkButton } from '@ui/Button.ui'
+import TipsWidget from '@widgets/common/Tips.widget'
 import { type JSX, useState } from 'react'
 
 //TODO 抽离submit事件到单独函数
@@ -52,26 +53,30 @@ const VerifierFeatures = () => {
     const [currentElement, setCurrentElement] = useState<JSX.Element>(verifyingElement)
 
     return (
-        <Wrapper>
-            <Container>{currentElement}</Container>
-            <span
-                style={{ color: 'var(--color-font-secondary)', marginTop: '24px' }}
-                onClick={() => {
-                    setCurrentClicks((c) => c + 1)
-                    const nextState = States[currentClicks % States.length]
-                    setCurrentElement(
-                        {
-                            verifying: verifyingElement,
-                            success: successElement,
-                            failed: failedElement,
-                            exchange: exchangeElement
-                        }[nextState]
-                    )
-                }}
-            >
-                切换页面状态
-            </span>
-        </Wrapper>
+        <>
+            <TipsWidget />
+
+            <Wrapper>
+                <Container>{currentElement}</Container>
+                <span
+                    style={{ color: 'var(--color-font-secondary)', marginTop: '24px' }}
+                    onClick={() => {
+                        setCurrentClicks((c) => c + 1)
+                        const nextState = States[currentClicks % States.length]
+                        setCurrentElement(
+                            {
+                                verifying: verifyingElement,
+                                success: successElement,
+                                failed: failedElement,
+                                exchange: exchangeElement
+                            }[nextState]
+                        )
+                    }}
+                >
+                    切换页面状态
+                </span>
+            </Wrapper>
+        </>
     )
 }
 
@@ -98,6 +103,7 @@ const Container = styled.div`
     display: flex;
     flex-direction: column;
     align-items: center;
+    position: relative;
 `
 
 const VerifyingTitle = styled.h2`

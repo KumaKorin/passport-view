@@ -1,5 +1,5 @@
 import styled from '@emotion/styled'
-import { Link } from 'react-router'
+import { NavLink } from 'react-router'
 
 const Header = () => {
     return (
@@ -8,14 +8,13 @@ const Header = () => {
                 <HeaderLogo>
                     <span className="logo">MIAOMC</span> Passport Service
                 </HeaderLogo>
-                <HeaderItems>
+                <HeaderItemContainer>
                     <ItemWrapper>
-                        <Link to="/">主页</Link>
-                        <Link to="/about">关于</Link>
-
-                        <Link to="/console">控制台</Link>
+                        <HeaderItems to="./">主页</HeaderItems>
+                        <HeaderItems to="./about">关于</HeaderItems>
+                        <HeaderItems to="./console">控制台</HeaderItems>
                     </ItemWrapper>
-                </HeaderItems>
+                </HeaderItemContainer>
             </HeaderContainer>
         </HeaderWrapper>
     )
@@ -56,21 +55,26 @@ const HeaderLogo = styled.div`
 const ItemWrapper = styled.div`
     display: flex;
     gap: 24px;
+`
 
-    a {
-        text-decoration: none;
-        font-size: var(--font-size-regular);
-        font-weight: var(--font-weight-regular);
-        color: var(--color-font-regular);
-        transition: all 0.2s;
-        :hover {
-            cursor: pointer;
-            color: var(--color-font-emphasis);
-        }
+const HeaderItems = styled(NavLink)`
+    text-decoration: none;
+    font-size: var(--font-size-regular);
+    font-weight: var(--font-weight-regular);
+    color: var(--color-font-regular);
+    transition: all 0.6s ease;
+
+    :hover {
+        cursor: pointer;
+        color: var(--color-font-emphasis);
+    }
+
+    &.active {
+        color: var(--color-font-emphasis);
     }
 `
 
-const HeaderItems = styled.div`
+const HeaderItemContainer = styled.div`
     font-size: var(--font-size-regular);
 
     margin-left: auto;

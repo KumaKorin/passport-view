@@ -24,6 +24,7 @@ const MainLayoutWrapper = styled.main`
     min-height: 100svh;
     display: flex;
     flex-direction: column;
+    background-color: var(--dash-bg);
 `
 
 const FooterWrapper = styled.div`
