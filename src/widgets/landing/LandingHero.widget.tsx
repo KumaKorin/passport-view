@@ -11,7 +11,7 @@ const LandingHero = () => {
                     安全，可信的 MIAOMC 统一鉴权服务，使用统一控制台来管理您的身份。
                 </LandingHeroDescription>
                 <ButtonGroup>
-                    <LinkButton variant="gradient" to="/console">
+                    <LinkButton variant="gradient" to="/dashboard">
                         开始使用
                     </LinkButton>
                     <LinkButton variant="secondary" to="/about">

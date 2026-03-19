@@ -32,7 +32,8 @@ const DashHeader = () => {
                             <TiSpanner /> 管理员面板
                         </DashRightItem>
                         <DashRightItem>
-                            <img src="https://i1.mcobj.com/imgb/u1/20260313_69b3c8c476b38.png" /> KumaKorin
+                            <img src="https://i1.mcobj.com/imgb/u1/20260313_69b3c8c476b38.png" /> KumaKorin{' '}
+                            <Label>超级管理员</Label>
                         </DashRightItem>
                     </ItemWrapper>
                 </DashRight>
@@ -43,14 +44,28 @@ const DashHeader = () => {
 
 export default DashHeader
 
+const Label = styled.span`
+    display: flex;
+    font-size: var(--font-size-small);
+    color: var(--color-label);
+    background-color: var(--color-label-bg);
+    border: 1px solid var(--color-label-border);
+    padding: 4px 12px;
+    border-radius: 10px;
+
+    &.primary {
+        color: var(--color-font-emphasis);
+    }
+`
+
 const DashRightItem = styled.div`
     display: flex;
     align-items: center;
 
     gap: 12px;
-    font-size: var(--font-size-medium);
+    font-size: var(--font-size-regular);
     color: var(--color-font-regular);
-    font-weight: var(--font-weight-bold);
+    font-weight: var(--font-weight-regular);
     transition: all 0.2s ease;
 
     img {
@@ -69,10 +84,10 @@ const DashItem = styled(NavLink)`
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: var(--font-size-medium);
+    font-size: var(--font-size-regular);
     text-decoration: none;
     color: var(--color-font-secondary);
-    font-weight: var(--font-weight-bold);
+    font-weight: var(--font-weight-regular);
 
     transition: all 0.5s ease;
 
@@ -118,7 +133,7 @@ const DashItemWrapper = styled.div`
 
 const HeaderWrapper = styled.div`
     user-select: none;
-    height: 75px;
+    height: 64px;
     width: 100%;
     background-color: var(--color-header-bg);
     display: flex;
@@ -130,7 +145,7 @@ const HeaderContainer = styled.div`
     display: flex;
     align-items: center;
     flex: 1;
-    max-width: 1200px;
+    max-width: 1600px;
     margin: 0 18px;
 `
 

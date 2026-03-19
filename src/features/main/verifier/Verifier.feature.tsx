@@ -54,7 +54,13 @@ const VerifierFeatures = () => {
 
     return (
         <>
-            <TipsWidget />
+            {States[(currentClicks % States.length) + 3] === 'exchange' ? (
+                <TipsWidget
+                    float={true}
+                    message="若选择切换会话，旧会话将会被作废；若选择不切换或不进行切换操作，则新会话将会被作废。"
+                    style={{ top: '78px' }}
+                />
+            ) : null}
 
             <Wrapper>
                 <Container>{currentElement}</Container>

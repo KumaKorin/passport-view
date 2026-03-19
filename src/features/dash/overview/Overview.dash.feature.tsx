@@ -1,0 +1,317 @@
+import styled from '@emotion/styled'
+import DashCard from '@widgets/dash/overview/DashCard.dash.widget'
+import { FaQuestionCircle } from 'react-icons/fa'
+import { HiShieldCheck } from 'react-icons/hi2'
+import { MdPeopleAlt } from 'react-icons/md'
+
+const OverviewFeature = () => {
+    return (
+        <Wrapper>
+            <Container>
+                <AnnounceCard title="站内公告">
+                    <p>
+                        你有这么高速运转的机械进入中国，记住我给出的原理小的时候，就是研发人！就是研发这个东西的原理，是阴间政权管着，知道为什么有生灵给他运转？先位还有...还有专门饲养这个！为什么地下产这种东西？它管着它，说是五世同堂旗下子孙！
+                        你以为我跟你闹着玩呢？你不、你不、你不警察吗！黄龙江一派全都带蓝牙！
+                    </p>
+                </AnnounceCard>
+                <StatCard>
+                    <StateCardContent>
+                        <HiShieldCheck />
+                        <div className="description">
+                            <h4>身份健康</h4>
+                            <p className="green">正常</p>
+                        </div>
+                    </StateCardContent>
+                </StatCard>
+                <StatCard>
+                    <StateCardContent>
+                        <MdPeopleAlt />
+                        <div className="description">
+                            <h4>拥有身份</h4>
+                            <p>4 个</p>
+                        </div>
+                    </StateCardContent>
+                </StatCard>
+                <StatCard>
+                    <StateCardContent>
+                        <FaQuestionCircle />
+                        <div className="description">
+                            <h4>待添加统计</h4>
+                            <p></p>
+                        </div>
+                    </StateCardContent>
+                </StatCard>
+                <StatCard>
+                    <StateCardContent>
+                        <FaQuestionCircle />
+                        <div className="description">
+                            <h4>待添加统计</h4>
+                            <p></p>
+                        </div>
+                    </StateCardContent>
+                </StatCard>
+                <ProfilePreviewCard title="我的身份">
+                    <ProfileList>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>身份</th>
+                                    <th>UUID</th>
+                                    <th>状态</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>主身份</td>
+                                    <td>123e4567-e89b-12d3-a456-426614174000</td>
+                                    <td>正常</td>
+                                </tr>
+                                <tr>
+                                    <td>备用身份1</td>
+                                    <td>123e4567-e89b-12d3-a456-426614174001</td>
+                                    <td>正常</td>
+                                </tr>
+                                <tr>
+                                    <td>备用身份2</td>
+                                    <td>123e4567-e89b-12d3-a456-426614174002</td>
+                                    <td>异常</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </ProfileList>
+                </ProfilePreviewCard>
+                <RecentActivityCard title="最近活动">
+                    <div>
+                        <p>功能未完成</p>
+                    </div>
+                </RecentActivityCard>
+                <AccountInfoCard title="账户信息">
+                    {/* TODO：完成显示Primary Profile的信息 */}
+                    <AccountInfoContent>
+                        <AccountInfoItems>
+                            <h4>Passport UID</h4>
+                            <p>MIAOUSR_a1b2c3d4</p>
+                        </AccountInfoItems>
+                        <AccountInfoItems>
+                            <h4>绑定邮箱</h4>
+                            <p>user@example.com</p>
+                        </AccountInfoItems>
+                        <AccountInfoItems>
+                            <h4>注册日期</h4>
+                            <p>2023-01-01</p>
+                        </AccountInfoItems>
+                        <Splitter />
+                    </AccountInfoContent>
+                </AccountInfoCard>
+                <ComingSoon>—— 更多功能敬请期待 ——</ComingSoon>
+            </Container>
+        </Wrapper>
+    )
+}
+
+export default OverviewFeature
+
+const Splitter = styled.hr`
+    width: 100%;
+    border: none;
+    border-top: 1px solid var(--color-divider);
+    margin: 8px 0;
+`
+
+const AccountInfoItems = styled.div`
+    display: flex;
+    flex-direction: column;
+
+    h4 {
+        margin: 0;
+        font-size: var(--font-size-regular);
+        font-weight: var(--font-weight-regular);
+        color: var(--color-font-secondary);
+    }
+
+    p {
+        margin: 6px 0 16px 0;
+        font-size: var(--font-size-regular);
+        font-weight: var(--font-weight-regular);
+        color: var(--color-font-black);
+    }
+`
+
+const AccountInfoCard = styled(DashCard)`
+    grid-column: span 1;
+`
+
+const AccountInfoContent = styled.div`
+    padding: 16px 0px;
+`
+
+const ComingSoon = styled.div`
+    grid-column: 1 / -1;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--color-font-secondary);
+`
+
+const RecentActivityCard = styled(DashCard)`
+    grid-column: span 1;
+    min-height: 400px;
+
+    div {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        p {
+            color: var(--color-font-secondary);
+        }
+    }
+`
+
+const ProfileList = styled.div`
+    margin-top: 18px;
+    background-color: var(--color-card-secondary-bg);
+    padding: 16px;
+    border-radius: 8px;
+    height: 100%;
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+
+        thead tr {
+            border-bottom: 1px solid var(--color-divider);
+        }
+
+        th {
+            font-size: var(--font-size-regular);
+            color: var(--color-font-secondary);
+            font-weight: var(--font-weight-bold);
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 10px 12px;
+            font-size: var(--font-size-regular);
+        }
+
+        tbody tr {
+            border-radius: 6px;
+            transition: background-color 0.15s;
+
+            &:hover {
+                background-color: var(--color-hover);
+            }
+        }
+    }
+`
+
+const ProfilePreviewCard = styled(DashCard)`
+    grid-column: span 2;
+    min-height: 400px;
+
+    display: flex;
+`
+
+const StateCardContent = styled.div`
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+
+    svg {
+        color: var(--color-font-regular);
+        font-size: 52px;
+        min-width: 0;
+    }
+
+    .description {
+        margin-left: 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+
+        h4,
+        p {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        h4 {
+            margin: 0;
+            font-size: var(--font-size-regular);
+            font-weight: var(--font-weight-regular);
+            color: var(--color-font-secondary);
+        }
+
+        p {
+            margin: 0;
+            color: var(--color-font-regular);
+            font-size: var(--font-size-xmedium);
+            font-weight: var(--font-weight-bold);
+
+            &.red {
+                color: var(--color-danger);
+            }
+
+            &.green {
+                color: var(--color-success);
+            }
+        }
+    }
+`
+
+const StatCard = styled(DashCard)`
+    grid-column: span 1;
+
+    min-width: 0;
+    overflow: hidden;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    align-items: center;
+`
+
+const AnnounceCard = styled(DashCard)`
+    width: 100%;
+    grid-column: 1 / -1 !important;
+
+    p {
+        margin: 16px 0 0 0;
+        font-size: var(--font-size-regular);
+        color: var(--color-font-secondary);
+    }
+`
+
+const Wrapper = styled.div`
+    display: flex;
+    flex-direction: column;
+    margin: 0 auto;
+    width: 100%;
+`
+
+const Container = styled.div`
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 32px;
+
+    margin: 32px;
+
+    @media (max-width: 1200px) {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (max-width: 560px) {
+        grid-template-columns: 1fr;
+    }
+`

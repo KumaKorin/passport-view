@@ -1,7 +1,7 @@
 import styled from '@emotion/styled'
-import { Container } from '@ui/Container.ui'
+import { DashContainer } from '@ui/Container.ui'
 import Footer from '@widgets/common/Footer.widget'
-import DashHeader from '@widgets/dashboard/common/Header.dash.widget'
+import DashHeader from '@widgets/dash/common/Header.dash.widget'
 import { Outlet } from 'react-router'
 
 const DashLayout = () => {
@@ -31,7 +31,7 @@ const FooterWrapper = styled.div`
     margin-top: auto;
 `
 
-const LayoutContainer = styled(Container)`
+const LayoutContainer = styled(DashContainer)`
     flex: 1;
     display: flex;
     flex-direction: column;

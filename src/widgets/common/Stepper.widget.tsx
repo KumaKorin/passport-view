@@ -119,7 +119,10 @@ interface StepperProgressProps {
 
 const StepperProgress = styled.div<StepperProgressProps>`
     position: absolute;
-    width: calc(100% - 64px);
+
+    width: 100%;
+    box-sizing: border-box;
+
     top: 32px;
     left: 32px;
     height: 4px;

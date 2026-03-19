@@ -12,7 +12,7 @@ const Header = () => {
                     <ItemWrapper>
                         <HeaderItems to="./">主页</HeaderItems>
                         <HeaderItems to="./about">关于</HeaderItems>
-                        <HeaderItems to="./console">控制台</HeaderItems>
+                        <HeaderItems to="./dashboard">控制台</HeaderItems>
                     </ItemWrapper>
                 </HeaderItemContainer>
             </HeaderContainer>
@@ -24,7 +24,7 @@ export default Header
 
 const HeaderWrapper = styled.div`
     user-select: none;
-    height: 75px;
+    height: 64px;
     width: 100%;
     background-color: var(--color-header-bg);
     display: flex;
@@ -45,7 +45,7 @@ const HeaderLogo = styled.div`
     color: var(--color-font-secondary);
 
     .logo {
-        font-size: var(--font-size-large);
+        font-size: var(--font-size-xmedium);
         color: var(--color-font-black);
         font-weight: var(--font-weight-bold);
         margin-right: 6px;
