@@ -1,6 +1,6 @@
 import OverviewFeature from '@features/dash/overview/Overview.dash.feature'
+import ProfileFeature from '@features/dash/profile/Profile.dash.feature'
 import DashLayout from '@layouts/Dash.layouts'
-import LoginPage from '@pages/main/auth/Login.page'
 import { Navigate } from 'react-router'
 
 export const UserDashRoutes = [
@@ -10,7 +10,7 @@ export const UserDashRoutes = [
         children: [
             { index: true, element: <Navigate to="overview" replace /> },
             { path: 'overview', Component: OverviewFeature },
-            { path: 'profile', Component: LoginPage }
+            { path: 'profile', Component: ProfileFeature }
         ]
     }
 ]

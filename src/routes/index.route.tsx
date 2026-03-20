@@ -1,4 +1,4 @@
-import { UserDashRoutes } from '@routes/Dashboard.route'
+import { UserDashRoutes } from '@routes/Dash.route'
 import { MainPageRoutes } from '@routes/Main.route'
 import { createBrowserRouter } from 'react-router'
 

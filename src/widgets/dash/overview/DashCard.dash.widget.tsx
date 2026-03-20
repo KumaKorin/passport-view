@@ -28,6 +28,8 @@ const Container = styled.div`
     border-radius: 8px;
 
     padding: 24px;
+
+    box-shadow: 0 2px 10px var(--color-shadow);
 `
 
 const Title = styled.h2`

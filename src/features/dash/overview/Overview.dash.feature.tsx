@@ -86,7 +86,14 @@ const OverviewFeature = () => {
                     </div>
                 </RecentActivityCard>
                 <AccountInfoCard title="账户信息">
-                    {/* TODO：完成显示Primary Profile的信息 */}
+                    <PrimaryProfileCard>
+                        <div className="profile">
+                            <img src="https://i1.mcobj.com/imgb/u1/20260313_69b3c8c476b38.png" alt="Profile Image" />
+                            KumaKorin
+                        </div>
+                        <Label className="primary">主要身份</Label>
+                    </PrimaryProfileCard>
+                    <Splitter />
                     <AccountInfoContent>
                         <AccountInfoItems>
                             <h4>Passport UID</h4>
@@ -102,6 +109,10 @@ const OverviewFeature = () => {
                         </AccountInfoItems>
                         <Splitter />
                     </AccountInfoContent>
+                    <TowStepInfo>
+                        <p>二部验证</p>
+                        <Label>已启用</Label>
+                    </TowStepInfo>
                 </AccountInfoCard>
                 <ComingSoon>—— 更多功能敬请期待 ——</ComingSoon>
             </Container>
@@ -110,6 +121,67 @@ const OverviewFeature = () => {
 }
 
 export default OverviewFeature
+
+const TowStepInfo = styled.div`
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+
+    p {
+        margin: 0;
+        font-size: var(--font-size-regular);
+        color: var(--color-font-regular);
+    }
+`
+
+const Label = styled.span`
+    display: flex;
+    font-size: var(--font-size-small);
+    color: var(--color-label);
+    background-color: var(--color-label-bg);
+    border: 1px solid var(--color-label-border);
+    padding: 4px 12px;
+    border-radius: 10px;
+
+    &.primary {
+        color: var(--color-font-emphasis);
+    }
+`
+
+const PrimaryProfileCard = styled.div`
+    margin: 8px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+    font-size: var(--font-size-regular);
+    color: var(--color-font-regular);
+    font-weight: var(--font-weight-regular);
+    transition: all 0.2s ease;
+
+    .profile {
+        display: flex;
+        align-items: center;
+
+        font-size: var(--font-size-small);
+        color: var(--color-font-regular);
+        font-weight: var(--font-weight-regular);
+        transition: all 0.2s ease;
+
+        img {
+            width: 28px;
+            height: 28px;
+            border-radius: 16%;
+            margin-right: 8px;
+        }
+    }
+
+    background-color: var(--color-card-secondary-bg);
+    padding: 16px 12px;
+    border-radius: 8px;
+`
 
 const Splitter = styled.hr`
     width: 100%;
@@ -139,6 +211,8 @@ const AccountInfoItems = styled.div`
 
 const AccountInfoCard = styled(DashCard)`
     grid-column: span 1;
+    align-self: start;
+    width: 100%;
 `
 
 const AccountInfoContent = styled.div`
@@ -199,15 +273,13 @@ const ProfileList = styled.div`
         td {
             padding: 10px 12px;
             font-size: var(--font-size-regular);
+            color: var(--color-font-regular);
         }
 
         tbody tr {
             border-radius: 6px;
             transition: background-color 0.15s;
-
-            &:hover {
-                background-color: var(--color-hover);
-            }
+            color: var(--color-font-regular);
         }
     }
 `
