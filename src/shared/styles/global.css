@@ -66,7 +66,7 @@ body {
     --color-card-border: var(--color-l-base-200);
     --color-card-text: var(--color-l-base-800);
 
-    --color-card-secondary-bg: var(--color-l-base-100);
+    --color-card-secondary-bg: var(--color-l-base-50);
     --color-card-secondary-border: var(--color-l-base-400);
     --color-card-secondary-text: var(--color-l-base-800);
 
@@ -116,6 +116,10 @@ body {
     --color-label: var(--color-l-base-800);
     --color-label-bg: var(--color-l-base-100);
     --color-label-border: var(--color-l-base-400);
+
+    --color-label-success: var(--color-l-base-50);
+    --color-label-success-bg: var(--color-success);
+    --color-label-success-border: var(--color-success-hover);
 
     --color-profileitem-bg: var(--color-l-base-100);
     --color-profileitem-border: var(--color-l-base-400);

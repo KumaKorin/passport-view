@@ -1,8 +1,6 @@
 import styled from '@emotion/styled'
 import type React from 'react'
 
-// TODO：完成对这个组件的传参设计，使其能够适应不同的提示信息和样式需求，目前先做一个静态的版本，Tips 最好能够实现浮动效果，不占用父级布局空间
-
 interface TipsWidgetProps {
     message: string
     float: boolean
@@ -48,18 +46,13 @@ const FloatingWrapper = styled.div`
 `
 
 const Wrapper = styled.div`
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
 `
 
 const Container = styled.div`
-    width: 90%;
-    max-width: 1200px;
     box-sizing: border-box;
-
-    margin: 24px;
+    width: 100%;
     min-height: 20px;
 
     display: flex;

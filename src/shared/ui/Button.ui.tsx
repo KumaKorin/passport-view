@@ -2,7 +2,7 @@ import styled from '@emotion/styled'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Link } from 'react-router'
 
-type ButtonVariant = 'primary' | 'secondary' | 'gradient' | 'disabled' | 'safe' | 'ghost'
+type ButtonVariant = 'primary' | 'secondary' | 'gradient' | 'disabled' | 'safe' | 'ghost' | 'danger'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     variant: ButtonVariant
@@ -72,6 +72,18 @@ const StyledButton = styled.button<{ variant: string }>`
         transform: scale(1.02);
     }
     `}
+
+    ${({ variant }) =>
+        variant === 'danger' &&
+        `
+    background: var(--btn-danger-bg);
+    color: var(--btn-danger-text);
+    :hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transform: scale(1.02);
+    }
+    `}
+
 
     ${({ variant }) =>
         variant === 'secondary' &&
