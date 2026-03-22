@@ -15,8 +15,12 @@
     --color-emphasis: hsl(17.47, 88.35%, 40.39%);
     --color-success: hsl(160.12, 84.08%, 39.41%);
     --color-success-hover: hsl(161.38, 93.55%, 30.39%);
-    --color-danger: hsl(0, 84.24%, 60.2%);
-    --color-danger-hover: hsl(0, 72.22%, 50.59%);
+    --color-danger: hsl(4, 76%, 57%);
+    --color-danger-hover: hsl(4, 80%, 47%);
+    --color-danger-accent: hsl(4, 82%, 38%);
+    --color-danger-bg: hsl(4, 76%, 96%);
+    --color-danger-card: hsl(4, 50%, 97%);
+    --color-danger-border: hsl(4, 60%, 82%);
 
     /* 两色模式颜色 */
     --color-l-base-0: hsl(0, 0%, 100%);
@@ -95,6 +99,7 @@ body {
     --btn-safe-text: var(--color-l-base-0);
 
     --btn-danger-bg: var(--color-danger);
+    --btn-danger-border: hsl(4, 76%, 50%);
     --btn-danger-text: var(--color-l-base-0);
 
     --stepper-incomplete-bg: var(--color-l-base-400);

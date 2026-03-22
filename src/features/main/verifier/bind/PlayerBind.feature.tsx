@@ -88,6 +88,7 @@ const BindTypeButton = styled.button`
     &.selected {
         border-color: var(--color-emphasis);
         box-shadow: 0 4px 12px var(--color-shadow);
+        background-color: var(--color-primary-selected);
     }
 `
 

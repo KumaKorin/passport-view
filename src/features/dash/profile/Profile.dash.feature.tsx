@@ -1,14 +1,19 @@
 import styled from '@emotion/styled'
 import { Button } from '@ui/Button.ui'
 import TipsWidget from '@widgets/common/Tips.widget'
+import AccessDeniedWidget from '@widgets/dash/common/AccessDenied.dash.widget'
 
 const ProfileFeature = () => {
+    const hasAccess = true
+
+    if (!hasAccess) return <AccessDeniedWidget />
+
     return (
         <Wrapper>
             <TipsWidget
                 message="这是您的身份管理界面，您可以在这里查看和管理您的所有身份。每个身份都代表了一个独立的账户，您可以为不同的应用或服务创建不同的身份，以保护您的隐私和安全。"
                 float={false}
-                style={{ margin: '16px 0' }}
+                style={{ marginBottom: '32px' }}
             />
 
             <Container>
@@ -38,12 +43,12 @@ const ProfileFeature = () => {
                         </ProfileLabelGroup>
                         <Splitter />
                         <ProfileCreateTime>
-                            <p>创建时间</p>
+                            <p>首次创建时间</p>
                             <p>2023-10-01 10:00:00</p>
                         </ProfileCreateTime>
                         <ProfileBtnGroup>
                             <StyledBtn variant="disabled" disabled>
-                                设置主要
+                                设为主要
                             </StyledBtn>
                             <StyledBtn variant="disabled" disabled>
                                 删除身份
@@ -69,11 +74,11 @@ const ProfileFeature = () => {
                         </ProfileLabelGroup>
                         <Splitter />
                         <ProfileCreateTime>
-                            <p>创建时间</p>
+                            <p>首次创建时间</p>
                             <p>2023-10-01 10:00:00</p>
                         </ProfileCreateTime>
                         <ProfileBtnGroup>
-                            <StyledBtn variant="ghost">设置主要</StyledBtn>
+                            <StyledBtn variant="ghost"> 设为主要</StyledBtn>
                             <StyledBtn variant="danger">删除身份</StyledBtn>
                         </ProfileBtnGroup>
                     </ProfileCard>
@@ -213,6 +218,7 @@ const ProfileContainer = styled.div`
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 24px;
+    margin-bottom: 32px;
 
     @media (max-width: 1200px) {
         grid-template-columns: repeat(2, 1fr);
@@ -280,14 +286,15 @@ const Wrapper = styled.div`
     width: 100%;
     height: 100%;
 
+    margin: 32px;
+    max-width: calc(100% - 64px);
+
     box-sizing: border-box;
 `
 
 const Container = styled.div`
     height: 100%;
     gap: 32px;
-
-    margin: 16px 0 32px 0;
 
     display: flex;
     flex-direction: column;

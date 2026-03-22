@@ -1,10 +1,26 @@
 import styled from '@emotion/styled'
-import { FaUser } from 'react-icons/fa6'
+import { useEffect, useRef, useState } from 'react'
+import { FaGear, FaUser } from 'react-icons/fa6'
+import { MdDashboard } from 'react-icons/md'
 import { RiDashboardHorizontalFill } from 'react-icons/ri'
 import { TiSpanner } from 'react-icons/ti'
-import { NavLink } from 'react-router'
+import { NavLink, useNavigate } from 'react-router'
 
 const DashHeader = () => {
+    const [open, setOpen] = useState(false)
+    const wrapperRef = useRef<HTMLDivElement>(null)
+    const navigate = useNavigate()
+
+    useEffect(() => {
+        function handleOutsideClick(e: MouseEvent) {
+            if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
+                setOpen(false)
+            }
+        }
+        document.addEventListener('mousedown', handleOutsideClick)
+        return () => document.removeEventListener('mousedown', handleOutsideClick)
+    }, [])
+
     return (
         <HeaderWrapper>
             <HeaderContainer>
@@ -25,16 +41,67 @@ const DashHeader = () => {
                     </DashItemWrapper>
                 </DashLeft>
 
-                {/* TODO: 添加用户相关操作 */}
                 <DashRight>
                     <ItemWrapper>
                         <DashRightItem>
                             <TiSpanner /> 管理员面板
                         </DashRightItem>
-                        <DashRightItem>
-                            <img src="https://i1.mcobj.com/imgb/u1/20260313_69b3c8c476b38.png" /> KumaKorin{' '}
-                            <Label>超级管理员</Label>
-                        </DashRightItem>
+
+                        <AvatarWrapper ref={wrapperRef}>
+                            <DashRightItem onClick={() => setOpen((prev) => !prev)} style={{ cursor: 'pointer' }}>
+                                <img src="https://i1.mcobj.com/imgb/u1/20260313_69b3c8c476b38.png" />
+                                KumaKorin
+                            </DashRightItem>
+
+                            <DropdownMenu className={open ? 'show' : ''}>
+                                <MenuUser>
+                                    <img src="https://i1.mcobj.com/imgb/u1/20260313_69b3c8c476b38.png" />
+                                    <div>
+                                        <div className="name">KumaKorin</div>
+                                        <div className="email">
+                                            <Label>超级管理员</Label>
+                                        </div>
+                                    </div>
+                                </MenuUser>
+                                <MenuDivider />
+                                <MenuItem
+                                    onClick={() => {
+                                        setOpen(false)
+                                        navigate('/dashboard/overview')
+                                    }}
+                                >
+                                    <MdDashboard /> 控制台
+                                </MenuItem>
+                                <MenuItem
+                                    onClick={() => {
+                                        setOpen(false)
+                                        navigate('/dashboard/profile')
+                                    }}
+                                >
+                                    <FaUser /> 个人资料
+                                </MenuItem>
+                                <MenuItem
+                                    onClick={() => {
+                                        setOpen(false)
+                                        navigate('/dashboard/usrSettings')
+                                    }}
+                                >
+                                    <FaGear /> 账号设置
+                                </MenuItem>
+                                <MenuItem
+                                    onClick={() => {
+                                        setOpen(false)
+                                        navigate('/admin/overview')
+                                    }}
+                                >
+                                    <TiSpanner /> 管理员面板
+                                </MenuItem>
+                                <MenuDivider />
+                                <MenuItem className="danger" onClick={() => setOpen(false)}>
+                                    退出登录
+                                </MenuItem>
+                            </DropdownMenu>
+                        </AvatarWrapper>
                     </ItemWrapper>
                 </DashRight>
             </HeaderContainer>
@@ -44,14 +111,107 @@ const DashHeader = () => {
 
 export default DashHeader
 
+const AvatarWrapper = styled.div`
+    position: relative;
+`
+
+const DropdownMenu = styled.div`
+    position: absolute;
+    top: calc(100% + 18px);
+    right: 0;
+    width: 200px;
+    background-color: var(--color-header-bg);
+    border: 1px solid var(--color-label-border);
+    border-radius: 12px;
+    padding: 6px;
+    box-shadow: 0 8px 24px var(--color-shadow);
+    z-index: 100;
+
+    opacity: 0;
+    transform: translateY(-6px) scale(1);
+    transform-origin: top right;
+    pointer-events: none;
+    transition:
+        opacity 0.15s ease,
+        transform 0.15s ease;
+
+    &.show {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+    }
+`
+
+const MenuUser = styled.div`
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px 12px;
+
+    img {
+        width: 36px;
+        height: 36px;
+        border-radius: 16%;
+        flex-shrink: 0;
+    }
+
+    .name {
+        font-size: var(--font-size-regular);
+        font-weight: var(--font-weight-bold);
+        color: var(--color-font-black);
+    }
+
+    .email {
+        font-size: var(--font-size-small);
+        color: var(--color-label);
+        margin-top: 2px;
+    }
+`
+
+const MenuDivider = styled.div`
+    height: 1px;
+    background-color: var(--color-label-border);
+    margin: 4px 0;
+`
+
+const MenuItem = styled.div`
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: var(--font-size-regular);
+    color: var(--color-font-regular);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    svg {
+        width: 16px;
+        height: 16px;
+        opacity: 0.6;
+    }
+
+    &:hover {
+        background-color: var(--color-label-bg);
+        color: var(--color-font-emphasis);
+    }
+
+    &.danger {
+        color: #e05252;
+        &:hover {
+            background-color: rgba(224, 82, 82, 0.08);
+        }
+    }
+`
+
 const Label = styled.span`
     display: flex;
-    font-size: var(--font-size-small);
+    font-size: var(--font-size-xsmall);
     color: var(--color-label);
     background-color: var(--color-label-bg);
     border: 1px solid var(--color-label-border);
     padding: 4px 12px;
-    border-radius: 10px;
+    border-radius: 8px;
 
     &.primary {
         color: var(--color-font-emphasis);
@@ -61,7 +221,6 @@ const Label = styled.span`
 const DashRightItem = styled.div`
     display: flex;
     align-items: center;
-
     gap: 12px;
     font-size: var(--font-size-regular);
     color: var(--color-font-regular);
@@ -88,7 +247,6 @@ const DashItem = styled(NavLink)`
     text-decoration: none;
     color: var(--color-font-secondary);
     font-weight: var(--font-weight-regular);
-
     transition: all 0.5s ease;
 
     svg {
@@ -117,7 +275,6 @@ const DashItem = styled(NavLink)`
 
     &.active {
         color: var(--color-primary-500);
-
         span::after {
             opacity: 1;
         }
@@ -141,6 +298,7 @@ const HeaderWrapper = styled.div`
     box-shadow: 0 4px 8px var(--color-shadow);
     justify-content: center;
 `
+
 const HeaderContainer = styled.div`
     display: flex;
     align-items: center;
@@ -172,6 +330,7 @@ const HeaderLogo = styled.div`
 const ItemWrapper = styled.div`
     display: flex;
     gap: 48px;
+    align-items: center;
 
     a {
         text-decoration: none;
@@ -188,7 +347,6 @@ const ItemWrapper = styled.div`
 
 const DashRight = styled.div`
     font-size: var(--font-size-regular);
-
     margin-left: auto;
 `
 
