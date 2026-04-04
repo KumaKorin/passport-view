@@ -1,88 +1,93 @@
 :root {
     /* 主要颜色 */
-    --color-primary: hsl(23.1, 82.08%, 58.43%);
-    --color-primary-200: hsl(23.1, 82.08%, 68.43%);
+    --color-primary: hsl(23, 82%, 57%);
+    --color-primary-200: hsl(23, 82%, 70%);
     --color-primary-500: var(--color-primary);
-    --color-primary-700: hsl(17.47, 88.35%, 40.39%);
-    --color-primary-hover: hsl(20.54, 90.24%, 48.24%);
-    --color-primary-light: hsl(18.46, 76.47%, 96.67%);
-    --color-primary-selected: hsl(20.77, 100%, 94.9%);
+    --color-primary-700: hsl(17, 88%, 40%);
+    --color-primary-hover: hsl(20, 90%, 47%);
+    --color-primary-light: hsl(22, 76%, 96%);
+    --color-primary-selected: hsl(21, 100%, 94%);
 
     /* 主题色渐变 */
     --color-gradient-primary: linear-gradient(135deg, var(--color-primary-200), var(--color-primary-700));
 
-    /* 通用颜色 */
-    --color-emphasis: hsl(17.47, 88.35%, 40.39%);
-    --color-success: hsl(160.12, 84.08%, 39.41%);
-    --color-success-hover: hsl(161.38, 93.55%, 30.39%);
-    --color-danger: hsl(4, 76%, 57%);
-    --color-danger-hover: hsl(4, 80%, 47%);
-    --color-danger-accent: hsl(4, 82%, 38%);
-    --color-danger-bg: hsl(4, 76%, 96%);
-    --color-danger-card: hsl(4, 50%, 97%);
-    --color-danger-border: hsl(4, 60%, 82%);
+    /* 通用语义色 */
+    --color-emphasis: hsl(17, 88%, 40%);
+    --color-success: hsl(160, 84%, 38%);
+    --color-success-hover: hsl(161, 94%, 29%);
+    --color-danger: hsl(4, 74%, 55%);
+    --color-danger-hover: hsl(4, 80%, 46%);
+    --color-danger-accent: hsl(4, 82%, 37%);
 
-    /* 两色模式颜色 */
+    /* 亮色色阶 */
     --color-l-base-0: hsl(0, 0%, 100%);
     --color-l-base-50: hsl(240, 4%, 97%);
     --color-l-base-100: hsl(240, 4%, 95%);
-    --color-l-base-200: hsl(240, 4%, 92%);
-    --color-l-base-300: hsl(240, 4%, 88%);
-    --color-l-base-400: hsl(240, 5%, 70%);
-    --color-l-base-500: hsl(240, 4%, 45%);
-    --color-l-base-800: hsl(240, 5.26%, 26.08%);
-    --color-l-base-900: hsl(240, 3.7%, 15.88%);
-    --color-l-base-950: hsl(240, 5.88%, 10%);
+    --color-l-base-200: hsl(240, 4%, 91%);
+    --color-l-base-300: hsl(240, 4%, 86%);
+    --color-l-base-400: hsl(240, 5%, 68%);
+    --color-l-base-500: hsl(240, 4%, 44%);
+    --color-l-base-800: hsl(240, 5%, 25%);
+    --color-l-base-900: hsl(240, 4%, 15%);
+    --color-l-base-950: hsl(240, 6%, 10%);
 
     /* 通用字体大小 */
-    --font-size-regular: 16px;
-    --font-size-small: 14px;
-    --font-size-xsmall: 12px;
     --font-size-2xsmall: 10px;
+    --font-size-xsmall: 12px;
+    --font-size-small: 14px;
+    --font-size-regular: 16px;
     --font-size-medium: 18px;
     --font-size-xmedium: 20px;
     --font-size-large: 24px;
     --font-size-xlarge: 32px;
     --font-size-2xlarge: 48px;
 
-    /* 通用字体Fallback */
+    /* 字体 */
     --font-family-sans: 'pingfang', 'misans', 'Microsoft Yahei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
     --font-family-monospace: 'Courier New', Courier, monospace;
 
-    /* 通用字重 */
-    --font-weight-bold: 700;
-    --font-weight-regular: 400;
+    /* 字重 */
     --font-weight-light: 300;
+    --font-weight-regular: 400;
+    --font-weight-bold: 700;
 }
 
+/* =============================================
+   亮色模式（默认）
+   ============================================= */
 body {
-    /* 亮色模式下变量 */
+    /* 背景 */
     --color-bg: var(--color-l-base-100);
     --color-header-bg: var(--color-l-base-0);
     --color-footer-bg: var(--color-l-base-0);
 
+    /* 字体 */
     --color-font-regular: var(--color-l-base-800);
     --color-font-secondary: var(--color-l-base-500);
     --color-font-emphasis: var(--color-emphasis);
     --color-font-black: var(--color-l-base-900);
 
+    /* 主卡片 */
     --color-card-bg: var(--color-l-base-0);
     --color-card-border: var(--color-l-base-200);
     --color-card-text: var(--color-l-base-800);
 
+    /* 次级卡片 */
     --color-card-secondary-bg: var(--color-l-base-50);
     --color-card-secondary-border: var(--color-l-base-400);
     --color-card-secondary-text: var(--color-l-base-800);
 
-    --color-shadow: rgba(0, 0, 0, 0.1);
+    /* 阴影 */
+    --color-shadow: rgba(0, 0, 0, 0.08);
 
+    /* 输入框 */
     --color-input-bg: var(--color-l-base-100);
     --color-input-border: var(--color-l-base-400);
     --color-input-border-hover: var(--color-l-base-500);
-    --color-input-text: var(--color-l-base-500);
+    --color-input-text: var(--color-l-base-800);
     --color-input-placeholder: var(--color-l-base-400);
 
-    /* 按钮颜色 */
+    /* 按钮 */
     --btn-gradient-bg: var(--color-gradient-primary);
 
     --btn-primary-bg: var(--color-primary);
@@ -99,9 +104,10 @@ body {
     --btn-safe-text: var(--color-l-base-0);
 
     --btn-danger-bg: var(--color-danger);
-    --btn-danger-border: hsl(4, 76%, 50%);
+    --btn-danger-border: hsl(4, 74%, 48%);
     --btn-danger-text: var(--color-l-base-0);
 
+    /* Stepper */
     --stepper-incomplete-bg: var(--color-l-base-400);
     --stepper-complete-bg: var(--color-primary);
     --stepper-current-bg: var(--color-primary);
@@ -109,6 +115,7 @@ body {
     --stepper-line-complete-bg: var(--color-primary-200);
     --stepper-line-incomplete-bg: var(--color-l-base-400);
 
+    /* 其他 */
     --color-divider: var(--color-l-base-400);
 
     --color-appicon-bg: var(--color-l-base-100);
@@ -122,7 +129,7 @@ body {
     --color-label-bg: var(--color-l-base-100);
     --color-label-border: var(--color-l-base-400);
 
-    --color-label-success: var(--color-l-base-50);
+    --color-label-success: var(--color-l-base-0);
     --color-label-success-bg: var(--color-success);
     --color-label-success-border: var(--color-success-hover);
 
@@ -130,13 +137,17 @@ body {
     --color-profileitem-border: var(--color-l-base-400);
 
     --dash-bg: var(--color-l-base-200);
-
     --color-tips-bg: var(--color-l-base-0);
+
+    /* Danger 语义背景 */
+    --color-danger-bg: hsl(4, 76%, 96%);
+    --color-danger-card: hsl(4, 50%, 97%);
+    --color-danger-border: hsl(4, 60%, 82%);
 }
 
-/* body [data-theme='dark'] {
-} */
-
+/* =============================================
+   基础样式
+   ============================================= */
 body {
     background-color: var(--color-bg);
     min-height: 100vh;
@@ -145,5 +156,7 @@ body {
     margin: 0;
     padding: 0;
     font-family: var(--font-family-sans);
-    transition: all 0.3s ease;
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease;
 }

@@ -1,18 +1,20 @@
 import styled from '@emotion/styled'
-import type { InputHTMLAttributes, ReactNode } from 'react'
+import { forwardRef, type InputHTMLAttributes, type ReactNode } from 'react'
 
 type Props = {
     icon?: ReactNode
 } & Omit<InputHTMLAttributes<HTMLInputElement>, 'children'>
 
-export const Input = ({ icon, className, ...props }: Props) => {
+export const Input = forwardRef<HTMLInputElement, Props>(({ icon, className, ...props }, ref) => {
     return (
         <Wrapper className={className}>
             {icon ? <IconSlot aria-hidden="true">{icon}</IconSlot> : null}
-            <StyledInput $hasIcon={!!icon} {...props} />
+            <StyledInput ref={ref} $hasIcon={!!icon} {...props} />
         </Wrapper>
     )
-}
+})
+
+Input.displayName = 'Input'
 
 const Wrapper = styled.div`
     position: relative;
