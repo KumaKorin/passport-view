@@ -1,40 +1,51 @@
 import styled from '@emotion/styled'
 import { Button } from '@ui/Button.ui'
 import { Input } from '@ui/Input.ui'
+import React, { useState } from 'react'
 import { FaKey, FaUser } from 'react-icons/fa6'
 import { Link } from 'react-router'
 
-//TODO 抽离submit事件到单独函数
+import { useUserLoginAPI } from './useUserLogin'
 
 const LoginFormFeature = () => {
+    const [identifier, setIdentifier] = useState('')
+    const [password, setPassword] = useState('')
+    const { login, stage, error } = useUserLoginAPI()
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault()
+        login(identifier, password)
+    }
+
     return (
         <Wrapper>
             <Container>
                 <Title>账户登录</Title>
                 <LoginToContinue style={{ display: 'none' }}>若要继续访问，请先登录</LoginToContinue>
-                <StyledForm
-                    onSubmit={(e) => {
-                        e.preventDefault()
-                        alert('登录功能尚未实现')
-                    }}
-                >
+                <StyledForm onSubmit={handleSubmit}>
                     <InputGroup>
                         <StyledInput
                             placeholder={'请输入账号'}
                             id="identifier"
                             name="identifier"
                             icon={<FaUser />}
+                            value={identifier}
+                            onChange={(e) => setIdentifier(e.target.value)}
                         ></StyledInput>
                         <StyledInput
                             placeholder={'请输入密码'}
                             id="password"
                             name="password"
+                            type="password"
                             icon={<FaKey />}
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
                         ></StyledInput>
                     </InputGroup>
-                    <LoginButton variant="primary" type="submit">
-                        登录
+                    <LoginButton variant="primary" type="submit" disabled={stage === 'loading'}>
+                        {stage === 'loading' ? '登录中...' : '登录'}
                     </LoginButton>
+                    {error && <p style={{ color: 'red', textAlign: 'center', marginTop: '16px' }}>{error}</p>}
                     <TipsGroup>
                         <Link to="mailto:support@miaomc.cn">获取帮助</Link>
                         <Link to="/register">注册账户</Link>

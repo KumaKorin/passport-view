@@ -1,25 +1,69 @@
 import styled from '@emotion/styled'
+import { profileTextMap } from '@maps/profile.text.map'
 import DashCard from '@widgets/dash/overview/DashCard.dash.widget'
 import { FaQuestionCircle } from 'react-icons/fa'
 import { HiShieldCheck } from 'react-icons/hi2'
 import { MdPeopleAlt } from 'react-icons/md'
 
-const OverviewFeature = () => {
+interface ProfileType {
+    name: string
+    uuid: string
+    status: 'normal' | 'suspended' | 'banned'
+    is_primary: boolean
+    avatar_url: string
+    created_at: number
+}
+
+export interface OverviewFeatureProps {
+    announcement?: string
+    profile: {
+        healthStatus: 'normal' | 'warning' | 'critical'
+        profiles: Array<ProfileType>
+    }
+    account: {
+        passportUID: string
+        email: string
+        createdAt: string
+        twoStepVerificationEnabled: boolean
+    }
+    session: {
+        isPrimary: boolean
+        lastLogin: string
+        globalRole: string
+    }
+}
+
+const classNameColorMap = {
+    normal: 'green',
+    warning: 'red',
+    critical: 'red',
+    suspended: 'red',
+    banned: 'red'
+}
+
+const healthStatusTextMap = {
+    normal: '正常',
+    warning: '警告',
+    critical: '异常'
+}
+
+const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
     return (
         <Wrapper>
             <Container>
-                <AnnounceCard title="站内公告">
-                    <p>
-                        你有这么高速运转的机械进入中国，记住我给出的原理小的时候，就是研发人！就是研发这个东西的原理，是阴间政权管着，知道为什么有生灵给他运转？先位还有...还有专门饲养这个！为什么地下产这种东西？它管着它，说是五世同堂旗下子孙！
-                        你以为我跟你闹着玩呢？你不、你不、你不警察吗！黄龙江一派全都带蓝牙！
-                    </p>
-                </AnnounceCard>
+                {props.announcement && (
+                    <AnnounceCard title="站内公告">
+                        <p>{props.announcement}</p>
+                    </AnnounceCard>
+                )}
                 <StatCard>
                     <StateCardContent>
                         <HiShieldCheck />
                         <div className="description">
                             <h4>身份健康</h4>
-                            <p className="green">正常</p>
+                            <p className={classNameColorMap[props.profile.healthStatus]}>
+                                {healthStatusTextMap[props.profile.healthStatus]}
+                            </p>
                         </div>
                     </StateCardContent>
                 </StatCard>
@@ -28,7 +72,7 @@ const OverviewFeature = () => {
                         <MdPeopleAlt />
                         <div className="description">
                             <h4>拥有身份</h4>
-                            <p>4 个</p>
+                            <p>{props.profile.profiles.length} 个</p>
                         </div>
                     </StateCardContent>
                 </StatCard>
@@ -61,21 +105,15 @@ const OverviewFeature = () => {
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td>主身份</td>
-                                    <td>123e4567-e89b-12d3-a456-426614174000</td>
-                                    <td>正常</td>
-                                </tr>
-                                <tr>
-                                    <td>备用身份1</td>
-                                    <td>123e4567-e89b-12d3-a456-426614174001</td>
-                                    <td>正常</td>
-                                </tr>
-                                <tr>
-                                    <td>备用身份2</td>
-                                    <td>123e4567-e89b-12d3-a456-426614174002</td>
-                                    <td>异常</td>
-                                </tr>
+                                {props.profile.profiles.map((profile) => (
+                                    <tr key={profile.uuid}>
+                                        <td>{profile.name}</td>
+                                        <td>{profile.uuid}</td>
+                                        <td className={classNameColorMap[profile.status]}>
+                                            {profileTextMap.status[profile.status]}
+                                        </td>
+                                    </tr>
+                                ))}
                             </tbody>
                         </table>
                     </ProfileList>
@@ -97,21 +135,21 @@ const OverviewFeature = () => {
                     <AccountInfoContent>
                         <AccountInfoItems>
                             <h4>Passport UID</h4>
-                            <p>MIAOUSR_a1b2c3d4</p>
+                            <p>{props.account.passportUID}</p>
                         </AccountInfoItems>
                         <AccountInfoItems>
                             <h4>绑定邮箱</h4>
-                            <p>user@example.com</p>
+                            <p>{props.account.email}</p>
                         </AccountInfoItems>
                         <AccountInfoItems>
                             <h4>注册日期</h4>
-                            <p>2023-01-01</p>
+                            <p>{props.account.createdAt}</p>
                         </AccountInfoItems>
                         <Splitter />
                     </AccountInfoContent>
                     <TowStepInfo>
                         <p>二部验证</p>
-                        <Label>已启用</Label>
+                        <Label>{props.account.twoStepVerificationEnabled ? '已启用' : '未启用'}</Label>
                     </TowStepInfo>
                 </AccountInfoCard>
                 <ComingSoon>—— 更多功能敬请期待 ——</ComingSoon>

@@ -1,12 +1,15 @@
 import styled from '@emotion/styled'
+import useVerifierAPI from '@features/main/verifier/useVerifier'
+import { useQueryObject } from '@hooks/useQueryObject'
 import { FailedIcon, SuccessIcon, SwapIcon } from '@ui/BigIcons.ui'
 import { Button, LinkButton } from '@ui/Button.ui'
 import TipsWidget from '@widgets/common/Tips.widget'
-import { type JSX, useState } from 'react'
-
-//TODO 抽离submit事件到单独函数
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router'
 
 const VerifierFeatures = () => {
+    const [redirectTo, setRedirectTo] = useState<string>('/')
+
     const verifyingElement = (
         <>
             <Description>请稍等片刻</Description>
@@ -18,7 +21,7 @@ const VerifierFeatures = () => {
         <>
             {SuccessIcon({ bg: 'green', size: 82 })}
             <Title>验证成功，正在执行跳转</Title>
-            <StyledLinkButton variant="secondary" to="/">
+            <StyledLinkButton variant="secondary" to={redirectTo}>
                 如无跳转请点击此处
             </StyledLinkButton>
         </>
@@ -28,7 +31,7 @@ const VerifierFeatures = () => {
         <>
             {FailedIcon({ bg: 'red', size: 82 })}
             <Title>验证失败，请重试</Title>
-            <StyledLinkButton variant="secondary" to="/">
+            <StyledLinkButton variant="secondary" to={redirectTo}>
                 返回首页
             </StyledLinkButton>
         </>
@@ -48,39 +51,44 @@ const VerifierFeatures = () => {
         </>
     )
 
-    const States = ['verifying', 'success', 'failed', 'exchange'] as const
-    const [currentClicks, setCurrentClicks] = useState(1)
-    const [currentElement, setCurrentElement] = useState<JSX.Element>(verifyingElement)
+    const redirect = useNavigate()
+    const params = useQueryObject()
+    const { stage, res, error } = useVerifierAPI({ data: params.data, hash: params.hash })
+    let currentElement = verifyingElement
+
+    if (params.data === undefined || params.hash === undefined) currentElement = failedElement
+
+    if (stage === 'success') currentElement = successElement
+    // TODO：后端暂时不会返回 next=conflict，上线前需要完善前端逻辑以支持该场景
+    if (stage === 'success' && res?.next === 'conflict') currentElement = exchangeElement
+    if (stage === 'error') {
+        currentElement = failedElement
+        console.error('Verification error:', error)
+    }
+
+    useEffect(() => {
+        if (stage === 'success' && res?.next === 'bind_player') {
+            setRedirectTo('/bind')
+            const timer = setTimeout(() => {
+                redirect('/bind', { replace: true })
+            }, 2000)
+
+            return () => clearTimeout(timer)
+        }
+    }, [stage, res, redirect])
 
     return (
         <>
-            {States[(currentClicks % States.length) + 3] === 'exchange' ? (
+            {res?.next === 'conflict' && (
                 <TipsWidget
                     float={true}
                     message="若选择切换会话，旧会话将会被作废；若选择不切换或不进行切换操作，则新会话将会被作废。"
                     style={{ top: '78px' }}
                 />
-            ) : null}
+            )}
 
             <Wrapper>
                 <Container>{currentElement}</Container>
-                <span
-                    style={{ color: 'var(--color-font-secondary)', marginTop: '24px' }}
-                    onClick={() => {
-                        setCurrentClicks((c) => c + 1)
-                        const nextState = States[currentClicks % States.length]
-                        setCurrentElement(
-                            {
-                                verifying: verifyingElement,
-                                success: successElement,
-                                failed: failedElement,
-                                exchange: exchangeElement
-                            }[nextState]
-                        )
-                    }}
-                >
-                    切换页面状态
-                </span>
             </Wrapper>
         </>
     )
