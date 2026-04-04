@@ -1,5 +1,6 @@
 import styled from '@emotion/styled'
-import { RegisterToBindPhaseElement } from '@features/main/verifier/bind/register/PhaseElements'
+import { RegisterToBindPhaseElement } from '@features/main/bind/register/PhaseElements'
+import { readStorage } from '@hooks/useStorage'
 import { SuccessIcon } from '@ui/BigIcons.ui'
 import { Button } from '@ui/Button.ui'
 import Stepper from '@widgets/common/Stepper.widget'
@@ -21,6 +22,9 @@ const RegisterToBindFeature = () => {
     const navigate = useNavigate()
     const [currentError] = useState<boolean>(false)
     const [currentPhase, setCurrentPhase] = useState<(typeof phases)[number]>('fill')
+    const bindContext = readStorage('playerBindInfo')
+
+    if (!bindContext) return navigate('/')
 
     if (currentError) {
         return (
@@ -31,7 +35,7 @@ const RegisterToBindFeature = () => {
                         {SuccessIcon({ bg: 'red', size: 72 })}
                         <h3>绑定失败</h3>
                         <p>
-                            身份 <span>XXX</span> 绑定失败，请重试
+                            身份 <span>{bindContext.playerName}</span> 绑定失败，请重试
                         </p>
                         <StyledBtn variant="secondary" onClick={() => navigate('/')}>
                             返回首页
@@ -51,7 +55,7 @@ const RegisterToBindFeature = () => {
                         {SuccessIcon({ bg: 'green', size: 72 })}
                         <h3>绑定完成</h3>
                         <p>
-                            身份 <span>XXX</span> 已经成功绑定至您的账户
+                            身份 <span>{bindContext.playerName}</span> 已经成功绑定至您的账户
                         </p>
                         <StyledBtn variant="safe">前往我的账户</StyledBtn>
                     </StatusContainer>
@@ -71,9 +75,9 @@ const RegisterToBindFeature = () => {
             <Container>
                 <Title>注册并绑定</Title>
                 <CurrentPlayerTip>
-                    正在处理身份 <span>XXX</span> 的绑定
+                    正在处理身份 <span>{bindContext.playerName}</span> 的绑定
                 </CurrentPlayerTip>
-                <RegisterToBindPhaseElement currentPhase={currentPhase} buttonActions={handleNext} />
+                <RegisterToBindPhaseElement currentPhase={currentPhase} handleNext={handleNext} />
             </Container>
         </Wrapper>
     )

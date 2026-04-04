@@ -1,4 +1,4 @@
-import LoginToBindFeature from '@features/main/verifier/bind/login/LoginToBind.feature'
+import LoginToBindFeature from '@features/main/bind/login/LoginToBind.feature'
 
 const LoginToBindPage = () => {
     return <LoginToBindFeature />

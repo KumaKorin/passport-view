@@ -1,11 +1,19 @@
+// TODO: 1. 接入后端数据，完成身份列表的展示
+//       2. 实现身份的切换和删除功能
+
 import styled from '@emotion/styled'
+import { profileTextMap } from '@maps/profile.text.map'
 import { Button } from '@ui/Button.ui'
 import TipsWidget from '@widgets/common/Tips.widget'
 import AccessDeniedWidget from '@widgets/dash/common/AccessDenied.dash.widget'
+import type { ProfileType } from 'shared/schema/profile.type'
 
-const ProfileFeature = () => {
+interface ProfileProps {
+    profiles?: Array<ProfileType>
+}
+
+const ProfileFeature = ({ profiles = [] }: ProfileProps) => {
     const hasAccess = true
-
     if (!hasAccess) return <AccessDeniedWidget />
 
     return (
@@ -20,71 +28,62 @@ const ProfileFeature = () => {
                 <Title>
                     <h2>身份管理</h2>
                     <p>
-                        共 <b>2</b> 个身份
+                        共 <b>{profiles.length}</b> 个身份
                     </p>
                 </Title>
                 <ProfileContainer>
-                    <ProfileCard>
-                        <ProfileBasicInfo>
-                            <div className="basic-info">
-                                <img src="https://i1.mcobj.com/imgb/u1/20260313_69b3c8c476b38.png" />
-                                <div className="basic-info-text">
-                                    <h4>KumaKorin</h4>
-                                    <p>123e4567-e89b-12d3-a456-426614174000</p>
-                                </div>
-                            </div>
-                            <div>
-                                <Label className="primary">主要身份</Label>
-                            </div>
-                        </ProfileBasicInfo>
-                        <ProfileLabelGroup>
-                            <Label className="success">正常</Label>
-                            <Label>超级管理员</Label>
-                        </ProfileLabelGroup>
-                        <Splitter />
-                        <ProfileCreateTime>
-                            <p>首次创建时间</p>
-                            <p>2023-10-01 10:00:00</p>
-                        </ProfileCreateTime>
-                        <ProfileBtnGroup>
-                            <StyledBtn variant="disabled" disabled>
-                                设为主要
-                            </StyledBtn>
-                            <StyledBtn variant="disabled" disabled>
-                                删除身份
-                            </StyledBtn>
-                        </ProfileBtnGroup>
-                    </ProfileCard>
-                    <ProfileCard>
-                        <ProfileBasicInfo>
-                            <div className="basic-info">
-                                <img src="https://i1.mcobj.com/imgb/u1/20260313_69b3cd95683b0.png" />
-                                <div className="basic-info-text">
-                                    <h4>KumaAli</h4>
-                                    <p>123e4567-e89b-12d3-a456-426614174001</p>
-                                </div>
-                            </div>
-                            <div>
-                                <Label>次要身份</Label>
-                            </div>
-                        </ProfileBasicInfo>
-                        <ProfileLabelGroup>
-                            <Label className="success">正常</Label>
-                            <Label>玩家</Label>
-                        </ProfileLabelGroup>
-                        <Splitter />
-                        <ProfileCreateTime>
-                            <p>首次创建时间</p>
-                            <p>2023-10-01 10:00:00</p>
-                        </ProfileCreateTime>
-                        <ProfileBtnGroup>
-                            <StyledBtn variant="ghost"> 设为主要</StyledBtn>
-                            <StyledBtn variant="danger">删除身份</StyledBtn>
-                        </ProfileBtnGroup>
-                    </ProfileCard>
+                    {profiles.length === 0 ? (
+                        <p>暂无身份</p>
+                    ) : (
+                        profiles.map((item) => <ProfileCardWidget key={item.uuid} profile={item} />)
+                    )}
                 </ProfileContainer>
             </Container>
         </Wrapper>
+    )
+}
+
+const ProfileCardWidget = ({ profile }: { profile: ProfileType }) => {
+    return (
+        <ProfileCard>
+            <ProfileBasicInfo>
+                <div className="basic-info">
+                    <img src={profile.avatar} />
+                    <div className="basic-info-text">
+                        <h4>{profile.name}</h4>
+                        <p>{profile.uuid}</p>
+                    </div>
+                </div>
+                <div>
+                    <Label className={profile.isPrimary ? 'primary' : ''}>
+                        {profile.isPrimary ? '主要身份' : '次要身份'}
+                    </Label>
+                </div>
+            </ProfileBasicInfo>
+            <ProfileLabelGroup>
+                <Label
+                    className={
+                        profile.status === 'normal' ? 'success' : profile.status === 'suspended' ? 'warning' : 'error'
+                    }
+                >
+                    {profileTextMap.status[profile.status]}
+                </Label>
+                <Label>超级管理员</Label>
+            </ProfileLabelGroup>
+            <Splitter />
+            <ProfileCreateTime>
+                <p>首次创建时间</p>
+                <p>{profile.createdAt}</p>
+            </ProfileCreateTime>
+            <ProfileBtnGroup>
+                <StyledBtn variant={profile.isPrimary ? 'disabled' : 'primary'} disabled={profile.isPrimary}>
+                    设为主要
+                </StyledBtn>
+                <StyledBtn variant={profile.isPrimary ? 'disabled' : 'dangerGhost'} disabled={profile.isPrimary}>
+                    删除身份
+                </StyledBtn>
+            </ProfileBtnGroup>
+        </ProfileCard>
     )
 }
 

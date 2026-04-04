@@ -1,21 +1,24 @@
 import styled from '@emotion/styled'
+import { readStorage } from '@hooks/useStorage'
 import { Button } from '@ui/Button.ui'
 import { useState } from 'react'
 import { FaLink, FaUserPlus } from 'react-icons/fa6'
 import { useNavigate } from 'react-router'
 
-//TODO 抽离submit事件到单独函数
-
 const PlayerBindFeature = () => {
     const [currentBindType, setCurrentBindType] = useState<'register' | 'login' | null>(null)
     const navigate = useNavigate()
+    const currentContext = readStorage('playerBindInfo')
+
+    const redirect = useNavigate()
+    if (!currentContext) return redirect('/')
 
     return (
         <Wrapper>
             <Container>
                 <Title>玩家绑定</Title>
                 <TipText>
-                    正在处理身份 <span>XXX</span> 的绑定方式
+                    正在处理身份 <span>{currentContext.playerName}</span> 的绑定方式
                 </TipText>
                 <BindTypeButton
                     onClick={() => {

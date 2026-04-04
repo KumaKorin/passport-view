@@ -1,4 +1,4 @@
-import RegisterToBindFeature from '@features/main/verifier/bind/register/RegisterToBind.feature'
+import RegisterToBindFeature from '@features/main/bind/register/RegisterToBind.feature'
 
 const RegisterToBindPage = () => {
     return <RegisterToBindFeature />

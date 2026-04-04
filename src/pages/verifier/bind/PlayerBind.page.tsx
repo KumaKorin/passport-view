@@ -1,4 +1,4 @@
-import PlayerBindFeature from '@features/main/verifier/bind/PlayerBind.feature'
+import PlayerBindFeature from '@features/main/bind/PlayerBind.feature'
 
 const PlayerBindPage = () => {
     return <PlayerBindFeature />

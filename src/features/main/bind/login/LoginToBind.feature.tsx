@@ -1,9 +1,10 @@
 import styled from '@emotion/styled'
-import { LoginToBindPhaseElement } from '@features/main/verifier/bind/login/PhaseElements'
+import { LoginToBindPhaseElement } from '@features/main/bind/login/PhaseElements'
+import { readStorage } from '@hooks/useStorage'
 import { SuccessIcon } from '@ui/BigIcons.ui'
 import { Button } from '@ui/Button.ui'
 import Stepper from '@widgets/common/Stepper.widget'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 //TODO 抽离submit事件到单独函数
@@ -20,6 +21,15 @@ const LoginToBindFeature = () => {
     const navigate = useNavigate()
     const [currentError] = useState<boolean>(false)
     const [currentPhase, setCurrentPhase] = useState<(typeof phases)[number]>('login')
+    const bindContext = readStorage('playerBindInfo')
+
+    useEffect(() => {
+        if (!bindContext) {
+            navigate('/')
+        }
+    }, [bindContext, navigate])
+
+    if (!bindContext) return null
 
     if (currentError) {
         return (
@@ -30,7 +40,7 @@ const LoginToBindFeature = () => {
                         {SuccessIcon({ bg: 'red', size: 72 })}
                         <h3>绑定失败</h3>
                         <p>
-                            身份 <span>XXX</span> 绑定失败，请重试
+                            身份 <span>{bindContext.playerName}</span> 绑定失败，请重试
                         </p>
                         <StyledBtn variant="secondary" onClick={() => navigate('/')}>
                             返回首页
@@ -50,7 +60,7 @@ const LoginToBindFeature = () => {
                         {SuccessIcon({ bg: 'green', size: 72 })}
                         <h3>绑定完成</h3>
                         <p>
-                            身份 <span>XXX</span> 已经成功绑定至您的账户
+                            身份 <span>{bindContext.playerName}</span> 已经成功绑定至您的账户
                         </p>
                         <StyledBtn variant="safe">前往我的账户</StyledBtn>
                     </StatusContainer>
@@ -67,9 +77,9 @@ const LoginToBindFeature = () => {
         <Wrapper>
             <Stepper steps={steps} current={phases.indexOf(currentPhase) + 1} shimmer currentError={false} />
             <Container>
-                <Title>注册并绑定</Title>
+                <Title>登录并绑定</Title>
                 <CurrentPlayerTip>
-                    正在处理身份 <span>XXX</span> 的绑定
+                    正在处理身份 <span>{bindContext.playerName}</span> 的绑定
                 </CurrentPlayerTip>
                 <LoginToBindPhaseElement buttonActions={handleNext} />
             </Container>
@@ -155,7 +165,7 @@ const Title = styled.h2`
     }
 
     &::after {
-        content: 'REGISTER';
+        content: 'LOGIN';
         position: absolute;
 
         left: 50%;
