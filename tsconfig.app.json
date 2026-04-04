@@ -34,8 +34,9 @@
             "@hooks/*": ["shared/hooks/*"],
             "@styles/*": ["shared/styles/*"],
             "@ui/*": ["shared/ui/*"],
-            "@types/*": ["shared/types/*"],
-            "@utils/*": ["shared/utils/*"]
+            "@schema/*": ["shared/schema/*"],
+            "@utils/*": ["shared/utils/*"],
+            "@maps/*": ["shared/maps/*"]
         }
     },
     "include": ["src/**/*"],
