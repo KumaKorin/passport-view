@@ -97,7 +97,7 @@ const useDashOverviewAPI = (): UseDashOverviewAPIResult => {
                         twoStepVerificationEnabled: false
                     },
                     session: {
-                        isPrimary: authData?.primary_profile?.is_primary ?? false,
+                        isPrimary: authData?.session?.is_primary ?? false,
                         lastLogin: authData?.last_login_at ?? '-',
                         globalRole: normalizeRole(authData?.global_role)
                     }

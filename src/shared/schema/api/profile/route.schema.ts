@@ -1,30 +1,23 @@
 import z from 'zod'
 
-const profileRole = z.enum(['MEMBER', 'MODERATOR', 'ADMIN', 'SUPER_ADMIN'])
-const profileStatus = z.enum(['normal', 'suspended', 'banned'])
-
-export const listProfileRouteSchema = z
-    .object({
-        status: profileStatus,
-        uuid: z.string(),
-        player_name: z.string(),
-        role: profileRole,
-        is_primary: z.boolean(),
-        created_at: z.string(),
-        avatar: z.string()
-    })
-    .array()
-
-export type ListProfileResponseData = z.infer<typeof listProfileRouteSchema>
-
-export const getProfileInfoRouteSchema = z.object({
+const profileItemSchema = z.object({
     uuid: z.string(),
     player_name: z.string(),
-    role: profileRole,
+    role: z.string(),
     is_primary: z.boolean(),
-    created_at: z.date(),
-    avatar: z.string(),
-    status: profileStatus
+    created_at: z.string(),
+    status: z.string(),
+    avatar: z.string().url()
 })
 
-export type GetProfileInfoResponseData = z.infer<typeof getProfileInfoRouteSchema>
+export const profileListResponseSchema = z.object({
+    profiles: z.array(profileItemSchema)
+})
+
+export type ProfileListResponse = z.infer<typeof profileListResponseSchema>
+
+export const profileDetailResponseSchema = z.object({
+    profileItemSchema
+})
+
+export type ProfileDetailResponse = z.infer<typeof profileDetailResponseSchema>

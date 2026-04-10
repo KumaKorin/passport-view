@@ -1,11 +1,11 @@
 import { z } from 'zod'
 
-export const VerifierActions = {
-    Login: 'login',
-    ResetPassword: 'reset_password',
-    BindPlayer: 'bind_player',
-    Conflict: 'conflict'
-} as const
+export enum VerifierActions {
+    Login = 'login',
+    ResetPassword = 'reset_password',
+    BindPlayer = 'bind_player',
+    Conflict = 'conflict'
+}
 
 export const VerifierPayloadSchema = z
     .object({

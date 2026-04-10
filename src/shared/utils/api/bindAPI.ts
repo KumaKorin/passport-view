@@ -1,41 +1,100 @@
-import type { BindResponseData } from '@schema/api/bind/route.schema'
-import type { PlayerBind } from '@schema/bind.schema'
-import { requestUtil } from '@utils/request'
+import { type BindResponseData, bindRouteSchema } from '@schema/api/bind/route.schema'
+import { type PlayerBind, playerBindSchema } from '@schema/bind.schema'
+import { type RequestResult, requestUtil } from '@utils/request'
+import { z } from 'zod'
 
-interface PlayerInfo {
+interface BindPlayerInfo {
     uuid: string
     name: string
 }
 
+interface RegisterBindInput {
+    identifier: string
+    password: string
+    OTP?: string | null
+}
+
+interface LoginBindInput {
+    identifier: string
+    password: string
+}
+
+const bindPlayerInfoSchema = z.object({
+    uuid: z.string().min(1),
+    name: z.string().min(1)
+})
+
+const registerBindInputSchema = z.object({
+    identifier: z.string().email(),
+    password: z.string().min(1),
+    OTP: z.string().nullable().optional()
+})
+
+const loginBindInputSchema = z.object({
+    identifier: z.string().min(1),
+    password: z.string().min(1)
+})
+
 export const registerToBind = async (
-    { identifier, password, OTP }: { identifier: string; password: string; OTP?: string | null },
-    player: PlayerInfo
-) => {
+    { identifier, password, OTP }: RegisterBindInput,
+    player: BindPlayerInfo
+): Promise<RequestResult<BindResponseData>> => {
+    const validatedInput = registerBindInputSchema.parse({ identifier, password, OTP })
+    const validatedPlayer = bindPlayerInfoSchema.parse(player)
     const bindArgs = OTP ? { email: identifier, password, OTP } : { email: identifier, password }
 
-    return requestUtil<BindResponseData>('/bind/process-bind', {
+    const payload = playerBindSchema.parse({
+        type: 'new',
+        player: validatedPlayer,
+        args: {
+            ...bindArgs,
+            email: validatedInput.identifier
+        }
+    } satisfies PlayerBind)
+
+    const result = await requestUtil<unknown>('/bind/process-bind', {
         method: 'POST',
-        data: {
-            type: 'new',
-            player,
-            args: bindArgs
-        } as PlayerBind
+        data: payload
     })
+
+    if (!result.success) {
+        return result as RequestResult<BindResponseData>
+    }
+
+    const parsed = bindRouteSchema.safeParse(result.data)
+    if (!parsed.success) {
+        return { success: false, status: result.status, message: '绑定响应格式错误' }
+    }
+
+    return { ...result, data: parsed.data }
 }
 
 export const loginToBind = async (
-    { identifier, password }: { identifier: string; password: string },
-    player: PlayerInfo
-) => {
-    return requestUtil<BindResponseData>('/bind/process-bind', {
+    { identifier, password }: LoginBindInput,
+    player: BindPlayerInfo
+): Promise<RequestResult<BindResponseData>> => {
+    const validatedInput = loginBindInputSchema.parse({ identifier, password })
+    const validatedPlayer = bindPlayerInfoSchema.parse(player)
+
+    const payload = playerBindSchema.parse({
+        type: 'existing',
+        player: validatedPlayer,
+        args: validatedInput
+    } satisfies PlayerBind)
+
+    const result = await requestUtil<unknown>('/bind/process-bind', {
         method: 'POST',
-        data: {
-            type: 'existing',
-            player,
-            args: {
-                identifier,
-                password
-            }
-        } as PlayerBind
+        data: payload
     })
+
+    if (!result.success) {
+        return result as RequestResult<BindResponseData>
+    }
+
+    const parsed = bindRouteSchema.safeParse(result.data)
+    if (!parsed.success) {
+        return { success: false, status: result.status, message: '绑定响应格式错误' }
+    }
+
+    return { ...result, data: parsed.data }
 }

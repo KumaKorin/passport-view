@@ -3,7 +3,7 @@ import { Button } from '@ui/Button.ui'
 import { Input } from '@ui/Input.ui'
 import React, { useState } from 'react'
 import { FaKey, FaUser } from 'react-icons/fa6'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 
 import { useUserLoginAPI } from './useUserLogin'
 
@@ -11,10 +11,14 @@ const LoginFormFeature = () => {
     const [identifier, setIdentifier] = useState('')
     const [password, setPassword] = useState('')
     const { login, stage, error } = useUserLoginAPI()
+    const navigate = useNavigate()
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
-        login(identifier, password)
+        const success = await login(identifier, password)
+        if (success) {
+            navigate('/dashboard', { replace: true })
+        }
     }
 
     return (

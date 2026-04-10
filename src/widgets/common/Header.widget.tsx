@@ -1,18 +1,41 @@
 import styled from '@emotion/styled'
-import { NavLink } from 'react-router'
+import { motion } from 'framer-motion'
+import { NavLink, useNavigate } from 'react-router'
 
 const Header = () => {
+    const navigate = useNavigate()
     return (
         <HeaderWrapper>
-            <HeaderContainer>
-                <HeaderLogo>
+            <HeaderContainer
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            >
+                <HeaderLogo onClick={() => navigate('/')} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.95 }}>
                     <span className="logo">MIAOMC</span> Passport Service
                 </HeaderLogo>
                 <HeaderItemContainer>
-                    <ItemWrapper>
-                        <HeaderItems to="./">主页</HeaderItems>
-                        <HeaderItems to="./about">关于</HeaderItems>
-                        <HeaderItems to="./dashboard">控制台</HeaderItems>
+                    <ItemWrapper
+                        initial="hidden"
+                        animate="visible"
+                        variants={{
+                            visible: {
+                                transition: {
+                                    staggerChildren: 0.1,
+                                    delayChildren: 0.2
+                                }
+                            }
+                        }}
+                    >
+                        <motion.div variants={{ hidden: { opacity: 0, y: -10 }, visible: { opacity: 1, y: 0 } }}>
+                            <HeaderItems to="./">主页</HeaderItems>
+                        </motion.div>
+                        <motion.div variants={{ hidden: { opacity: 0, y: -10 }, visible: { opacity: 1, y: 0 } }}>
+                            <HeaderItems to="./about">关于</HeaderItems>
+                        </motion.div>
+                        <motion.div variants={{ hidden: { opacity: 0, y: -10 }, visible: { opacity: 1, y: 0 } }}>
+                            <HeaderItems to="./login">控制台</HeaderItems>
+                        </motion.div>
                     </ItemWrapper>
                 </HeaderItemContainer>
             </HeaderContainer>
@@ -32,7 +55,7 @@ const HeaderWrapper = styled.div`
     box-shadow: 0 4px 8px var(--color-shadow);
     justify-content: center;
 `
-const HeaderContainer = styled.div`
+const HeaderContainer = styled(motion.div)`
     display: flex;
     align-items: center;
     flex: 1;
@@ -40,7 +63,7 @@ const HeaderContainer = styled.div`
     margin: 0 18px;
 `
 
-const HeaderLogo = styled.div`
+const HeaderLogo = styled(motion.div)`
     font-size: var(--font-size-regular);
     color: var(--color-font-secondary);
 
@@ -52,7 +75,7 @@ const HeaderLogo = styled.div`
     }
 `
 
-const ItemWrapper = styled.div`
+const ItemWrapper = styled(motion.div)`
     display: flex;
     gap: 24px;
 `

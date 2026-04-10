@@ -1,27 +1,35 @@
-// TODO: 1. 接入后端数据，完成身份列表的展示
-//       2. 实现身份的切换和删除功能
-
 import styled from '@emotion/styled'
 import { profileTextMap } from '@maps/profile.text.map'
-import type { ProfileType } from '@schema/profile.schema'
 import { Button } from '@ui/Button.ui'
+import type { ProfileItem } from '@utils/api/profileAPI'
 import TipsWidget from '@widgets/common/Tips.widget'
 import AccessDeniedWidget from '@widgets/dash/common/AccessDenied.dash.widget'
-import { useEffect } from 'react'
+import { type Easing, motion, type Variants } from 'framer-motion'
+import { useEffect, useState } from 'react'
 
 import { useProfileAPI } from './useProfileAPI'
 
 interface ProfileProps {
-    profiles?: Array<ProfileType>
+    profiles?: Array<ProfileItem>
 }
-// 完成 useProfileAPI Hook 的编写，提供获取身份列表和设置主要身份的功能
+
 const ProfileFeature = ({ profiles: defaultProfiles = [] }: ProfileProps) => {
-    const { profiles, fetchProfileList, setPrimaryProfile } = useProfileAPI()
+    const { profiles, loading, fetchProfileList, setPrimaryProfile } = useProfileAPI()
+    const [cooldown, setCooldown] = useState(false)
     const hasAccess = true
 
     useEffect(() => {
         fetchProfileList()
     }, [fetchProfileList])
+
+    const handleSetPrimary = async (uuid: string) => {
+        if (cooldown || loading) return
+        setCooldown(true)
+        await setPrimaryProfile({ profile_id: uuid })
+        setTimeout(() => {
+            setCooldown(false)
+        }, 5000)
+    }
 
     const primaryProfile = profiles.find((profile) => profile.is_primary)
     const othersProfiles = profiles.filter((profile) => !profile.is_primary)
@@ -30,32 +38,85 @@ const ProfileFeature = ({ profiles: defaultProfiles = [] }: ProfileProps) => {
     if (!hasAccess) return <AccessDeniedWidget />
 
     const displayProfiles = profiles.length > 0 ? sortedProfiles : defaultProfiles
+    const smoothEase: Easing = [0.22, 1, 0.36, 1]
+
+    const containerVariants: Variants = {
+        hidden: { opacity: 0 },
+        visible: {
+            opacity: 1,
+            transition: {
+                staggerChildren: 0.1
+            }
+        }
+    }
+
+    const itemVariants: Variants = {
+        hidden: { opacity: 0, y: 20, scale: 0.96 },
+        visible: {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            transition: { duration: 0.4, ease: smoothEase }
+        }
+    }
 
     return (
         <Wrapper>
-            <TipsWidget
-                message="这是您的身份管理界面，您可以在这里查看和管理您的所有身份。每个身份都代表了一个独立的账户，您可以为不同的应用或服务创建不同的身份，以保护您的隐私和安全。"
-                float={false}
-                style={{ marginBottom: '32px' }}
-            />
+            <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            >
+                <TipsWidget
+                    message="这是您的身份管理界面，您可以在这里查看和管理您的所有身份。每个身份都代表了一个独立的账户，您可以为不同的应用或服务创建不同的身份，以保护您的隐私和安全。"
+                    float={false}
+                    style={{ marginBottom: '32px' }}
+                />
+            </motion.div>
 
             <Container>
-                <Title>
-                    <h2>身份管理</h2>
-                    <p>
-                        共 <b>{displayProfiles.length}</b> 个身份
-                    </p>
-                </Title>
-                <ProfileContainer>
+                <motion.div
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                >
+                    <Title>
+                        <h2>身份管理</h2>
+                        <p>
+                            共 <b>{displayProfiles.length}</b> 个身份
+                            {(loading || cooldown) && (
+                                <motion.span
+                                    initial={{ opacity: 0, x: 10 }}
+                                    animate={{ opacity: 1, x: 0 }}
+                                    style={{ marginLeft: 16, color: 'var(--color-primary-500)', fontSize: '14px' }}
+                                >
+                                    <motion.span
+                                        animate={{ rotate: 360 }}
+                                        transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
+                                        style={{ display: 'inline-block', marginRight: 6 }}
+                                    >
+                                        ↻
+                                    </motion.span>
+                                    正在同步数据{cooldown ? ' (冷却中...)' : '...'}
+                                </motion.span>
+                            )}
+                        </p>
+                    </Title>
+                </motion.div>
+
+                <ProfileContainer initial="hidden" animate="visible" variants={containerVariants}>
                     {displayProfiles.length === 0 ? (
                         <p>暂无身份</p>
                     ) : (
                         displayProfiles.map((item) => (
-                            <ProfileCardWidget
-                                key={item.uuid}
-                                profile={item}
-                                setPrimary={() => setPrimaryProfile({ profile_id: item.uuid })}
-                            />
+                            <motion.div layout key={item.uuid} variants={itemVariants} style={{ display: 'flex' }}>
+                                <ProfileCardWidget
+                                    profile={item}
+                                    loading={loading || cooldown}
+                                    isCooldown={cooldown}
+                                    setPrimary={() => handleSetPrimary(item.uuid)}
+                                />
+                            </motion.div>
                         ))
                     )}
                 </ProfileContainer>
@@ -64,7 +125,23 @@ const ProfileFeature = ({ profiles: defaultProfiles = [] }: ProfileProps) => {
     )
 }
 
-const ProfileCardWidget = ({ profile, setPrimary }: { profile: ProfileType; setPrimary: () => void }) => {
+const ProfileCardWidget = ({
+    profile,
+    loading,
+    isCooldown,
+    setPrimary
+}: {
+    profile: ProfileItem
+    loading: boolean
+    isCooldown: boolean
+    setPrimary: () => void
+}) => {
+    const roleKey = (profile.role || 'member').toLowerCase() as keyof typeof profileTextMap.role
+    const statusKey =
+        profile.status === 'normal' || profile.status === 'suspended' || profile.status === 'banned'
+            ? profile.status
+            : 'normal'
+
     return (
         <ProfileCard>
             <ProfileBasicInfo>
@@ -87,9 +164,9 @@ const ProfileCardWidget = ({ profile, setPrimary }: { profile: ProfileType; setP
                         profile.status === 'normal' ? 'success' : profile.status === 'suspended' ? 'warning' : 'error'
                     }
                 >
-                    {profileTextMap.status[profile.status]}
+                    {profileTextMap.status[statusKey]}
                 </Label>
-                <Label>{profile.role}</Label>
+                <Label>{profileTextMap.role[roleKey] ?? profile.role}</Label>
             </ProfileLabelGroup>
             <Splitter />
             <ProfileCreateTime>
@@ -98,11 +175,15 @@ const ProfileCardWidget = ({ profile, setPrimary }: { profile: ProfileType; setP
             </ProfileCreateTime>
             <ProfileBtnGroup>
                 <StyledBtn
-                    variant={profile.is_primary ? 'disabled' : 'primary'}
-                    disabled={profile.is_primary}
-                    onClick={() => !profile.is_primary && setPrimary()}
+                    variant={profile.is_primary || loading ? 'disabled' : 'primary'}
+                    disabled={profile.is_primary || loading}
+                    onClick={() => !profile.is_primary && !loading && setPrimary()}
                 >
-                    设为主要
+                    {isCooldown && !profile.is_primary
+                        ? '正在冷却'
+                        : loading && !profile.is_primary
+                          ? '设置中...'
+                          : '设为主要'}
                 </StyledBtn>
                 <StyledBtn variant="disabled" disabled={true} title="如需删除身份，请联系客服">
                     删除身份
@@ -238,7 +319,7 @@ const ProfileCard = styled.div`
     }
 `
 
-const ProfileContainer = styled.div`
+const ProfileContainer = styled(motion.div)`
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 24px;

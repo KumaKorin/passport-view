@@ -1,14 +1,49 @@
-import type { AuthLoginResponse, AuthLogoutResponse, AuthMeResponse } from '@schema/api/auth/route.schema'
-import { requestUtil } from '@utils/request'
+import {
+    type AuthLoginResponse,
+    authLoginSchema,
+    type AuthLogoutResponse,
+    authLogoutResponseSchema,
+    type AuthMeResponse,
+    authMeResponseSchema
+} from '@schema/api/auth/route.schema'
+import { type UserLogin, userLoginSchema, type UserLogout, userLogoutSchema } from '@schema/auth.schema'
+import { type RequestResult, requestUtil } from '@utils/request'
+
+const CURRENT_SESSION_CACHE_TTL = 30 * 1000
+
+let currentSessionCache: AuthMeResponse | null = null
+let currentSessionCacheAt = 0
+let currentSessionInFlight: Promise<RequestResult<AuthMeResponse>> | null = null
+
+const isCurrentSessionCacheValid = () => {
+    if (!currentSessionCache) return false
+    return Date.now() - currentSessionCacheAt < CURRENT_SESSION_CACHE_TTL
+}
+
+export const clearCurrentSessionCache = () => {
+    currentSessionCache = null
+    currentSessionCacheAt = 0
+}
 
 // 登录
-export const login = async (data: { username: string; password: string }) => {
+export const login = async (data: UserLogin): Promise<RequestResult<AuthLoginResponse>> => {
     try {
-        const result = await requestUtil<AuthLoginResponse>('/auth/login', {
+        const validatedInput = userLoginSchema.parse(data)
+        const result = await requestUtil<unknown>('/auth/login', {
             method: 'POST',
-            data
+            data: validatedInput
         })
-        return result
+
+        if (!result.success) {
+            return result as RequestResult<AuthLoginResponse>
+        }
+
+        const parsed = authLoginSchema.safeParse(result.data)
+        if (!parsed.success) {
+            return { success: false, status: result.status, message: '登录响应格式错误' }
+        }
+
+        return { ...result, data: parsed.data }
     } catch (error) {
         console.error('登录失败:', error)
         throw error
@@ -16,13 +51,27 @@ export const login = async (data: { username: string; password: string }) => {
 }
 
 // 登出
-export const logout = async (logoutAll?: boolean) => {
+export const logout = async (payload?: UserLogout): Promise<RequestResult<AuthLogoutResponse>> => {
     try {
-        const result = await requestUtil<AuthLogoutResponse>('/auth/logout', {
-            method: 'POST',
-            data: logoutAll ? { logout_all: true } : undefined
+        const shouldUsePost = typeof payload !== 'undefined'
+        const validatedPayload = shouldUsePost ? userLogoutSchema.parse(payload) : undefined
+
+        const result = await requestUtil<unknown>('/auth/logout', {
+            method: shouldUsePost ? 'POST' : 'GET',
+            data: shouldUsePost ? validatedPayload : undefined
         })
-        return result
+
+        if (!result.success) {
+            return result as RequestResult<AuthLogoutResponse>
+        }
+
+        const parsed = authLogoutResponseSchema.safeParse(result.data)
+        if (!parsed.success) {
+            return { success: false, status: result.status, message: '登出响应格式错误' }
+        }
+
+        clearCurrentSessionCache()
+        return { ...result, data: parsed.data }
     } catch (error) {
         console.error('登出失败:', error)
         throw error
@@ -30,14 +79,50 @@ export const logout = async (logoutAll?: boolean) => {
 }
 
 // 获取当前用户信息
-export const getCurrentSession = async () => {
+export const getCurrentSession = async (options?: { force?: boolean }): Promise<RequestResult<AuthMeResponse>> => {
+    const force = options?.force ?? false
+
+    if (!force && isCurrentSessionCacheValid()) {
+        return {
+            success: true,
+            status: 200,
+            data: currentSessionCache!
+        } satisfies RequestResult<AuthMeResponse>
+    }
+
+    if (!force && currentSessionInFlight) {
+        return currentSessionInFlight
+    }
+
     try {
-        const result = await requestUtil<AuthMeResponse>('/auth/me', {
+        const requestPromise = requestUtil<unknown>('/auth/me', {
             method: 'GET'
+        }).then((result): RequestResult<AuthMeResponse> => {
+            if (!result.success) {
+                return result as RequestResult<AuthMeResponse>
+            }
+
+            const parsed = authMeResponseSchema.safeParse(result.data)
+            if (!parsed.success) {
+                return { success: false, status: result.status, message: '当前会话响应格式错误' }
+            }
+
+            return { ...result, data: parsed.data }
         })
+
+        currentSessionInFlight = requestPromise
+        const result = await requestPromise
+
+        if (result.success && result.data) {
+            currentSessionCache = result.data
+            currentSessionCacheAt = Date.now()
+        }
+
         return result
     } catch (error) {
         console.error('获取当前用户信息失败:', error)
         throw error
+    } finally {
+        currentSessionInFlight = null
     }
 }

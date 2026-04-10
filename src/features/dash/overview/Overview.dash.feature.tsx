@@ -1,6 +1,7 @@
 import styled from '@emotion/styled'
 import { type ProfileRole, profileTextMap } from '@maps/profile.text.map'
 import DashCard from '@widgets/dash/overview/DashCard.dash.widget'
+import { type Easing, motion } from 'framer-motion'
 import { FaQuestionCircle } from 'react-icons/fa'
 import { HiShieldCheck } from 'react-icons/hi2'
 import { MdPeopleAlt } from 'react-icons/md'
@@ -48,122 +49,162 @@ const healthStatusTextMap = {
     critical: '异常'
 }
 
+const smoothEase: Easing = [0.22, 1, 0.36, 1]
+
 const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
     const primaryProfile = props.profile.profiles.find((profile) => profile.is_primary)
     const fallbackAvatar = 'https://i1.mcobj.com/imgb/u1/20260410_69d8d4594c442.png'
     const primaryAvatar = primaryProfile?.avatar_url?.trim() ? primaryProfile.avatar_url : fallbackAvatar
 
+    const containerVariants = {
+        hidden: { opacity: 0 },
+        visible: {
+            opacity: 1,
+            transition: {
+                staggerChildren: 0.1
+            }
+        }
+    }
+
+    const itemVariants = {
+        hidden: { opacity: 0, y: 20, scale: 0.98 },
+        visible: {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            transition: { duration: 0.4, ease: smoothEase }
+        }
+    }
+
     return (
         <Wrapper>
-            <Container>
+            <Container initial="hidden" animate="visible" variants={containerVariants}>
                 {props.announcement && (
-                    <AnnounceCard title="站内公告">
-                        <p>{props.announcement}</p>
-                    </AnnounceCard>
+                    <motion.div variants={itemVariants} style={{ gridColumn: '1 / -1' }}>
+                        <AnnounceCard title="站内公告">
+                            <p>{props.announcement}</p>
+                        </AnnounceCard>
+                    </motion.div>
                 )}
-                <StatCard>
-                    <StateCardContent>
-                        <HiShieldCheck />
-                        <div className="description">
-                            <h4>身份健康</h4>
-                            <p className={classNameColorMap[props.profile.healthStatus]}>
-                                {healthStatusTextMap[props.profile.healthStatus]}
-                            </p>
-                        </div>
-                    </StateCardContent>
-                </StatCard>
-                <StatCard>
-                    <StateCardContent>
-                        <MdPeopleAlt />
-                        <div className="description">
-                            <h4>拥有身份</h4>
-                            <p>{props.profile.profiles.length} 个</p>
-                        </div>
-                    </StateCardContent>
-                </StatCard>
-                <StatCard>
-                    <StateCardContent>
-                        <FaQuestionCircle />
-                        <div className="description">
-                            <h4>待添加统计</h4>
-                            <p></p>
-                        </div>
-                    </StateCardContent>
-                </StatCard>
-                <StatCard>
-                    <StateCardContent>
-                        <FaQuestionCircle />
-                        <div className="description">
-                            <h4>待添加统计</h4>
-                            <p></p>
-                        </div>
-                    </StateCardContent>
-                </StatCard>
-                <ProfilePreviewCard title="我的身份">
-                    <ProfileList>
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>身份</th>
-                                    <th>UUID</th>
-                                    <th>状态</th>
-                                    <th>角色</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {props.profile.profiles.map((profile) => (
-                                    <tr key={profile.uuid}>
-                                        <td>{profile.name}</td>
-                                        <td>{profile.uuid}</td>
-                                        <td className={classNameColorMap[profile.status]}>
-                                            {profileTextMap.status[profile.status]}
-                                        </td>
-                                        <td>{profileTextMap.role[profile.role]}</td>
+                <motion.div variants={itemVariants} style={{ gridColumn: 'span 1', display: 'flex' }}>
+                    <StatCard>
+                        <StateCardContent>
+                            <HiShieldCheck />
+                            <div className="description">
+                                <h4>身份健康</h4>
+                                <p className={classNameColorMap[props.profile.healthStatus]}>
+                                    {healthStatusTextMap[props.profile.healthStatus]}
+                                </p>
+                            </div>
+                        </StateCardContent>
+                    </StatCard>
+                </motion.div>
+                <motion.div variants={itemVariants} style={{ gridColumn: 'span 1', display: 'flex' }}>
+                    <StatCard>
+                        <StateCardContent>
+                            <MdPeopleAlt />
+                            <div className="description">
+                                <h4>拥有身份</h4>
+                                <p>{props.profile.profiles.length} 个</p>
+                            </div>
+                        </StateCardContent>
+                    </StatCard>
+                </motion.div>
+                <motion.div variants={itemVariants} style={{ gridColumn: 'span 1', display: 'flex' }}>
+                    <StatCard>
+                        <StateCardContent>
+                            <FaQuestionCircle />
+                            <div className="description">
+                                <h4>待添加统计</h4>
+                                <p></p>
+                            </div>
+                        </StateCardContent>
+                    </StatCard>
+                </motion.div>
+                <motion.div variants={itemVariants} style={{ gridColumn: 'span 1', display: 'flex' }}>
+                    <StatCard>
+                        <StateCardContent>
+                            <FaQuestionCircle />
+                            <div className="description">
+                                <h4>待添加统计</h4>
+                                <p></p>
+                            </div>
+                        </StateCardContent>
+                    </StatCard>
+                </motion.div>
+                <motion.div variants={itemVariants} style={{ gridColumn: 'span 2', display: 'flex' }}>
+                    <ProfilePreviewCard title="我的身份">
+                        <ProfileList>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>身份</th>
+                                        <th>UUID</th>
+                                        <th>状态</th>
+                                        <th>角色</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </ProfileList>
-                </ProfilePreviewCard>
-                <RecentActivityCard title="最近活动">
-                    <div>
-                        <p>功能未完成</p>
-                    </div>
-                </RecentActivityCard>
-                <AccountInfoCard title="账户信息">
-                    <PrimaryProfileCard>
-                        <div className="profile">
-                            <img src={primaryAvatar} alt="Profile Image" />
-                            {primaryProfile?.name || '未设置主要身份'}
+                                </thead>
+                                <tbody>
+                                    {props.profile.profiles.map((profile) => (
+                                        <tr key={profile.uuid}>
+                                            <td>{profile.name}</td>
+                                            <td>{profile.uuid}</td>
+                                            <td className={classNameColorMap[profile.status]}>
+                                                {profileTextMap.status[profile.status]}
+                                            </td>
+                                            <td>{profileTextMap.role[profile.role]}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </ProfileList>
+                    </ProfilePreviewCard>
+                </motion.div>
+                <motion.div variants={itemVariants} style={{ gridColumn: 'span 1', display: 'flex' }}>
+                    <RecentActivityCard title="最近活动">
+                        <div>
+                            <p>功能未完成</p>
                         </div>
-                        <Label className="primary">主要身份</Label>
-                    </PrimaryProfileCard>
-                    <Splitter />
-                    <AccountInfoContent>
-                        <AccountInfoItems>
-                            <h4>Passport UID</h4>
-                            <p>{props.account.passportUID}</p>
-                        </AccountInfoItems>
-                        <AccountInfoItems>
-                            <h4>绑定邮箱</h4>
-                            <p>{props.account.email}</p>
-                        </AccountInfoItems>
-                        <AccountInfoItems>
-                            <h4>注册日期</h4>
-                            <p>{props.account.createdAt}</p>
-                        </AccountInfoItems>
-                        <AccountInfoItems>
-                            <h4>全局角色</h4>
-                            <p>{profileTextMap.role[props.session.globalRole]}</p>
-                        </AccountInfoItems>
+                    </RecentActivityCard>
+                </motion.div>
+                <motion.div variants={itemVariants} style={{ gridColumn: 'span 1', alignSelf: 'start' }}>
+                    <AccountInfoCard title="账户信息">
+                        <PrimaryProfileCard>
+                            <div className="profile">
+                                <img src={primaryAvatar} alt="Profile Image" />
+                                {primaryProfile?.name || '未设置主要身份'}
+                            </div>
+                            <Label className="primary">主要身份</Label>
+                        </PrimaryProfileCard>
                         <Splitter />
-                    </AccountInfoContent>
-                    <TowStepInfo>
-                        <p>二部验证</p>
-                        <Label>功能未完成</Label>
-                    </TowStepInfo>
-                </AccountInfoCard>
-                <ComingSoon>—— 更多功能敬请期待 ——</ComingSoon>
+                        <AccountInfoContent>
+                            <AccountInfoItems>
+                                <h4>Passport UID</h4>
+                                <p>{props.account.passportUID}</p>
+                            </AccountInfoItems>
+                            <AccountInfoItems>
+                                <h4>绑定邮箱</h4>
+                                <p>{props.account.email}</p>
+                            </AccountInfoItems>
+                            <AccountInfoItems>
+                                <h4>注册日期</h4>
+                                <p>{props.account.createdAt}</p>
+                            </AccountInfoItems>
+                            <AccountInfoItems>
+                                <h4>全局角色</h4>
+                                <p>{profileTextMap.role[props.session.globalRole]}</p>
+                            </AccountInfoItems>
+                            <Splitter />
+                        </AccountInfoContent>
+                        <TowStepInfo>
+                            <p>二部验证</p>
+                            <Label>功能未完成</Label>
+                        </TowStepInfo>
+                    </AccountInfoCard>
+                </motion.div>
+                <motion.div variants={itemVariants} style={{ gridColumn: '1 / -1' }}>
+                    <ComingSoon>—— 更多功能敬请期待 ——</ComingSoon>
+                </motion.div>
             </Container>
         </Wrapper>
     )
@@ -421,7 +462,7 @@ const Wrapper = styled.div`
     width: 100%;
 `
 
-const Container = styled.div`
+const Container = styled(motion.div)`
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 32px;

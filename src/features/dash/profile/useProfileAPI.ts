@@ -1,9 +1,9 @@
-import type { ProfileChangePrimaryRequest, ProfileType } from '@schema/profile.schema'
-import { getProfileList, setPrimaryProfile as setPrimaryProfileAPI } from '@utils/api/profileAPI'
+import type { ProfileChangePrimaryRequest } from '@schema/profile.schema'
+import { getProfileList, type ProfileItem, setPrimaryProfile as setPrimaryProfileAPI } from '@utils/api/profileAPI'
 import { useCallback, useState } from 'react'
 
 export const useProfileAPI = () => {
-    const [profiles, setProfiles] = useState<ProfileType[]>([])
+    const [profiles, setProfiles] = useState<ProfileItem[]>([])
     const [loading, setLoading] = useState(false)
 
     const fetchProfileList = useCallback(async () => {
@@ -11,14 +11,7 @@ export const useProfileAPI = () => {
         try {
             const res = await getProfileList()
             if (res.success && res.data) {
-                setProfiles(
-                    res.data.map((item) => ({
-                        ...item,
-                        created_at: item.created_at,
-                        avatar: item.avatar,
-                        status: item.status
-                    })) as ProfileType[]
-                )
+                setProfiles(res.data)
             }
         } catch (err) {
             console.error('Fetch profile list error:', err)
@@ -29,15 +22,20 @@ export const useProfileAPI = () => {
 
     const setPrimaryProfile = useCallback(
         async (data: ProfileChangePrimaryRequest) => {
+            setLoading(true)
             try {
                 const res = await setPrimaryProfileAPI(data)
                 if (res.success) {
                     await fetchProfileList()
+                    // 广播事件，让 Header 知道主要身份变化了，去重新拉一遍 Session
+                    window.dispatchEvent(new Event('primary-profile-changed'))
                 }
                 return res
             } catch (err) {
                 console.error('Set primary profile error:', err)
                 return { success: false, message: '请求发生错误' }
+            } finally {
+                setLoading(false)
             }
         },
         [fetchProfileList]

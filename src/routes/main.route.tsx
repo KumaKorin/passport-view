@@ -1,5 +1,4 @@
 import MainLayout from '@layouts/Main.layouts'
-import UIPage from '@pages/dev/ui'
 import LoginPage from '@pages/main/auth/Login.page'
 import RegisterPage from '@pages/main/auth/Register.page'
 import AuthorizePage from '@pages/main/Authorize.page'
@@ -23,7 +22,6 @@ export const MainPageRoutes = [
             { path: '/bind/register', Component: RegisterToBindPage },
             { path: '/bind/login', Component: LoginToBindPage },
             { path: '/authorize', Component: AuthorizePage },
-            { path: '/dev/ui', Component: UIPage },
             { path: '*', Component: NotfoundPage }
         ]
     }
