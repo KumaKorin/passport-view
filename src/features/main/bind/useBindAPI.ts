@@ -1,7 +1,6 @@
 import { readStorage } from '@hooks/useStorage'
 import type { BindResponseData } from '@schema/api/bind/route.schema'
-import type { PlayerBind } from '@schema/bind.schema'
-import { requestUtil } from '@utils/request'
+import { loginToBind, registerToBind } from '@utils/api/bindAPI'
 import { useCallback, useState } from 'react'
 import z from 'zod'
 
@@ -13,58 +12,6 @@ interface BindAPIProps {
 }
 
 type RegisterStage = 'idle' | 'loading' | 'success' | 'error'
-
-const registerToBind = async (
-    { identifier, password, OTP }: BindAPIProps,
-    { uuid, name }: { uuid: string; name: string }
-) => {
-    if (!identifier || !password) return
-
-    const bindArgs = OTP ? { email: identifier, password, OTP } : { email: identifier, password }
-
-    try {
-        const res = await requestUtil<BindResponseData>('/bind/process-bind', {
-            method: 'POST',
-            data: {
-                type: 'new',
-                player: {
-                    uuid: uuid,
-                    name: name
-                },
-                args: bindArgs
-            } as PlayerBind
-        })
-        return res
-    } catch (err) {
-        console.error('Register error:', err)
-    }
-}
-
-const loginToBind = async (
-    { identifier, password }: { identifier: string; password: string },
-    { uuid, name }: { uuid: string; name: string }
-) => {
-    if (!identifier || !password) return
-    try {
-        const res = await requestUtil<BindResponseData>('/bind/process-bind', {
-            method: 'POST',
-            data: {
-                type: 'existing',
-                player: {
-                    uuid: uuid,
-                    name: name
-                },
-                args: {
-                    identifier,
-                    password
-                }
-            } as PlayerBind
-        })
-        return res
-    } catch (err) {
-        console.error('Login error:', err)
-    }
-}
 
 export const useBindAPI = () => {
     const [stage, setStage] = useState<RegisterStage>('idle')
@@ -99,10 +46,7 @@ export const useBindAPI = () => {
             try {
                 const res =
                     type === 'new'
-                        ? await registerToBind(
-                              { type, identifier, password, OTP },
-                              { uuid: playerUUID, name: playerName }
-                          )
+                        ? await registerToBind({ identifier, password, OTP }, { uuid: playerUUID, name: playerName })
                         : await loginToBind({ identifier, password }, { uuid: playerUUID, name: playerName })
 
                 if (res?.success && res.data) {
@@ -113,10 +57,22 @@ export const useBindAPI = () => {
 
                 setStage('error')
                 setError(type === 'new' ? '注册绑定失败，请重试' : '登录绑定失败，请重试')
+
+                setTimeout(() => {
+                    setStage('idle')
+                    setError(null)
+                }, 3000)
+
                 return false
             } catch (err) {
                 setStage('error')
                 setError(type === 'new' ? '注册绑定失败，请重试' : '登录绑定失败，请重试')
+
+                setTimeout(() => {
+                    setStage('idle')
+                    setError(null)
+                }, 3000)
+
                 console.error('Bind request error:', err)
                 return false
             }

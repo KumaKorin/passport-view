@@ -66,7 +66,9 @@ export const LoginToBindPhaseElement = ({ buttonActions }: { buttonActions: () =
 const ErrorText = styled.p`
     color: var(--color-danger);
     font-size: var(--font-size-small);
-    margin-top: 12px;
+    width: min(100%, 300px);
+    margin: 12px auto 0;
+    text-align: center;
 `
 
 const InputGroup = styled.div`

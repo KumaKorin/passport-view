@@ -1,5 +1,5 @@
 import type { AuthLoginResponse } from '@schema/api/auth/route.schema'
-import { requestUtil } from '@utils/request'
+import { login as loginAPI } from '@utils/api/authAPI'
 import { useState } from 'react'
 
 type AuthLoginStage = 'idle' | 'loading' | 'success' | 'error'
@@ -17,10 +17,7 @@ export const useUserLoginAPI = () => {
         setError(null)
 
         try {
-            const res = await requestUtil<AuthLoginResponse>('/auth/login', {
-                method: 'POST',
-                data: { identifier, password }
-            })
+            const res = await loginAPI({ username: identifier, password })
             if (res.success && res.data) {
                 setStage('success')
                 setData(res.data)

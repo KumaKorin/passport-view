@@ -3,7 +3,7 @@ import axios from 'axios'
 
 type Methods = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'HEAD' | 'OPTIONS'
 
-interface ApiResponse<T> {
+export interface ApiResponse<T> {
     status: boolean
     code: number
     message: string

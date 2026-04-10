@@ -3,18 +3,33 @@
 
 import styled from '@emotion/styled'
 import { profileTextMap } from '@maps/profile.text.map'
+import type { ProfileType } from '@schema/profile.schema'
 import { Button } from '@ui/Button.ui'
 import TipsWidget from '@widgets/common/Tips.widget'
 import AccessDeniedWidget from '@widgets/dash/common/AccessDenied.dash.widget'
-import type { ProfileType } from 'shared/schema/profile.type'
+import { useEffect } from 'react'
+
+import { useProfileAPI } from './useProfileAPI'
 
 interface ProfileProps {
     profiles?: Array<ProfileType>
 }
-
-const ProfileFeature = ({ profiles = [] }: ProfileProps) => {
+// 完成 useProfileAPI Hook 的编写，提供获取身份列表和设置主要身份的功能
+const ProfileFeature = ({ profiles: defaultProfiles = [] }: ProfileProps) => {
+    const { profiles, fetchProfileList, setPrimaryProfile } = useProfileAPI()
     const hasAccess = true
+
+    useEffect(() => {
+        fetchProfileList()
+    }, [fetchProfileList])
+
+    const primaryProfile = profiles.find((profile) => profile.is_primary)
+    const othersProfiles = profiles.filter((profile) => !profile.is_primary)
+    const sortedProfiles = primaryProfile ? [primaryProfile, ...othersProfiles] : othersProfiles
+
     if (!hasAccess) return <AccessDeniedWidget />
+
+    const displayProfiles = profiles.length > 0 ? sortedProfiles : defaultProfiles
 
     return (
         <Wrapper>
@@ -28,14 +43,20 @@ const ProfileFeature = ({ profiles = [] }: ProfileProps) => {
                 <Title>
                     <h2>身份管理</h2>
                     <p>
-                        共 <b>{profiles.length}</b> 个身份
+                        共 <b>{displayProfiles.length}</b> 个身份
                     </p>
                 </Title>
                 <ProfileContainer>
-                    {profiles.length === 0 ? (
+                    {displayProfiles.length === 0 ? (
                         <p>暂无身份</p>
                     ) : (
-                        profiles.map((item) => <ProfileCardWidget key={item.uuid} profile={item} />)
+                        displayProfiles.map((item) => (
+                            <ProfileCardWidget
+                                key={item.uuid}
+                                profile={item}
+                                setPrimary={() => setPrimaryProfile({ profile_id: item.uuid })}
+                            />
+                        ))
                     )}
                 </ProfileContainer>
             </Container>
@@ -43,20 +64,20 @@ const ProfileFeature = ({ profiles = [] }: ProfileProps) => {
     )
 }
 
-const ProfileCardWidget = ({ profile }: { profile: ProfileType }) => {
+const ProfileCardWidget = ({ profile, setPrimary }: { profile: ProfileType; setPrimary: () => void }) => {
     return (
         <ProfileCard>
             <ProfileBasicInfo>
                 <div className="basic-info">
                     <img src={profile.avatar} />
                     <div className="basic-info-text">
-                        <h4>{profile.name}</h4>
+                        <h4>{profile.player_name}</h4>
                         <p>{profile.uuid}</p>
                     </div>
                 </div>
                 <div>
-                    <Label className={profile.isPrimary ? 'primary' : ''}>
-                        {profile.isPrimary ? '主要身份' : '次要身份'}
+                    <Label className={profile.is_primary ? 'primary' : ''}>
+                        {profile.is_primary ? '主要身份' : '次要身份'}
                     </Label>
                 </div>
             </ProfileBasicInfo>
@@ -68,18 +89,22 @@ const ProfileCardWidget = ({ profile }: { profile: ProfileType }) => {
                 >
                     {profileTextMap.status[profile.status]}
                 </Label>
-                <Label>超级管理员</Label>
+                <Label>{profile.role}</Label>
             </ProfileLabelGroup>
             <Splitter />
             <ProfileCreateTime>
                 <p>首次创建时间</p>
-                <p>{profile.createdAt}</p>
+                <p>{profile.created_at}</p>
             </ProfileCreateTime>
             <ProfileBtnGroup>
-                <StyledBtn variant={profile.isPrimary ? 'disabled' : 'primary'} disabled={profile.isPrimary}>
+                <StyledBtn
+                    variant={profile.is_primary ? 'disabled' : 'primary'}
+                    disabled={profile.is_primary}
+                    onClick={() => !profile.is_primary && setPrimary()}
+                >
                     设为主要
                 </StyledBtn>
-                <StyledBtn variant={profile.isPrimary ? 'disabled' : 'dangerGhost'} disabled={profile.isPrimary}>
+                <StyledBtn variant="disabled" disabled={true} title="如需删除身份，请联系客服">
                     删除身份
                 </StyledBtn>
             </ProfileBtnGroup>

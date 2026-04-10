@@ -1,17 +1,22 @@
 import styled from '@emotion/styled'
 import { readStorage } from '@hooks/useStorage'
 import { Button } from '@ui/Button.ui'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { FaLink, FaUserPlus } from 'react-icons/fa6'
 import { useNavigate } from 'react-router'
 
 const PlayerBindFeature = () => {
     const [currentBindType, setCurrentBindType] = useState<'register' | 'login' | null>(null)
     const navigate = useNavigate()
-    const currentContext = readStorage('playerBindInfo')
+    const currentContext = readStorage<{ playerName: string }>('playerBindInfo')
 
-    const redirect = useNavigate()
-    if (!currentContext) return redirect('/')
+    useEffect(() => {
+        if (!currentContext) {
+            navigate('/')
+        }
+    }, [currentContext, navigate])
+
+    if (!currentContext) return null
 
     return (
         <Wrapper>

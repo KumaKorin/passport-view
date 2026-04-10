@@ -1,5 +1,5 @@
 import styled from '@emotion/styled'
-import { profileTextMap } from '@maps/profile.text.map'
+import { type ProfileRole, profileTextMap } from '@maps/profile.text.map'
 import DashCard from '@widgets/dash/overview/DashCard.dash.widget'
 import { FaQuestionCircle } from 'react-icons/fa'
 import { HiShieldCheck } from 'react-icons/hi2'
@@ -9,6 +9,7 @@ interface ProfileType {
     name: string
     uuid: string
     status: 'normal' | 'suspended' | 'banned'
+    role: ProfileRole
     is_primary: boolean
     avatar_url: string
     created_at: number
@@ -29,7 +30,7 @@ export interface OverviewFeatureProps {
     session: {
         isPrimary: boolean
         lastLogin: string
-        globalRole: string
+        globalRole: ProfileRole
     }
 }
 
@@ -48,6 +49,10 @@ const healthStatusTextMap = {
 }
 
 const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
+    const primaryProfile = props.profile.profiles.find((profile) => profile.is_primary)
+    const fallbackAvatar = 'https://i1.mcobj.com/imgb/u1/20260410_69d8d4594c442.png'
+    const primaryAvatar = primaryProfile?.avatar_url?.trim() ? primaryProfile.avatar_url : fallbackAvatar
+
     return (
         <Wrapper>
             <Container>
@@ -102,6 +107,7 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                                     <th>身份</th>
                                     <th>UUID</th>
                                     <th>状态</th>
+                                    <th>角色</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -112,6 +118,7 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                                         <td className={classNameColorMap[profile.status]}>
                                             {profileTextMap.status[profile.status]}
                                         </td>
+                                        <td>{profileTextMap.role[profile.role]}</td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -126,8 +133,8 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                 <AccountInfoCard title="账户信息">
                     <PrimaryProfileCard>
                         <div className="profile">
-                            <img src="https://i1.mcobj.com/imgb/u1/20260313_69b3c8c476b38.png" alt="Profile Image" />
-                            KumaKorin
+                            <img src={primaryAvatar} alt="Profile Image" />
+                            {primaryProfile?.name || '未设置主要身份'}
                         </div>
                         <Label className="primary">主要身份</Label>
                     </PrimaryProfileCard>
@@ -145,11 +152,15 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                             <h4>注册日期</h4>
                             <p>{props.account.createdAt}</p>
                         </AccountInfoItems>
+                        <AccountInfoItems>
+                            <h4>全局角色</h4>
+                            <p>{profileTextMap.role[props.session.globalRole]}</p>
+                        </AccountInfoItems>
                         <Splitter />
                     </AccountInfoContent>
                     <TowStepInfo>
                         <p>二部验证</p>
-                        <Label>{props.account.twoStepVerificationEnabled ? '已启用' : '未启用'}</Label>
+                        <Label>功能未完成</Label>
                     </TowStepInfo>
                 </AccountInfoCard>
                 <ComingSoon>—— 更多功能敬请期待 ——</ComingSoon>

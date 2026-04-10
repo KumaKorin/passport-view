@@ -1,7 +1,7 @@
 import { insertStorage } from '@hooks/useStorage'
 import type { VerifierResponseData } from '@schema/api/verifier/route.schema'
 import type { VerifierQuery } from '@schema/verifier.schema'
-import { requestUtil } from '@utils/request'
+import { verifySession } from '@utils/api/verifierAPI'
 import { useEffect, useState } from 'react'
 
 type VerifierStage = 'idle' | 'loading' | 'success' | 'error'
@@ -17,10 +17,7 @@ const useVerifierAPI = ({ data, hash }: VerifierQuery) => {
             setResData(null)
             setError(null)
             try {
-                const res = await requestUtil<VerifierResponseData>('/verifier', {
-                    method: 'GET',
-                    params: { data, hash }
-                })
+                const res = await verifySession(data, hash)
                 if (!res.success || !res.data) {
                     setStage('error')
                     setResData(null)
