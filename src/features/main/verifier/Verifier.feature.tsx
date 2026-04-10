@@ -59,6 +59,7 @@ const VerifierFeatures = () => {
     if (params.data === undefined || params.hash === undefined) currentElement = failedElement
 
     if (stage === 'success') currentElement = successElement
+
     // TODO：后端暂时不会返回 next=conflict，上线前需要完善前端逻辑以支持该场景
     if (stage === 'success' && res?.next === 'conflict') currentElement = exchangeElement
     if (stage === 'error') {

@@ -3,6 +3,21 @@ import { type PlayerBind, playerBindSchema } from '@schema/bind.schema'
 import { type RequestResult, requestUtil } from '@utils/request'
 import { z } from 'zod'
 
+const isEmptyObject = (value: unknown): value is Record<string, never> => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        return false
+    }
+
+    return Object.keys(value).length === 0
+}
+
+const logBindResponseParseError = (scope: 'registerToBind' | 'loginToBind', data: unknown, issues: z.ZodIssue[]) => {
+    console.error(`[${scope}] 绑定响应格式校验失败`, {
+        data,
+        issues
+    })
+}
+
 interface BindPlayerInfo {
     uuid: string
     name: string
@@ -25,7 +40,7 @@ const bindPlayerInfoSchema = z.object({
 })
 
 const registerBindInputSchema = z.object({
-    identifier: z.string().email(),
+    identifier: z.email(),
     password: z.string().min(1),
     OTP: z.string().nullable().optional()
 })
@@ -63,7 +78,17 @@ export const registerToBind = async (
 
     const parsed = bindRouteSchema.safeParse(result.data)
     if (!parsed.success) {
-        return { success: false, status: result.status, message: '绑定响应格式错误' }
+        // Initial registration can return an empty data object while waiting for email verification.
+        if (isEmptyObject(result.data)) {
+            return {
+                success: true,
+                status: result.status,
+                message: result.message
+            }
+        }
+
+        logBindResponseParseError('registerToBind', result.data, parsed.error.issues)
+        return { success: false, status: result.status, message: '绑定响应格式错误，请查看控制台日志' }
     }
 
     return { ...result, data: parsed.data }
@@ -93,7 +118,8 @@ export const loginToBind = async (
 
     const parsed = bindRouteSchema.safeParse(result.data)
     if (!parsed.success) {
-        return { success: false, status: result.status, message: '绑定响应格式错误' }
+        logBindResponseParseError('loginToBind', result.data, parsed.error.issues)
+        return { success: false, status: result.status, message: '绑定响应格式错误，请查看控制台日志' }
     }
 
     return { ...result, data: parsed.data }

@@ -31,7 +31,7 @@ export const useBindAPI = () => {
             }
 
             if (type === 'new') {
-                const isIdentifierEmail = z.string().email().safeParse(identifier).success
+                const isIdentifierEmail = z.email().safeParse(identifier).success
                 if (!isIdentifierEmail) {
                     setStage('error')
                     setError('请输入有效的邮箱地址')
@@ -49,14 +49,14 @@ export const useBindAPI = () => {
                         ? await registerToBind({ identifier, password, OTP }, { uuid: playerUUID, name: playerName })
                         : await loginToBind({ identifier, password }, { uuid: playerUUID, name: playerName })
 
-                if (res?.success && res.data) {
+                if (res?.success) {
                     setStage('success')
-                    setResData(res.data)
+                    setResData(res.data ?? null)
                     return true
                 }
 
                 setStage('error')
-                setError(type === 'new' ? '注册绑定失败，请重试' : '登录绑定失败，请重试')
+                setError(res?.message || (type === 'new' ? '注册绑定失败，请重试' : '登录绑定失败，请重试'))
 
                 setTimeout(() => {
                     setStage('idle')
