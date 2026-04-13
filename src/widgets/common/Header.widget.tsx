@@ -1,11 +1,14 @@
 import styled from '@emotion/styled'
+import { useScrollThreshold } from '@hooks/useScrollThreshold'
 import { motion } from 'framer-motion'
 import { NavLink, useNavigate } from 'react-router'
 
 const Header = () => {
     const navigate = useNavigate()
+    const isScrolled = useScrollThreshold(10)
+
     return (
-        <HeaderWrapper>
+        <HeaderWrapper className={isScrolled ? 'scrolled' : ''}>
             <HeaderContainer
                 initial={{ opacity: 0, y: -20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -54,7 +57,21 @@ const HeaderWrapper = styled.div`
     align-items: center;
     box-shadow: 0 4px 8px var(--color-shadow);
     justify-content: center;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    transition: all 0.3s ease;
+
+    &.scrolled {
+        background-color: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
 `
+
+// To prevent content from jumping when header is fixed, you might want a placeholder or add padding to layout.
+// In this case, just adding fixed to HeaderWrapper.
 const HeaderContainer = styled(motion.div)`
     display: flex;
     align-items: center;
