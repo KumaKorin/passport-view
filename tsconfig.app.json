@@ -24,19 +24,18 @@
         "noFallthroughCasesInSwitch": true,
         "noUncheckedSideEffectImports": true,
 
-        "baseUrl": "src/",
         "paths": {
-            "@features/*": ["features/*"],
-            "@layouts/*": ["layouts/*"],
-            "@pages/*": ["pages/*"],
-            "@routes/*": ["routes/*"],
-            "@widgets/*": ["widgets/*"],
-            "@hooks/*": ["shared/hooks/*"],
-            "@styles/*": ["shared/styles/*"],
-            "@ui/*": ["shared/ui/*"],
-            "@schema/*": ["shared/schema/*"],
-            "@utils/*": ["shared/utils/*"],
-            "@maps/*": ["shared/maps/*"]
+            "@features/*": ["./src/features/*"],
+            "@layouts/*": ["./src/layouts/*"],
+            "@pages/*": ["./src/pages/*"],
+            "@routes/*": ["./src/routes/*"],
+            "@widgets/*": ["./src/widgets/*"],
+            "@hooks/*": ["./src/shared/hooks/*"],
+            "@styles/*": ["./src/shared/styles/*"],
+            "@ui/*": ["./src/shared/ui/*"],
+            "@schema/*": ["./src/shared/schema/*"],
+            "@utils/*": ["./src/shared/utils/*"],
+            "@maps/*": ["./src/shared/maps/*"]
         }
     },
     "include": ["src/**/*"],

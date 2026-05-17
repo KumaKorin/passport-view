@@ -1,8 +1,6 @@
 import { getConfig } from '@utils/getConfig'
 import axios from 'axios'
 
-type Methods = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'HEAD' | 'OPTIONS'
-
 export interface ApiResponse<T> {
     status: boolean
     code: number
@@ -17,12 +15,12 @@ export interface RequestResult<T> {
     message?: string
 }
 
-export interface RequestOptions {
-    method?: Methods
+export type RequestOptions = {
     headers?: Record<string, string>
-    params?: Record<string, string>
-    data?: Record<string, unknown>
-}
+} & (
+    | { method?: 'GET' | 'HEAD' | 'OPTIONS'; query?: Record<string, string>; body?: never }
+    | { method: 'POST' | 'PUT' | 'PATCH' | 'DELETE'; query?: never; body?: Record<string, unknown> }
+)
 
 const endpoint = getConfig('API_ENDPOINT', 'https://passport.miaomc.cn/api/v1')
 
@@ -37,8 +35,8 @@ export const requestUtil = async <T>(path: string, options?: RequestOptions): Pr
             url: path,
             method: options?.method || 'GET',
             headers: options?.headers,
-            params: options?.params,
-            data: options?.data,
+            params: 'query' in (options ?? {}) ? options?.query : undefined,
+            data: 'body' in (options ?? {}) ? options?.body : undefined,
             withCredentials: true,
             timeout: 12000
         })
