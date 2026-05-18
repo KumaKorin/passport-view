@@ -23,6 +23,8 @@ const profileItemSchema = z.object({
         .optional()
 })
 
+export type ProfileItem = z.infer<typeof profileItemSchema>
+
 // ============================================================
 // GET /api/v1/profile/list
 // ============================================================

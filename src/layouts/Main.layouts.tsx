@@ -1,6 +1,6 @@
+import { authCheckRequest } from '@apis/auth.api'
 import styled from '@emotion/styled'
 import { Container } from '@ui/Container.ui'
-import { getCurrentSession } from '@utils/api/authAPI'
 import Footer from '@widgets/common/Footer.widget'
 import Header from '@widgets/common/Header.widget'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -16,7 +16,7 @@ const MainLayout = () => {
         let mounted = true
         const checkAuth = async () => {
             try {
-                const res = await getCurrentSession()
+                const res = await authCheckRequest()
                 if (!mounted) return
                 setAuthStage(res.success ? 'authenticated' : 'unauthenticated')
             } catch (error) {

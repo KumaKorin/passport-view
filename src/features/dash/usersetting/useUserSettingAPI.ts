@@ -1,5 +1,6 @@
+import { authLogoutRequest } from '@apis/auth.api'
+import { userGetMeRequest, userSettingPatchRequest } from '@apis/user.api'
 import { useToast } from '@ui/Toast.ui'
-import { getUserSettings, logout, updateUserSettings } from '@utils/api/authAPI'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ZodError } from 'zod'
 
@@ -46,35 +47,32 @@ export const useUserSettingAPI = () => {
     const copyUIDTimerRef = useRef<number | null>(null)
     const { showError } = useToast()
 
-    const loadSettings = useCallback(
-        async (force = false) => {
-            setLoading(true)
-            setError(null)
+    const loadSettings = useCallback(async () => {
+        setLoading(true)
+        setError(null)
 
-            try {
-                const res = await getUserSettings({ force })
-                if (!res.success || !res.data) {
-                    const message = res.message || '获取用户设置失败，请稍后重试'
-                    setError(message)
-                    showError(message, { position: 'top-right' })
-                    return
-                }
-
-                setUid(res.data.uid)
-                setEmail(res.data.email)
-                setDisplayName(res.data.display_name)
-                setLastLoginAt(res.data.last_login_at)
-            } catch (err) {
-                console.error('Load user settings error:', err)
-                const message = '获取用户设置失败，请稍后重试'
+        try {
+            const res = await userGetMeRequest()
+            if (!res.success || !res.data) {
+                const message = res.message || '获取用户设置失败，请稍后重试'
                 setError(message)
-                showError(message, { position: 'top-center' })
-            } finally {
-                setLoading(false)
+                showError(message, { position: 'top-right' })
+                return
             }
-        },
-        [showError]
-    )
+
+            setUid(res.data.user.username)
+            setEmail(res.data.user.email)
+            setDisplayName(res.data.user.display_name)
+            setLastLoginAt(res.data.user.last_login_at ? new Date(res.data.user.last_login_at).toLocaleString() : null)
+        } catch (err) {
+            console.error('Load user settings error:', err)
+            const message = '获取用户设置失败，请稍后重试'
+            setError(message)
+            showError(message, { position: 'top-center' })
+        } finally {
+            setLoading(false)
+        }
+    }, [showError])
 
     useEffect(() => {
         loadSettings()
@@ -127,7 +125,7 @@ export const useUserSettingAPI = () => {
                 if (credential) credentialsObj.password = credential
                 if (otp) credentialsObj.OTP = otp
 
-                const res = await updateUserSettings({
+                const res = await userSettingPatchRequest({
                     updates: { email: trimmedValue },
                     credentials: Object.keys(credentialsObj).length > 0 ? credentialsObj : undefined
                 })
@@ -139,7 +137,7 @@ export const useUserSettingAPI = () => {
                 }
 
                 // 第一阶段需要校验是否返回了 OTP 的发信状态
-                if (!otp && res.data?.OTP !== 'sent') {
+                if (!otp && res.data && 'sent_otp' in res.data) {
                     const message = '无法发送验证码，请稍后重试'
                     setError(message)
                     showError(message, { position: 'top-center' })
@@ -147,7 +145,7 @@ export const useUserSettingAPI = () => {
                 }
 
                 if (otp) {
-                    await loadSettings(true)
+                    await loadSettings()
                 }
                 return true
             } catch (err) {
@@ -176,7 +174,7 @@ export const useUserSettingAPI = () => {
             setSubmitting('display_name')
             setError(null)
             try {
-                const res = await updateUserSettings({
+                const res = await userSettingPatchRequest({
                     updates: { display_name: trimmedValue }
                 })
                 if (!res.success) {
@@ -186,7 +184,7 @@ export const useUserSettingAPI = () => {
                     return false
                 }
 
-                await loadSettings(true)
+                await loadSettings()
                 return true
             } catch (err) {
                 console.error('Update display name error:', err)
@@ -214,7 +212,7 @@ export const useUserSettingAPI = () => {
             setSubmitting('password')
             setError(null)
             try {
-                const res = await updateUserSettings({
+                const res = await userSettingPatchRequest({
                     updates: { password: trimmedValue },
                     credentials: credential ? { password: credential } : undefined
                 })
@@ -244,7 +242,7 @@ export const useUserSettingAPI = () => {
         setError(null)
 
         try {
-            const res = await logout({ includeCurrent: true, logoutAll: true })
+            const res = await authLogoutRequest({ all: true })
             if (!res.success) {
                 const message = res.message || '登出全部会话失败'
                 setError(message)

@@ -35,7 +35,7 @@ export const authLogoutRequest = async (data?: AuthLogoutResponse) => {
             body: data
         })
     } else {
-        fetchResult = await requestUtil<AuthLogoutResponse>('/auth/logout/current', {
+        fetchResult = await requestUtil<AuthLogoutResponse>('/auth/logout', {
             method: 'GET'
         })
     }

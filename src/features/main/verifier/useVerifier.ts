@@ -1,23 +1,23 @@
+import { verifierRequest } from '@apis/verifier.api'
 import { insertStorage } from '@hooks/useStorage'
-import type { VerifierResponseData } from '@schema/api/verifier/route.schema'
+import type { VerifierResponse } from '@schema/api/verifier/response.schema'
 import type { VerifierQuery } from '@schema/verifier.schema'
-import { verifySession } from '@utils/api/verifierAPI'
 import { useEffect, useState } from 'react'
 
 type VerifierStage = 'idle' | 'loading' | 'success' | 'error'
 
 const useVerifierAPI = ({ data, hash }: VerifierQuery) => {
     const [stage, setStage] = useState<VerifierStage>('idle')
-    const [resdata, setResData] = useState<VerifierResponseData | null>(null)
+    const [resdata, setResData] = useState<VerifierResponse | null>(null)
     const [error, setError] = useState<string | null>(null)
 
     useEffect(() => {
-        const verifierRequest = async () => {
+        const processVerifierRequest = async () => {
             setStage('loading')
             setResData(null)
             setError(null)
             try {
-                const res = await verifySession(data, hash)
+                const res = await verifierRequest({ data, hash })
                 if (!res.success || !res.data) {
                     setStage('error')
                     setResData(null)
@@ -33,7 +33,7 @@ const useVerifierAPI = ({ data, hash }: VerifierQuery) => {
                 console.error('Verifier error:', err)
             }
         }
-        verifierRequest()
+        processVerifierRequest()
     }, [data, hash])
 
     if (resdata?.next === 'bind_player') {

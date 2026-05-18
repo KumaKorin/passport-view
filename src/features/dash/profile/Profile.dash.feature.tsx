@@ -1,7 +1,8 @@
 import styled from '@emotion/styled'
 import { profileTextMap } from '@maps/profile.text.map'
+import type { ProfileItem } from '@schema/api/profile/response.schema'
 import { Button } from '@ui/Button.ui'
-import type { ProfileItem } from '@utils/api/profileAPI'
+import { DEFAULT_AVATAR_URL, getProfileAvatar } from '@utils/getProfileAvatar'
 import TipsWidget from '@widgets/common/Tips.widget'
 import AccessDeniedWidget from '@widgets/dash/common/AccessDenied.dash.widget'
 import { type Easing, motion, type Variants } from 'framer-motion'
@@ -109,12 +110,12 @@ const ProfileFeature = ({ profiles: defaultProfiles = [] }: ProfileProps) => {
                         <p>暂无身份</p>
                     ) : (
                         displayProfiles.map((item) => (
-                            <motion.div layout key={item.uuid} variants={itemVariants} style={{ display: 'flex' }}>
+                            <motion.div layout key={item.id} variants={itemVariants} style={{ display: 'flex' }}>
                                 <ProfileCardWidget
                                     profile={item}
                                     loading={loading || cooldown}
                                     isCooldown={cooldown}
-                                    setPrimary={() => handleSetPrimary(item.uuid)}
+                                    setPrimary={() => handleSetPrimary(item.id)}
                                 />
                             </motion.div>
                         ))
@@ -136,20 +137,22 @@ const ProfileCardWidget = ({
     isCooldown: boolean
     setPrimary: () => void
 }) => {
-    const roleKey = (profile.role || 'member').toLowerCase() as keyof typeof profileTextMap.role
+    const roleKey = (profile.player?.role || 'member').toLowerCase() as keyof typeof profileTextMap.role
     const statusKey =
         profile.status === 'normal' || profile.status === 'suspended' || profile.status === 'banned'
             ? profile.status
             : 'normal'
-
     return (
         <ProfileCard>
             <ProfileBasicInfo>
                 <div className="basic-info">
-                    <img src={profile.avatar} />
+                    <img
+                        src={profile.player?.id ? getProfileAvatar(profile.player.player_name) : DEFAULT_AVATAR_URL}
+                        alt="Avatar"
+                    />
                     <div className="basic-info-text">
-                        <h4>{profile.player_name}</h4>
-                        <p>{profile.uuid}</p>
+                        <h4>{profile.player?.player_name || '未绑定玩家'}</h4>
+                        <p>{profile.id}</p>
                     </div>
                 </div>
                 <div>
@@ -166,12 +169,12 @@ const ProfileCardWidget = ({
                 >
                     {profileTextMap.status[statusKey]}
                 </Label>
-                <Label>{profileTextMap.role[roleKey] ?? profile.role}</Label>
+                <Label>{(profileTextMap.role[roleKey] ?? profile.player?.role) || '未知身份'}</Label>
             </ProfileLabelGroup>
             <Splitter />
             <ProfileCreateTime>
                 <p>首次创建时间</p>
-                <p>{profile.created_at}</p>
+                <p>{profile.created_at.toLocaleString()}</p>
             </ProfileCreateTime>
             <ProfileBtnGroup>
                 <StyledBtn

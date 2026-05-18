@@ -1,5 +1,6 @@
+import { profileChangePrimaryRequest, profileListRequest } from '@apis/profile.api'
+import type { ProfileItem } from '@schema/api/profile/response.schema'
 import type { ProfileChangePrimaryRequest } from '@schema/profile.schema'
-import { getProfileList, type ProfileItem, setPrimaryProfile as setPrimaryProfileAPI } from '@utils/api/profileAPI'
 import { useCallback, useState } from 'react'
 
 export const useProfileAPI = () => {
@@ -9,7 +10,7 @@ export const useProfileAPI = () => {
     const fetchProfileList = useCallback(async () => {
         setLoading(true)
         try {
-            const res = await getProfileList()
+            const res = await profileListRequest()
             if (res.success && res.data) {
                 setProfiles(res.data)
             }
@@ -24,7 +25,7 @@ export const useProfileAPI = () => {
         async (data: ProfileChangePrimaryRequest) => {
             setLoading(true)
             try {
-                const res = await setPrimaryProfileAPI(data)
+                const res = await profileChangePrimaryRequest(data)
                 if (res.success) {
                     await fetchProfileList()
                     // 广播事件，让 Header 知道主要身份变化了，去重新拉一遍 Session

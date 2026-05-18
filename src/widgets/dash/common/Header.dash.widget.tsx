@@ -1,7 +1,9 @@
+import { authLogoutRequest } from '@apis/auth.api'
+import { userGetMeRequest } from '@apis/user.api'
 import styled from '@emotion/styled'
 import { useScrollThreshold } from '@hooks/useScrollThreshold'
 import { profileTextMap } from '@maps/profile.text.map'
-import { getCurrentSession, logout } from '@utils/api/authAPI'
+import { DEFAULT_AVATAR_URL, getProfileAvatar } from '@utils/getProfileAvatar'
 import { motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { FaGear, FaUser } from 'react-icons/fa6'
@@ -11,7 +13,7 @@ import { NavLink, useNavigate } from 'react-router'
 
 type ProfileRole = 'member' | 'moderator' | 'admin' | 'super_admin'
 
-const fallbackAvatar = 'https://i1.mcobj.com/imgb/u1/20260410_69d8d4594c442.png'
+const fallbackAvatar = DEFAULT_AVATAR_URL
 
 const normalizeRole = (role: string | undefined): ProfileRole => {
     if (!role) return 'member'
@@ -33,7 +35,7 @@ const DashHeader = () => {
 
     const handleLogout = async () => {
         try {
-            const res = await logout()
+            const res = await authLogoutRequest()
             if (!res.success) {
                 console.error('Logout failed:', res.message)
             }
@@ -58,26 +60,63 @@ const DashHeader = () => {
     useEffect(() => {
         let mounted = true
 
-        const fetchCurrentUser = async (forceUpdate = false) => {
+        const fetchCurrentUser = async () => {
             try {
-                const res = await getCurrentSession({ force: forceUpdate })
+                const res = await userGetMeRequest()
                 if (!mounted || !res.success || !res.data) return
 
                 const authData = res.data
-                const sessionProfile = authData.session?.profile
-                const primaryProfile = authData.primary_profile
-                const usePrimaryProfile = authData.session?.is_primary === true
+                let displayProfile = {
+                    display_name: '-',
+                    display_avatar: DEFAULT_AVATAR_URL,
+                    role: 'member'
+                }
 
-                const displayProfile = usePrimaryProfile ? primaryProfile : sessionProfile
+                if (authData.is_primary) {
+                    let hasSelectedProfile = false
+                    if (authData.session?.profile_id) hasSelectedProfile = true
 
-                setUserName(displayProfile?.player_name || authData.display_name || authData.username)
-                setUserRole(normalizeRole(displayProfile?.role || authData.global_role))
+                    if (hasSelectedProfile) {
+                        displayProfile.role =
+                            authData.session?.associated_player?.player_role || authData.user.global_role || 'member'
+                        displayProfile.display_avatar = authData.session?.associated_player?.player_name
+                            ? getProfileAvatar(authData.session.associated_player.player_name)
+                            : DEFAULT_AVATAR_URL
+                        displayProfile.display_name =
+                            authData.session?.associated_player?.player_name ||
+                            authData.user.display_name ||
+                            authData.user.username ||
+                            '未登录'
+                    } else {
+                        const primaryProfile = authData.profiles.find((p) => p.is_primary)
 
-                const avatar = usePrimaryProfile
-                    ? (primaryProfile?.avatar ?? sessionProfile?.avatar)
-                    : sessionProfile?.avatar
+                        displayProfile.role = primaryProfile?.player?.role || authData.user.global_role || 'member'
+                        displayProfile.display_avatar = primaryProfile?.player?.player_name
+                            ? getProfileAvatar(primaryProfile?.player?.player_name)
+                            : DEFAULT_AVATAR_URL
+                        displayProfile.display_name = authData.user.display_name || authData.user.username || '未登录'
+                    }
+                } else {
+                    displayProfile.display_name =
+                        authData.session?.associated_player?.player_name ||
+                        authData.user.display_name ||
+                        authData.user.username ||
+                        '未登录'
+                    displayProfile.display_avatar = authData.session?.associated_player?.player_name
+                        ? getProfileAvatar(authData.session.associated_player.player_name)
+                        : DEFAULT_AVATAR_URL
+                    displayProfile.role =
+                        authData.session?.associated_player?.player_role || authData.user.global_role || 'member'
+                }
 
-                setUserAvatar(avatar || fallbackAvatar)
+                if (authData.user.display_name === authData.user.username) {
+                    setUserName('请设置昵称')
+                } else {
+                    setUserName(displayProfile.display_name)
+                }
+
+                setUserRole(normalizeRole(displayProfile?.role || authData.user.global_role))
+                setUserAvatar(displayProfile.display_avatar || fallbackAvatar)
             } catch (error) {
                 console.error('Fetch header user info error:', error)
             }
@@ -87,7 +126,7 @@ const DashHeader = () => {
 
         // 监听自定义事件，如果别的模块（例如身份管理）修改了 primary，我们重新获取刷新一次顶栏并跳过缓存
         const handleSessionUpdate = () => {
-            fetchCurrentUser(true)
+            fetchCurrentUser()
         }
         window.addEventListener('primary-profile-changed', handleSessionUpdate)
 

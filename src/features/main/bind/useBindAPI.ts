@@ -1,7 +1,7 @@
+import { bindProcessLoginToBind, bindProcessRegisterToBind } from '@apis/bind.api'
 import { readStorage } from '@hooks/useStorage'
-import type { BindResponseData } from '@schema/api/bind/route.schema'
+import type { BindPlayerResponse } from '@schema/api/bind/response.schema'
 import { useToast } from '@ui/Toast.ui'
-import { loginToBind, registerToBind } from '@utils/api/bindAPI'
 import { useCallback, useState } from 'react'
 import z from 'zod'
 
@@ -17,7 +17,7 @@ type RegisterStage = 'idle' | 'loading' | 'success' | 'error'
 export const useBindAPI = () => {
     const [stage, setStage] = useState<RegisterStage>('idle')
     const [error, setError] = useState<string | null>(null)
-    const [resData, setResData] = useState<BindResponseData | null>(null)
+    const [resData, setResData] = useState<BindPlayerResponse | null>(null)
     const { showError } = useToast()
     const bindContext = readStorage('playerBindInfo') as { playerUUID?: string; playerName?: string } | null
 
@@ -52,8 +52,11 @@ export const useBindAPI = () => {
             try {
                 const res =
                     type === 'new'
-                        ? await registerToBind({ identifier, password, OTP }, { uuid: playerUUID, name: playerName })
-                        : await loginToBind({ identifier, password }, { uuid: playerUUID, name: playerName })
+                        ? await bindProcessRegisterToBind(
+                              { identifier, password, OTP },
+                              { uuid: playerUUID, name: playerName }
+                          )
+                        : await bindProcessLoginToBind({ identifier, password }, { uuid: playerUUID, name: playerName })
 
                 if (res?.success) {
                     setStage('success')

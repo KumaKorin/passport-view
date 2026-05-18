@@ -1,6 +1,7 @@
+import { profileListRequest } from '@apis/profile.api'
+import { userGetMeRequest } from '@apis/user.api'
 import type { OverviewFeatureProps } from '@features/dash/overview/Overview.dash.feature'
-import { getCurrentSession } from '@utils/api/authAPI'
-import { getProfileList } from '@utils/api/profileAPI'
+import { DEFAULT_AVATAR_URL, getProfileAvatar } from '@utils/getProfileAvatar'
 import { useEffect, useMemo, useState } from 'react'
 
 type OverviewStage = 'idle' | 'loading' | 'success' | 'error'
@@ -60,7 +61,7 @@ const useDashOverviewAPI = (): UseDashOverviewAPIResult => {
             setError(null)
 
             try {
-                const [profileRes, meRes] = await Promise.all([getProfileList(), getCurrentSession()])
+                const [profileRes, meRes] = await Promise.all([profileListRequest(), userGetMeRequest()])
 
                 const profiles = profileRes.success && Array.isArray(profileRes.data) ? profileRes.data : []
                 const mappedProfiles = profiles.map((profile) => {
@@ -70,13 +71,15 @@ const useDashOverviewAPI = (): UseDashOverviewAPIResult => {
                             ? profile.status
                             : 'normal'
 
+                    const avatar_url = getProfileAvatar(profile.player?.player_name ?? DEFAULT_AVATAR_URL)
+
                     return {
-                        name: profile.player_name,
-                        uuid: profile.uuid,
+                        name: profile.player?.player_name ?? '未绑定玩家',
+                        uuid: profile.id,
                         status,
-                        role: normalizeRole(profile.role),
+                        role: normalizeRole(profile.player?.role),
                         is_primary: profile.is_primary,
-                        avatar_url: profile.avatar ?? '',
+                        avatar_url,
                         created_at: normalizeCreatedAt(profile.created_at)
                     }
                 })
@@ -91,15 +94,15 @@ const useDashOverviewAPI = (): UseDashOverviewAPIResult => {
                         profiles: mappedProfiles
                     },
                     account: {
-                        passportUID: authData?.username ?? '-',
-                        email: authData?.email ?? '-',
-                        createdAt: authData?.created_at ?? '-',
+                        passportUID: authData?.user.username ?? '-',
+                        email: authData?.user.email ?? '-',
+                        createdAt: authData?.user.created_at ?? '-',
                         twoStepVerificationEnabled: false
                     },
                     session: {
-                        isPrimary: authData?.session?.is_primary ?? false,
-                        lastLogin: authData?.last_login_at ?? '-',
-                        globalRole: normalizeRole(authData?.global_role)
+                        isPrimary: authData?.is_primary ?? false,
+                        lastLogin: authData?.user.last_login_at ?? '-',
+                        globalRole: normalizeRole(authData?.user.global_role)
                     }
                 }
 

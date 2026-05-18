@@ -1,6 +1,6 @@
+import { authCheckRequest } from '@apis/auth.api'
 import styled from '@emotion/styled'
 import { DashContainer } from '@ui/Container.ui'
-import { getCurrentSession } from '@utils/api/authAPI'
 import Footer from '@widgets/common/Footer.widget'
 import DashHeader from '@widgets/dash/common/Header.dash.widget'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -19,7 +19,7 @@ const DashLayout = () => {
 
         const checkAuth = async () => {
             try {
-                const res = await getCurrentSession()
+                const res = await authCheckRequest()
                 if (!mounted) return
                 setAuthStage(res.success ? 'authenticated' : 'unauthenticated')
             } catch (error) {

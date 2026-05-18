@@ -25,12 +25,12 @@ export interface OverviewFeatureProps {
     account: {
         passportUID: string
         email: string
-        createdAt: string
+        createdAt: Date | string
         twoStepVerificationEnabled: boolean
     }
     session: {
         isPrimary: boolean
-        lastLogin: string
+        lastLogin: Date | string
         globalRole: ProfileRole
     }
 }
@@ -188,7 +188,7 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                             </AccountInfoItems>
                             <AccountInfoItems>
                                 <h4>注册日期</h4>
-                                <p>{props.account.createdAt}</p>
+                                <p>{props.account.createdAt.toLocaleString()}</p>
                             </AccountInfoItems>
                             <AccountInfoItems>
                                 <h4>全局角色</h4>

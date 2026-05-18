@@ -1,6 +1,6 @@
-import type { AuthLoginResponse } from '@schema/api/auth/route.schema'
+import { authLoginRequest } from '@apis/auth.api'
+import type { AuthLoginResponse } from '@schema/api/auth/response.schema'
 import { useToast } from '@ui/Toast.ui'
-import { login as loginAPI } from '@utils/api/authAPI'
 import { useState } from 'react'
 
 type AuthLoginStage = 'idle' | 'loading' | 'success' | 'error'
@@ -17,7 +17,7 @@ export const useUserLoginAPI = () => {
         setData(null)
 
         try {
-            const res = await loginAPI({ identifier, password })
+            const res = await authLoginRequest({ identifier, password })
             if (res.success && res.data) {
                 setStage('success')
                 setData(res.data)
