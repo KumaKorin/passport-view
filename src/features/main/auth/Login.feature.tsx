@@ -1,4 +1,5 @@
 import styled from '@emotion/styled'
+import { useQueryObject } from '@hooks/useQueryObject'
 import { Button } from '@ui/Button.ui'
 import { Input } from '@ui/Input.ui'
 import React, { useState } from 'react'
@@ -12,12 +13,18 @@ const LoginFormFeature = () => {
     const [password, setPassword] = useState('')
     const { login, stage } = useUserLoginAPI()
     const navigate = useNavigate()
+    const query = useQueryObject()
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
         const success = await login(identifier, password)
         if (success) {
-            navigate('/dashboard', { replace: true })
+            const redirectTo = query.redirect_to
+            if (redirectTo) {
+                window.location.href = decodeURIComponent(redirectTo)
+            } else {
+                navigate('/dashboard', { replace: true })
+            }
         }
     }
 
@@ -25,7 +32,9 @@ const LoginFormFeature = () => {
         <Wrapper>
             <Container>
                 <Title>账户登录</Title>
-                <LoginToContinue style={{ display: 'none' }}>若要继续访问，请先登录</LoginToContinue>
+                <LoginToContinue style={query.redirect_to ? undefined : { display: 'none' }}>
+                    若要继续访问，请先登录
+                </LoginToContinue>
                 <StyledForm onSubmit={handleSubmit}>
                     <InputGroup>
                         <StyledInput
@@ -65,10 +74,7 @@ export default LoginFormFeature
 const LoginToContinue = styled.p`
     margin: 8px 0 0 0;
     font-size: var(--font-size-regular);
-    color: var(--color-font-regular);
-    span {
-        font-weight: var(--font-weight-bold);
-    }
+    color: var(--color-font-emphasis);
 `
 
 const TipsGroup = styled.div`

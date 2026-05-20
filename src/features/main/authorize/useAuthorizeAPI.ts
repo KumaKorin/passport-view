@@ -51,8 +51,28 @@ export const useAuthorizeAPI = () => {
             try {
                 const res = await appReadTicketRequest({ ticket: ticketParam })
 
-                if (!res.success || !res.data) {
+                if (!res.success) {
+                    // 未登录，跳转到登录页
+                    if (res.status === 401) {
+                        const currentUrl = `/authorize?ticket=${ticketParam}`
+                        navigate(`/login?redirect_to=${encodeURIComponent(currentUrl)}`)
+                        return
+                    }
+                    // ticket 无效或已过期
+                    if (res.status === 404) {
+                        showError('Ticket 已失效或不存在', { position: 'top-center' })
+                        setActiveStep(0)
+                        setStep('failed')
+                        return
+                    }
                     showError(res.message || '无效的 ticket', { position: 'top-center' })
+                    setActiveStep(0)
+                    setStep('failed')
+                    return
+                }
+
+                if (!res.data) {
+                    showError('获取应用信息失败', { position: 'top-center' })
                     setActiveStep(0)
                     setStep('failed')
                     return
@@ -95,7 +115,7 @@ export const useAuthorizeAPI = () => {
         }
 
         fetchAppInfo()
-    }, [query.ticket, navigate, showError])
+    }, [])
 
     // Handle profile selection
     const handleProfileSelect = useCallback((profile: AuthorizeProfile) => {

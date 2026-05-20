@@ -45,6 +45,17 @@ const toastSlideIn = keyframes`
     }
 `
 
+const toastSlideOut = keyframes`
+    from {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translate(var(--tx, 0), var(--ty, 0)) scale(0.96);
+    }
+`
+
 const ToastContainer = styled.div<{ $position: ToastPosition }>`
     position: fixed;
     z-index: var(--z-index-global-toast, 2147483647);
@@ -75,7 +86,7 @@ const ToastContainer = styled.div<{ $position: ToastPosition }>`
     }}
 `
 
-const ToastItemCard = styled.div<{ $type: ToastType; $position: ToastPosition }>`
+const ToastItemCard = styled.div<{ $type: ToastType; $position: ToastPosition; $exiting?: boolean }>`
     width: fit-content;
     max-width: min(92vw, 440px);
     padding: 12px 16px;
@@ -114,7 +125,7 @@ const ToastItemCard = styled.div<{ $type: ToastType; $position: ToastPosition }>
         return `--tx: ${xOffset}; --ty: ${yOffset};`
     }}
 
-    animation: ${toastSlideIn} 0.24s ease-out forwards;
+    animation: ${({ $exiting }) => ($exiting ? toastSlideOut : toastSlideIn)} 0.24s ease-out forwards;
 `
 
 const DEFAULT_DURATION = 3200
@@ -122,6 +133,7 @@ const DEFAULT_POSITION: ToastPosition = 'top-center'
 
 export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
     const [toasts, setToasts] = useState<ToastItem[]>([])
+    const [exitingIds, setExitingIds] = useState<Set<string>>(new Set())
     const toastTimersRef = useRef<Map<string, number>>(new Map())
 
     const clearToastTimer = useCallback((id: string) => {
@@ -132,12 +144,22 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
         }
     }, [])
 
+    const removeToast = useCallback((id: string) => {
+        setToasts((prev) => prev.filter((toast) => toast.id !== id))
+        setExitingIds((prev) => {
+            const next = new Set(prev)
+            next.delete(id)
+            return next
+        })
+    }, [])
+
     const hideToast = useCallback(
         (id: string) => {
             clearToastTimer(id)
-            setToasts((prev) => prev.filter((toast) => toast.id !== id))
+            setExitingIds((prev) => new Set(prev).add(id))
+            window.setTimeout(() => removeToast(id), 240)
         },
-        [clearToastTimer]
+        [clearToastTimer, removeToast]
     )
 
     useEffect(() => {
@@ -211,6 +233,7 @@ export const ToastProvider = ({ children }: { children: React.ReactNode }) => {
                             key={toast.id}
                             $type={toast.type}
                             $position={toast.position}
+                            $exiting={exitingIds.has(toast.id)}
                             onClick={() => hideToast(toast.id)}
                         >
                             {toast.message}

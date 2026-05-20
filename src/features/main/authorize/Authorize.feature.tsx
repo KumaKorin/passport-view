@@ -26,25 +26,14 @@ const AuthorizeFeature = () => {
         handleAbort
     } = useAuthorizeAPI()
 
-    if (step === 'loading') {
-        return (
-            <Wrapper>
-                <Stepper steps={STEPS} current={0} shimmer={true} />
-                <LoadingCard>正在验证应用信息...</LoadingCard>
-            </Wrapper>
-        )
-    }
+    const renderContent = () => {
+        if (step === 'loading') {
+            return <LoadingCard key="loading">正在验证应用信息...</LoadingCard>
+        }
 
-    if (step === 'failed' || step === 'aborted') {
-        return (
-            <Wrapper>
-                <Stepper
-                    steps={STEPS}
-                    current={activeStep}
-                    currentError={step === 'failed'}
-                    currentAbort={step === 'aborted'}
-                />
-                <StatusCard>
+        if (step === 'failed' || step === 'aborted') {
+            return (
+                <StatusCard key="status">
                     <AuthorizeStatusWidget
                         status={step === 'failed' ? 'failed' : 'aborted'}
                         appName={appInfo?.name || '未知应用'}
@@ -53,15 +42,12 @@ const AuthorizeFeature = () => {
                         redirectUrl={redirectUrl || undefined}
                     />
                 </StatusCard>
-            </Wrapper>
-        )
-    }
+            )
+        }
 
-    if (step === 'success') {
-        return (
-            <Wrapper>
-                <Stepper steps={STEPS} current={3} />
-                <StatusCard>
+        if (step === 'success') {
+            return (
+                <StatusCard key="success">
                     <AuthorizeStatusWidget
                         status="success"
                         appName={appInfo?.name || '未知应用'}
@@ -71,14 +57,12 @@ const AuthorizeFeature = () => {
                         countdown={countdown}
                     />
                 </StatusCard>
-            </Wrapper>
-        )
-    }
+            )
+        }
 
-    return (
-        <Wrapper>
-            <Stepper steps={STEPS} current={activeStep} shimmer={step === 'select'} />
+        return (
             <AuthorizeCardWidget
+                key="card"
                 step={step}
                 app={
                     appInfo
@@ -97,6 +81,19 @@ const AuthorizeFeature = () => {
                 onConfirm={step === 'select' ? handleConfirm : handleAuthorize}
                 onAbort={handleAbort}
             />
+        )
+    }
+
+    return (
+        <Wrapper>
+            <Stepper
+                steps={STEPS}
+                current={step === 'success' ? 3 : activeStep}
+                currentError={step === 'failed'}
+                currentAbort={step === 'aborted'}
+                shimmer={step === 'loading' || step === 'select'}
+            />
+            {renderContent()}
         </Wrapper>
     )
 }

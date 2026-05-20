@@ -1,3 +1,4 @@
+import { keyframes } from '@emotion/react'
 import styled from '@emotion/styled'
 import type { AuthorizeProfile, AuthorizeStep } from '@features/main/authorize/useAuthorizeAPI'
 import { SuccessIcon } from '@ui/BigIcons.ui'
@@ -82,7 +83,8 @@ const AuthorizeCardWidget = (props: AuthorizeCardWidgetProps) => {
                 <PermissionRequirements>
                     <h2>身份授权</h2>
                     <p>
-                        应用 <span>{app.name}</span> 正在请求访问下列数据
+                        应用 <span style={{ fontWeight: 'bold', color: 'var(--color-font-emphasis)' }}>{app.name}</span>{' '}
+                        正在请求访问下列数据
                     </p>
                     <PermissionList>
                         {permissions.map((permission, index) => (
@@ -149,8 +151,19 @@ const AuthorizeCardWidget = (props: AuthorizeCardWidgetProps) => {
     return (
         <Container>
             <AppInfoSection />
-            {step === 'select' ? <ProfileSelectSection /> : <AppPermissionRequirement />}
-
+            {step === 'select' ? (
+                <ProfileSelectSection />
+            ) : (
+                <>
+                    <AppPermissionRequirement />
+                    <AuthorizeTips>
+                        <h2>授权应用？</h2>
+                        <p>
+                            正在以 <span>{selectedProfile?.name}</span> 身份操作授权
+                        </p>
+                    </AuthorizeTips>
+                </>
+            )}
             <ButtonGroup>
                 <StyledBtn variant="secondary" onClick={onAbort}>
                     中止授权
@@ -169,6 +182,31 @@ const AuthorizeCardWidget = (props: AuthorizeCardWidgetProps) => {
 }
 
 export default AuthorizeCardWidget
+
+const AuthorizeTips = styled.div`
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    gap: 8px;
+
+    h2 {
+        margin: 0;
+        font-size: var(--font-size-large);
+        color: var(--color-font-regular);
+        font-weight: var(--font-weight-bold);
+    }
+
+    p {
+        margin: 8px 0 16px 0;
+        font-size: var(--font-size-regular);
+        color: var(--color-font-regular);
+        span {
+            font-weight: var(--font-weight-bold);
+            color: var(--color-font-emphasis);
+        }
+    }
+`
 
 const StyledLink = styled(Link)`
     font-size: var(--font-size-regular);
@@ -195,7 +233,8 @@ const ProfileGroup = styled.div`
     align-items: center;
     width: 100%;
     gap: 16px;
-    margin-bottom: 16px;
+    margin-bottom: 24px;
+    margin-top: 24px;
 `
 
 const ProfileSection = styled.div`
@@ -321,6 +360,17 @@ const PermissionRequirements = styled.div`
     }
 `
 
+const fadeInUp = keyframes`
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+`
+
 const Container = styled.div`
     width: min(100%, 512px);
     padding: 32px 38px;
@@ -331,6 +381,7 @@ const Container = styled.div`
     align-items: center;
     box-shadow: 0 0px 12px var(--color-shadow);
     user-select: none;
+    animation: ${fadeInUp} 0.4s ease-out 0.15s both;
 `
 
 const Splitter = styled.hr`
