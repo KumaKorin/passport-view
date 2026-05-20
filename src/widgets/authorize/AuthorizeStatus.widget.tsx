@@ -8,31 +8,46 @@ interface AuthorizeStatusWidgetProps {
     appUrl: string
     profileName?: string
     redirectUrl?: string
+    countdown?: number
 }
 
 const AuthorizeStatusWidget = (props: AuthorizeStatusWidgetProps) => {
+    const { status, appName, profileName, redirectUrl, countdown } = props
+
+    const handleRedirect = () => {
+        if (redirectUrl) {
+            window.location.href = redirectUrl
+        }
+    }
+
     return (
         <>
-            {props.status === 'success' ? (
+            {status === 'success' ? (
                 <>
                     <SuccessIcon bg="green" size={86} style={{ margin: '8px 0' }} />
                     <StatusTitle>操作完成</StatusTitle>
                     <StatusDescription>
-                        您将以<span>KumaKorin</span>身份登录到 <span>示例应用</span>
-                        <br />
-                        将在 <span>5秒</span> 后自动跳转至应用
+                        您将以<span>{profileName || '未知身份'}</span>身份登录到 <span>{appName}</span>
+                        {countdown !== undefined && countdown > 0 && (
+                            <>
+                                <br />
+                                将在 <span>{countdown}秒</span> 后自动跳转至应用
+                            </>
+                        )}
                     </StatusDescription>
-                    <StyledBtn variant="secondary" style={{ marginBottom: '16px' }}>
-                        如无自动跳转请点击此处
-                    </StyledBtn>
+                    {redirectUrl && (
+                        <StyledBtn variant="secondary" style={{ marginBottom: '16px' }} onClick={handleRedirect}>
+                            如无自动跳转请点击此处
+                        </StyledBtn>
+                    )}
                 </>
-            ) : props.status === 'failed' ? (
+            ) : status === 'failed' ? (
                 <>
                     <FailedIcon bg="red" size={86} style={{ margin: '8px 0' }} />
                     <StatusTitle>操作失败</StatusTitle>
                     <StatusDescription>操作执行过程中发生意外错误，请联系管理员处理</StatusDescription>
-                    <StyledLinkBtn to={props.appUrl} variant="secondary" style={{ marginBottom: '16px' }}>
-                        返回应用
+                    <StyledLinkBtn to="/" variant="secondary" style={{ marginBottom: '16px' }}>
+                        返回首页
                     </StyledLinkBtn>
                 </>
             ) : (
@@ -40,8 +55,8 @@ const AuthorizeStatusWidget = (props: AuthorizeStatusWidgetProps) => {
                     <StopIcon size={86} bg="gray" style={{ margin: '8px 0' }} />
                     <StatusTitle>您已中止操作</StatusTitle>
                     <StatusDescription>应您要求，当前操作已被系统作废</StatusDescription>
-                    <StyledLinkBtn to={props.appUrl} variant="secondary" style={{ marginBottom: '16px' }}>
-                        返回应用
+                    <StyledLinkBtn to="/" variant="secondary" style={{ marginBottom: '16px' }}>
+                        返回首页
                     </StyledLinkBtn>
                 </>
             )}

@@ -1,105 +1,91 @@
 import styled from '@emotion/styled'
+import type { AuthorizeProfile, AuthorizeStep } from '@features/main/authorize/useAuthorizeAPI'
 import { SuccessIcon } from '@ui/BigIcons.ui'
 import { Button } from '@ui/Button.ui'
-import AuthorizeStatusWidget from '@widgets/authorize/AuthorizeStatus.widget'
-import type React from 'react'
-import { useState } from 'react'
+import { FaUser } from 'react-icons/fa6'
+import { IoMail } from 'react-icons/io5'
 import { Link } from 'react-router'
 
 export interface AuthorizeCardWidgetProps {
-    app: {
+    step: AuthorizeStep
+    app?: {
         icon: string
         name: string
         url: string
         description: string
         verified: boolean
     }
-
-    permissions: {
-        name: string
-        description: string
-        required: boolean
-        icon: React.ReactNode
-        readonly: boolean
-    }[]
-
-    profiles: {
-        uuid: string
-        avatar: string
-        name: string
-        role: string
-        primary: boolean
-    }[]
+    profiles: AuthorizeProfile[]
+    selectedProfile: AuthorizeProfile | null
+    onProfileSelect: (profile: AuthorizeProfile) => void
+    onConfirm: () => void
+    onAbort: () => void
 }
 
-interface SelectedProfile {
-    uuid: string
-    name: string
-}
+const DEFAULT_PERMISSIONS = [
+    {
+        name: '访问您的基本信息',
+        description: '允许应用访问您的用户名、头像等基本信息。',
+        required: true,
+        icon: <IoMail />,
+        readonly: true
+    },
+    {
+        name: '获取身份基础信息',
+        description: '允许应用获取您的身份基础信息，如邮箱地址。',
+        required: false,
+        icon: <FaUser />,
+        readonly: false
+    }
+]
+
 const AuthorizeCardWidget = (props: AuthorizeCardWidgetProps) => {
-    const [selectedProfile, setSelectedProfile] = useState<SelectedProfile | null>(null)
+    const { step, app, profiles, selectedProfile, onProfileSelect, onConfirm, onAbort } = props
 
-    const [processStatus, setProcessStatus] = useState<'success' | 'failed' | 'aborted' | null>(null)
-
-    const handleProfileSelect = (uuid: string, name: string) => {
-        setSelectedProfile({ uuid, name })
+    if (!app) {
+        return null
     }
 
-    interface AppInfoSectionProps {
-        app: AuthorizeCardWidgetProps['app']
-    }
+    const permissions = DEFAULT_PERMISSIONS
 
-    const AppInfoSection = ({ app }: AppInfoSectionProps) => {
+    const AppInfoSection = () => {
         return (
-            <AppInfo>
-                <AppBasicInfo>
-                    <div className="app-icon">
-                        <img src={app.icon} alt="" />
-                        <span className="verified-icon">
-                            <SuccessIcon bg="green" size={16} />
-                        </span>
-                    </div>
-                    <div className="app-info">
-                        <h2>{app.name}</h2>
-                        <p>{app.url}</p>
-                    </div>
-                </AppBasicInfo>
-                <AppDescription>
-                    <h2>应用描述</h2>
-                    <p>{app.description}</p>
-                </AppDescription>
-            </AppInfo>
-        )
-    }
-
-    if (processStatus) {
-        return (
-            <Container>
-                <AppInfoSection app={props.app} />
+            <>
+                <AppInfo>
+                    <AppBasicInfo>
+                        <div className="app-icon">
+                            <img src={app.icon} alt="" />
+                            {app.verified && (
+                                <span className="verified-icon">
+                                    <SuccessIcon bg="green" size={16} />
+                                </span>
+                            )}
+                        </div>
+                        <div className="app-info">
+                            <h2>{app.name}</h2>
+                            <p>{app.url}</p>
+                        </div>
+                    </AppBasicInfo>
+                    <AppDescription>
+                        <h2>应用描述</h2>
+                        <p>{app.description}</p>
+                    </AppDescription>
+                </AppInfo>
                 <Splitter />
-                <AuthorizeStatusWidget
-                    status={processStatus}
-                    appName={props.app.name}
-                    appUrl={props.app.url}
-                    profileName={selectedProfile?.name}
-                    redirectUrl=""
-                />
-            </Container>
+            </>
         )
     }
 
-    return (
-        <Container>
-            <AppInfoSection app={props.app} />
-            <Splitter />
-            <PermissionRequirements>
-                <h2>需要访问您的身份</h2>
-                <p>
-                    应用 <span>{props.app.name}</span> 正在请求访问下列数据
-                </p>
-                <PermissionList>
-                    {props.permissions ? (
-                        props.permissions.map((permission, index) => (
+    const AppPermissionRequirement = () => {
+        return (
+            <>
+                <PermissionRequirements>
+                    <h2>身份授权</h2>
+                    <p>
+                        应用 <span>{app.name}</span> 正在请求访问下列数据
+                    </p>
+                    <PermissionList>
+                        {permissions.map((permission, index) => (
                             <PermissionItem key={index}>
                                 <div className="permission-info">
                                     <div className="permission-icon">{permission.icon}</div>
@@ -113,34 +99,41 @@ const AuthorizeCardWidget = (props: AuthorizeCardWidgetProps) => {
                                     <Label>{permission.readonly ? '只读访问' : '读写访问'}</Label>
                                 </div>
                             </PermissionItem>
-                        ))
-                    ) : (
-                        <p>暂无权限请求</p>
-                    )}
-                </PermissionList>
-            </PermissionRequirements>
-            <Splitter />
+                        ))}
+                    </PermissionList>
+                </PermissionRequirements>
+                <Splitter />
+            </>
+        )
+    }
+
+    const ProfileSelectSection = () => {
+        return (
             <ProfileSection>
                 <h2>身份选择</h2>
                 <p>选择身份以继续进行操作</p>
                 <ProfileGroup>
-                    {props.profiles ? (
-                        props.profiles.map((profile) => (
+                    {profiles.length > 0 ? (
+                        profiles.map((profile) => (
                             <ProfileItem
-                                key={profile.uuid}
-                                className={selectedProfile?.uuid === profile.uuid ? 'active' : ''}
-                                onClick={() => handleProfileSelect(profile.uuid, profile.name)}
+                                key={profile.id}
+                                className={selectedProfile?.id === profile.id ? 'active' : ''}
+                                onClick={() => onProfileSelect(profile)}
                             >
                                 <div className="profile-info">
-                                    <img className="avatar" src={profile.avatar} alt="avatar" />
+                                    {profile.avatar ? (
+                                        <img className="avatar" src={profile.avatar} alt="avatar" />
+                                    ) : (
+                                        <div className="avatar-placeholder">{profile.name.charAt(0).toUpperCase()}</div>
+                                    )}
                                     <div className="profile-description">
                                         <h3>{profile.name}</h3>
                                         <p>{profile.role}</p>
                                     </div>
                                 </div>
                                 <div>
-                                    <Label className={profile.primary ? 'primary' : ''}>
-                                        {profile.primary ? '主要身份' : '次要身份'}
+                                    <Label className={profile.isPrimary ? 'primary' : ''}>
+                                        {profile.isPrimary ? '主要身份' : '次要身份'}
                                     </Label>
                                 </div>
                             </ProfileItem>
@@ -150,10 +143,24 @@ const AuthorizeCardWidget = (props: AuthorizeCardWidgetProps) => {
                     )}
                 </ProfileGroup>
             </ProfileSection>
+        )
+    }
+
+    return (
+        <Container>
+            <AppInfoSection />
+            {step === 'select' ? <ProfileSelectSection /> : <AppPermissionRequirement />}
+
             <ButtonGroup>
-                <StyledBtn variant="secondary">中止授权</StyledBtn>
-                <StyledBtn variant={!selectedProfile ? 'disabled' : 'primary'} disabled={!selectedProfile}>
-                    确认授权
+                <StyledBtn variant="secondary" onClick={onAbort}>
+                    中止授权
+                </StyledBtn>
+                <StyledBtn
+                    variant={!selectedProfile ? 'disabled' : 'primary'}
+                    disabled={!selectedProfile}
+                    onClick={onConfirm}
+                >
+                    {step === 'select' ? '确认授权' : '授权并继续'}
                 </StyledBtn>
             </ButtonGroup>
             <StyledLink to="/login">使用其他账户登录</StyledLink>
@@ -180,63 +187,6 @@ const ButtonGroup = styled.div`
     width: min(100%, 364px);
     justify-content: space-around;
     margin-top: 16px;
-`
-
-const ProfileItem = styled.div`
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    padding: 16px;
-    background-color: var(--color-profileitem-bg);
-    border: 1px solid var(--color-profileitem-border);
-    border-radius: 16px;
-
-    width: min(100%, 328px);
-    min-width: 256px;
-
-    transition: all 0.2s ease;
-
-    .avatar {
-        width: 32px;
-        height: 32px;
-        border-radius: 4px;
-    }
-
-    .profile-info {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: 16px;
-        margin-right: auto;
-
-        .profile-description {
-            display: flex;
-            flex-direction: column;
-
-            h3 {
-                margin: 0;
-                font-size: var(--font-size-medium);
-                color: var(--color-font-regular);
-                font-weight: var(--font-weight-bold);
-            }
-
-            p {
-                margin: 0;
-                font-size: var(--font-size-small);
-                color: var(--color-font-secondary);
-            }
-        }
-    }
-
-    &.active {
-        border-color: var(--color-emphasis);
-        background-color: var(--color-primary-selected);
-    }
-
-    :hover {
-        transform: scale(1.02);
-        box-shadow: 0 4px 12px var(--color-shadow);
-    }
 `
 
 const ProfileGroup = styled.div`
@@ -470,5 +420,75 @@ const AppDescription = styled.div`
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
+    }
+`
+
+const ProfileItem = styled.div`
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 16px;
+    background-color: var(--color-profileitem-bg);
+    border: 1px solid var(--color-profileitem-border);
+    border-radius: 16px;
+
+    width: min(100%, 328px);
+    min-width: 256px;
+
+    transition: all 0.2s ease;
+
+    .avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 4px;
+    }
+
+    .avatar-placeholder {
+        width: 32px;
+        height: 32px;
+        border-radius: 4px;
+        background-color: var(--color-emphasis);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: var(--font-size-medium);
+        font-weight: var(--font-weight-bold);
+    }
+
+    .profile-info {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 16px;
+        margin-right: auto;
+
+        .profile-description {
+            display: flex;
+            flex-direction: column;
+
+            h3 {
+                margin: 0;
+                font-size: var(--font-size-medium);
+                color: var(--color-font-regular);
+                font-weight: var(--font-weight-bold);
+            }
+
+            p {
+                margin: 0;
+                font-size: var(--font-size-small);
+                color: var(--color-font-secondary);
+            }
+        }
+    }
+
+    &.active {
+        border-color: var(--color-emphasis);
+        background-color: var(--color-primary-selected);
+    }
+
+    :hover {
+        transform: scale(1.02);
+        box-shadow: 0 4px 12px var(--color-shadow);
     }
 `

@@ -10,6 +10,7 @@ interface StepperProps {
     steps: Step[]
     current: number
     currentError?: boolean
+    currentAbort?: boolean
     shimmer?: boolean
     style?: React.CSSProperties
 }
@@ -22,7 +23,7 @@ const stepperChecker = (steps: Step[], current: number) => {
     return { status: true, message: 'Stepper用例检查通过' }
 }
 
-const Stepper = ({ steps, current, currentError, shimmer, style }: StepperProps) => {
+const Stepper = ({ steps, current, currentError, currentAbort, shimmer, style }: StepperProps) => {
     const checkResult = stepperChecker(steps, current)
     if (!checkResult.status) {
         return <ErrorMessage>{checkResult.message}</ErrorMessage>
@@ -34,7 +35,7 @@ const Stepper = ({ steps, current, currentError, shimmer, style }: StepperProps)
                 {steps.map((step, index) => (
                     <StepperItem key={index} title={step.description}>
                         <div
-                            className={`icon ${currentError && index === current ? 'error' : index < current ? 'completed' : index === current ? 'current' : 'incomplete'}`}
+                            className={`icon ${currentError && index === current ? 'error' : currentAbort && index === current ? 'abort' : index < current ? 'completed' : index === current ? 'current' : 'incomplete'}`}
                         >
                             {index + 1}
                         </div>

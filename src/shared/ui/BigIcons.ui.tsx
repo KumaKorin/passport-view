@@ -23,7 +23,7 @@ export const StopIcon = ({ bg = 'red', size = 128, style }: IconProps) => {
             style={style}
         >
             <circle cx="64" cy="64" r="64" fill={IconBackgroundColor[bg]} />
-            <path d="M100.125 64.5L28 64.5" stroke="#F4F4F5" stroke-width="10" stroke-linecap="round" />
+            <path d="M100.125 64.5L28 64.5" stroke="#F4F4F5" strokeWidth="10" strokeLinecap="round" />
         </svg>
     )
 }
@@ -57,7 +57,7 @@ export const SuccessIcon = ({ bg = 'green', size = 128, style }: IconProps) => {
             style={style}
         >
             <circle cx="64" cy="64" r="64" fill={IconBackgroundColor[bg]} />
-            <path d="M30 63L54 89L98.5 38" stroke="white" stroke-width="10" stroke-linecap="round" />
+            <path d="M30 63L54 89L98.5 38" stroke="white" strokeWidth="10" strokeLinecap="round" />
         </svg>
     )
 }
@@ -72,8 +72,8 @@ export const FailedIcon = ({ bg = 'red', size = 128, style }: IconProps) => {
             style={style}
         >
             <circle cx="64" cy="64" r="64" fill={IconBackgroundColor[bg]} />
-            <path d="M38 39L89 90" stroke="#F4F4F5" stroke-width="10" stroke-linecap="round" />
-            <path d="M89 39L38 90" stroke="#F4F4F5" stroke-width="10" stroke-linecap="round" />
+            <path d="M38 39L89 90" stroke="#F4F4F5" strokeWidth="10" strokeLinecap="round" />
+            <path d="M89 39L38 90" stroke="#F4F4F5" strokeWidth="10" strokeLinecap="round" />
         </svg>
     )
 }
@@ -92,15 +92,15 @@ export const SwapIcon = ({ bg = 'gray', size = 128, style }: IconProps) => {
             <path
                 d="M59.4998 36.5L33 51.7997L95 51.7997"
                 stroke="#F4F4F5"
-                stroke-width="8"
-                stroke-linecap="round"
+                strokeWidth="8"
+                strokeLinecap="round"
                 stroke-linejoin="round"
             />
             <path
                 d="M68 91.0885L95 75.5L33 75.5"
                 stroke="#F4F4F5"
-                stroke-width="8"
-                stroke-linecap="round"
+                strokeWidth="8"
+                strokeLinecap="round"
                 stroke-linejoin="round"
             />
         </svg>
