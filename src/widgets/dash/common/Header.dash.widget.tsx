@@ -213,7 +213,7 @@ const DashHeader = () => {
                                         navigate('/dashboard/profile')
                                     }}
                                 >
-                                    <FaUser /> 个人资料
+                                    <FaUser /> 身份管理
                                 </MenuItem>
                                 <MenuItem
                                     onClick={() => {
