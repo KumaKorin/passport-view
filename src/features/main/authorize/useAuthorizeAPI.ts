@@ -151,7 +151,13 @@ export const useAuthorizeAPI = () => {
                 }
 
                 if ('redirect' in res.data && res.data.redirect) {
-                    setRedirectUrl(res.data.redirect)
+                    let redirectTo: string
+                    if (!res.data.redirect.includes('passport-ticket=')) {
+                        redirectTo = `${res.data.redirect}?passport-ticket=${ticket}`
+                    } else {
+                        redirectTo = res.data.redirect
+                    }
+                    setRedirectUrl(redirectTo)
                     setStep('success')
                     return
                 }

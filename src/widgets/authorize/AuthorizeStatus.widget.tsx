@@ -16,7 +16,7 @@ const AuthorizeStatusWidget = (props: AuthorizeStatusWidgetProps) => {
 
     const handleRedirect = () => {
         if (redirectUrl) {
-            window.location.href = redirectUrl
+            window.location.href = `${redirectUrl}`
         }
     }
 
