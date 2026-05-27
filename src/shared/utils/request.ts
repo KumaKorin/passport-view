@@ -69,6 +69,11 @@ export const requestUtil = async <T>(path: string, options?: RequestOptions): Pr
             const responseStatus = err.response?.status
             const responseMessage = err.response?.data?.message
 
+            // HTTP 999: Challenge required — redirect to /challenge
+            if (responseStatus === 999) {
+                window.location.href = '/challenge'
+            }
+
             return {
                 success: false,
                 status: responseStatus ?? 500,
