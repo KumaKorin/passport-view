@@ -1,4 +1,5 @@
 import styled from '@emotion/styled'
+import { useQueryObject } from '@hooks/useQueryObject'
 import { FailedIcon, SuccessIcon } from '@ui/BigIcons.ui'
 import { LinkButton } from '@ui/Button.ui'
 import { useEffect, useState } from 'react'
@@ -7,6 +8,8 @@ import { useChallengePoW, useChallengeRequirement } from './useChallengeAPI'
 
 const ChallengeFeatures = () => {
     const redirect = useNavigate()
+    const params = useQueryObject()
+    const returnUrl = params.redirect ? decodeURIComponent(params.redirect) : '/'
     const { stage: reqStage, required, ticket, difficulty, error: reqError } = useChallengeRequirement()
     const { stage: powStage, error: powError, start } = useChallengePoW()
     const [countdown, setCountdown] = useState(3)
@@ -22,11 +25,11 @@ const ChallengeFeatures = () => {
     useEffect(() => {
         if (reqStage === 'success' && !required) {
             const timer = setTimeout(() => {
-                redirect('/', { replace: true })
+                redirect(returnUrl, { replace: true })
             }, 2000)
             return () => clearTimeout(timer)
         }
-    }, [reqStage, required, redirect])
+    }, [reqStage, required, redirect, returnUrl])
 
     // Countdown after successful verification
     useEffect(() => {
@@ -35,7 +38,7 @@ const ChallengeFeatures = () => {
                 setCountdown((prev) => {
                     if (prev <= 1) {
                         clearInterval(interval)
-                        redirect('/', { replace: true })
+                        redirect(returnUrl, { replace: true })
                         return 0
                     }
                     return prev - 1
@@ -43,7 +46,7 @@ const ChallengeFeatures = () => {
             }, 1000)
             return () => clearInterval(interval)
         }
-    }, [powStage, redirect])
+    }, [powStage, redirect, returnUrl])
 
     // Loading — fetching challenge requirement
     if (reqStage === 'idle' || reqStage === 'loading') {
@@ -80,7 +83,7 @@ const ChallengeFeatures = () => {
                 <Container>
                     {SuccessIcon({ bg: 'green', size: 82 })}
                     <Title>无需验证，正在跳转</Title>
-                    <StyledLinkButton variant="secondary" to="/">
+                    <StyledLinkButton variant="secondary" to={returnUrl}>
                         如无跳转请点击此处
                     </StyledLinkButton>
                 </Container>
@@ -111,7 +114,7 @@ const ChallengeFeatures = () => {
                     {SuccessIcon({ bg: 'green', size: 82 })}
                     <Title>验证成功</Title>
                     <Description>{countdown > 0 ? `${countdown} 秒后自动跳转` : '正在跳转...'}</Description>
-                    <StyledLinkButton variant="secondary" to="/">
+                    <StyledLinkButton variant="secondary" to={returnUrl}>
                         如无跳转请点击此处
                     </StyledLinkButton>
                 </Container>

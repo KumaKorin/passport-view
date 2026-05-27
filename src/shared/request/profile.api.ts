@@ -22,8 +22,8 @@ export const profileListRequest = async () => {
 }
 
 export const profileChangePrimaryRequest = async (data: ProfileChangePrimaryRequest) => {
-    const fetchResult = await requestUtil('/profile/change_primary', {
-        method: 'POST',
+    const fetchResult = await requestUtil('/profile/set-primary', {
+        method: 'PATCH',
         body: data
     })
 

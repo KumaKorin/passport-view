@@ -27,7 +27,7 @@ export const useAuthorizeAPI = () => {
     const { showError } = useToast()
 
     const [step, setStep] = useState<AuthorizeStep>('loading')
-    const [activeStep, setActiveStep] = useState<AuthorizeActiveStep>(0)
+    const [activeStep, setActiveStep] = useState<AuthorizeActiveStep>(1)
     const [ticket, setTicket] = useState<string | null>(null)
     const [appInfo, setAppInfo] = useState<AppReadTicketResponse['app'] | null>(null)
     const [profiles, setProfiles] = useState<AuthorizeProfile[]>([])
