@@ -76,6 +76,15 @@ const VerifierFeatures = () => {
 
             return () => clearTimeout(timer)
         }
+
+        if (stage === 'success' && res?.next === 'login') {
+            setRedirectTo('/dashboard')
+            const timer = setTimeout(() => {
+                redirect('/dashboard', { replace: true })
+            }, 2000)
+
+            return () => clearTimeout(timer)
+        }
     }, [stage, res, redirect])
 
     return (

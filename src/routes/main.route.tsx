@@ -1,4 +1,5 @@
 import MainLayout from '@layouts/Main.layouts'
+import ChallengePage from '@pages/challenge/Challenge.page'
 import AboutPage from '@pages/main/About.page'
 import LoginPage from '@pages/main/auth/Login.page'
 import RegisterPage from '@pages/main/auth/Register.page'
@@ -26,5 +27,6 @@ export const MainPageRoutes = [
             { path: '/authorize', Component: AuthorizePage },
             { path: '*', Component: NotfoundPage }
         ]
-    }
+    },
+    { path: '/challenge', Component: ChallengePage }
 ]

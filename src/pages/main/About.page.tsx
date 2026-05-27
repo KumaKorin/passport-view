@@ -1,6 +1,5 @@
 import styled from '@emotion/styled'
 import { useDocumentTitle } from '@hooks/useDocumentTitle'
-import { motion } from 'framer-motion'
 import { MdDeviceHub, MdRocketLaunch, MdSecurity } from 'react-icons/md'
 
 const AboutPage = () => {
@@ -8,25 +7,17 @@ const AboutPage = () => {
     return (
         <AboutWrapper>
             <HeaderSection>
-                <motion.div
-                    initial={{ opacity: 0, y: -20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, ease: 'easeOut' }}
-                >
+                <div>
                     <Badge>关于我们</Badge>
                     <Title>
                         连接您的 <span>MIAOMC 身份</span>
                     </Title>
                     <Subtitle>专为现代 Web 打造的统一通行证系统</Subtitle>
-                </motion.div>
+                </div>
             </HeaderSection>
 
             <FeatureGrid>
-                <FeatureCard
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.1, ease: 'easeOut' }}
-                >
+                <FeatureCard>
                     <IconWrapper className="blue">
                         <MdRocketLaunch />
                     </IconWrapper>
@@ -36,11 +27,7 @@ const AboutPage = () => {
                     </p>
                 </FeatureCard>
 
-                <FeatureCard
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.2, ease: 'easeOut' }}
-                >
+                <FeatureCard>
                     <IconWrapper className="green">
                         <MdSecurity />
                     </IconWrapper>
@@ -50,11 +37,7 @@ const AboutPage = () => {
                     </p>
                 </FeatureCard>
 
-                <FeatureCard
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.3, ease: 'easeOut' }}
-                >
+                <FeatureCard>
                     <IconWrapper className="purple">
                         <MdDeviceHub />
                     </IconWrapper>
@@ -128,7 +111,7 @@ const FeatureGrid = styled.div`
     width: 100%;
 `
 
-const FeatureCard = styled(motion.div)`
+const FeatureCard = styled.div`
     background-color: var(--color-bg);
     border: 1px solid var(--color-label-border);
     border-radius: 24px;
