@@ -64,7 +64,8 @@ export type AppListResponse = z.infer<typeof appListResponseSchema>
 // ============================================================
 
 export const appGenerateTicketResponseSchema = z.object({
-    ticket: z.string()
+    ticket: z.string(),
+    redirect_to: z.string()
 })
 
 export type AppGenerateTicketResponse = z.infer<typeof appGenerateTicketResponseSchema>
@@ -96,7 +97,6 @@ export type AppRedeemTicketResponse = z.infer<typeof appRedeemTicketResponseSche
 export const appIntrospectRedeemResponseSchema = z.object({
     introspect_data: z.object({
         app_id: z.string(),
-        user_id: z.string(),
         profile_id: z.string(),
         pairwised: z.boolean(),
         profile_name: z.string(),
@@ -105,7 +105,8 @@ export const appIntrospectRedeemResponseSchema = z.object({
         created_at: z.number(),
         expired_at: z.number(),
         is_rotate: z.boolean(),
-        rotated_at: z.number().nullable()
+        rotated_at: z.number().nullable(),
+        need_rotate: z.boolean()
     })
 })
 
@@ -120,3 +121,13 @@ export const appIntrospectRotateResponseSchema = z.object({
 })
 
 export type AppIntrospectRotateResponse = z.infer<typeof appIntrospectRotateResponseSchema>
+
+// ============================================================
+// GET /api/v1/app/pairwise/resolve-email
+// ============================================================
+
+export const appPairwiseResolveMaskResponseSchema = z.object({
+    email: z.string()
+})
+
+export type AppPairwiseResolveMaskResponse = z.infer<typeof appPairwiseResolveMaskResponseSchema>

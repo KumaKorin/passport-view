@@ -1,5 +1,4 @@
 import styled from '@emotion/styled'
-import { motion } from 'framer-motion'
 import type React from 'react'
 
 interface CardProps {
@@ -10,11 +9,7 @@ interface CardProps {
 
 const DashCard = ({ title, children, className }: CardProps) => {
     return (
-        <Container
-            className={className}
-            whileHover={{ y: -4, boxShadow: '0 8px 24px var(--color-shadow)' }}
-            transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-        >
+        <Container className={className}>
             {title && <Title>{title}</Title>}
             {children}
         </Container>
@@ -23,7 +18,7 @@ const DashCard = ({ title, children, className }: CardProps) => {
 
 export default DashCard
 
-const Container = styled(motion.div)`
+const Container = styled.div`
     display: flex;
     flex-direction: column;
 

@@ -5,7 +5,6 @@ import { Button } from '@ui/Button.ui'
 import { DEFAULT_AVATAR_URL, getProfileAvatar } from '@utils/getProfileAvatar'
 import TipsWidget from '@widgets/common/Tips.widget'
 import AccessDeniedWidget from '@widgets/dash/common/AccessDenied.dash.widget'
-import { type Easing, motion, type Variants } from 'framer-motion'
 import { useEffect, useState } from 'react'
 
 import { useProfileAPI } from './useProfileAPI'
@@ -39,85 +38,45 @@ const ProfileFeature = ({ profiles: defaultProfiles = [] }: ProfileProps) => {
     if (!hasAccess) return <AccessDeniedWidget />
 
     const displayProfiles = profiles.length > 0 ? sortedProfiles : defaultProfiles
-    const smoothEase: Easing = [0.22, 1, 0.36, 1]
-
-    const containerVariants: Variants = {
-        hidden: { opacity: 0 },
-        visible: {
-            opacity: 1,
-            transition: {
-                staggerChildren: 0.1
-            }
-        }
-    }
-
-    const itemVariants: Variants = {
-        hidden: { opacity: 0, y: 20, scale: 0.96 },
-        visible: {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            transition: { duration: 0.4, ease: smoothEase }
-        }
-    }
 
     return (
         <Wrapper>
-            <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            >
+            <div>
                 <TipsWidget
                     message="这是您的身份管理界面，您可以在这里查看和管理您的所有身份。每个身份都代表了一个独立的账户，您可以为不同的应用或服务创建不同的身份，以保护您的隐私和安全。"
                     float={false}
                     style={{ marginBottom: '32px' }}
                 />
-            </motion.div>
+            </div>
 
             <Container>
-                <motion.div
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                >
+                <div>
                     <Title>
                         <h2>身份管理</h2>
                         <p>
                             共 <b>{displayProfiles.length}</b> 个身份
                             {(loading || cooldown) && (
-                                <motion.span
-                                    initial={{ opacity: 0, x: 10 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    style={{ marginLeft: 16, color: 'var(--color-primary-500)', fontSize: '14px' }}
-                                >
-                                    <motion.span
-                                        animate={{ rotate: 360 }}
-                                        transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
-                                        style={{ display: 'inline-block', marginRight: 6 }}
-                                    >
-                                        ↻
-                                    </motion.span>
-                                    正在同步数据{cooldown ? ' (冷却中...)' : '...'}
-                                </motion.span>
+                                <span style={{ marginLeft: 16, color: 'var(--color-primary-500)', fontSize: '14px' }}>
+                                    ↻ 正在同步数据{cooldown ? ' (冷却中...)' : '...'}
+                                </span>
                             )}
                         </p>
                     </Title>
-                </motion.div>
+                </div>
 
-                <ProfileContainer initial="hidden" animate="visible" variants={containerVariants}>
+                <ProfileContainer>
                     {displayProfiles.length === 0 ? (
                         <p>暂无身份</p>
                     ) : (
                         displayProfiles.map((item) => (
-                            <motion.div layout key={item.id} variants={itemVariants} style={{ display: 'flex' }}>
+                            <div key={item.id} style={{ display: 'flex' }}>
                                 <ProfileCardWidget
                                     profile={item}
                                     loading={loading || cooldown}
                                     isCooldown={cooldown}
                                     setPrimary={() => handleSetPrimary(item.id)}
                                 />
-                            </motion.div>
+                            </div>
                         ))
                     )}
                 </ProfileContainer>
@@ -322,7 +281,7 @@ const ProfileCard = styled.div`
     }
 `
 
-const ProfileContainer = styled(motion.div)`
+const ProfileContainer = styled.div`
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 24px;

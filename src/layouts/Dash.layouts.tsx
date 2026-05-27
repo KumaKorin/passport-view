@@ -3,7 +3,6 @@ import styled from '@emotion/styled'
 import { DashContainer } from '@ui/Container.ui'
 import Footer from '@widgets/common/Footer.widget'
 import DashHeader from '@widgets/dash/common/Header.dash.widget'
-import { AnimatePresence, motion } from 'framer-motion'
 import { Suspense, useEffect, useState } from 'react'
 import { Navigate, useLocation, useOutlet } from 'react-router'
 
@@ -47,17 +46,9 @@ const DashLayout = () => {
         <MainLayoutWrapper>
             <DashHeader />
             <LayoutContainer>
-                <AnimatePresence mode="wait">
-                    <AnimatedOutlet
-                        key={location.pathname}
-                        initial={{ opacity: 0, y: 15, scale: 0.98, filter: 'blur(4px)' }}
-                        animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-                        exit={{ opacity: 0, y: -15, scale: 0.98, filter: 'blur(4px)' }}
-                        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-                    >
-                        <Suspense fallback={null}>{outlet}</Suspense>
-                    </AnimatedOutlet>
-                </AnimatePresence>
+                <OutletWrapper key={location.pathname}>
+                    <Suspense fallback={null}>{outlet}</Suspense>
+                </OutletWrapper>
             </LayoutContainer>
             <FooterWrapper>
                 <Footer />
@@ -89,7 +80,7 @@ const LayoutContainer = styled(DashContainer)`
     }
 `
 
-const AnimatedOutlet = styled(motion.div)`
+const OutletWrapper = styled.div`
     flex: 1;
     display: flex;
     flex-direction: column;

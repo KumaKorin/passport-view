@@ -5,7 +5,7 @@ export const VerifierActions = {
     ResetPassword: 'reset_password',
     BindPlayer: 'bind_player',
     Conflict: 'conflict'
-} as const
+}
 
 // ============================================================
 // GET /api/v1/verifier

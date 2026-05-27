@@ -4,7 +4,6 @@ import styled from '@emotion/styled'
 import { useScrollThreshold } from '@hooks/useScrollThreshold'
 import { profileTextMap } from '@maps/profile.text.map'
 import { DEFAULT_AVATAR_URL, getProfileAvatar } from '@utils/getProfileAvatar'
-import { motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { FaGear, FaUser } from 'react-icons/fa6'
 import { MdDashboard } from 'react-icons/md'
@@ -138,45 +137,25 @@ const DashHeader = () => {
 
     return (
         <HeaderWrapper className={isScrolled ? 'scrolled' : ''}>
-            <HeaderContainer
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            >
+            <HeaderContainer>
                 <DashLeft>
-                    <HeaderLogo
-                        onClick={() => navigate('/dashboard')}
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.95 }}
-                        style={{ cursor: 'pointer' }}
-                    >
+                    <HeaderLogo onClick={() => navigate('/dashboard')} style={{ cursor: 'pointer' }}>
                         <img src="https://i1.mcobj.com/imgb/u1/20250807_68939c68977b5.png" alt="Passport Logo" />
                         <span className="logo">Passport 控制台</span>
                     </HeaderLogo>
-                    <DashItemWrapper
-                        initial="hidden"
-                        animate="visible"
-                        variants={{
-                            visible: {
-                                transition: {
-                                    staggerChildren: 0.1,
-                                    delayChildren: 0.2
-                                }
-                            }
-                        }}
-                    >
-                        <motion.div variants={{ hidden: { opacity: 0, x: -10 }, visible: { opacity: 1, x: 0 } }}>
+                    <DashItemWrapper>
+                        <div>
                             <DashItem to="./overview">
                                 <RiDashboardHorizontalFill />
                                 <span data-text="概览">概览</span>
                             </DashItem>
-                        </motion.div>
-                        <motion.div variants={{ hidden: { opacity: 0, x: -10 }, visible: { opacity: 1, x: 0 } }}>
+                        </div>
+                        <div>
                             <DashItem to="./profile">
                                 <FaUser />
                                 <span data-text="身份管理">身份管理</span>
                             </DashItem>
-                        </motion.div>
+                        </div>
                     </DashItemWrapper>
                 </DashLeft>
 
@@ -410,7 +389,7 @@ const DashItem = styled(NavLink)`
     }
 `
 
-const DashItemWrapper = styled(motion.div)`
+const DashItemWrapper = styled.div`
     display: flex;
     justify-content: center;
     align-items: center;
@@ -441,7 +420,7 @@ const HeaderWrapper = styled.div`
 
 // Just in case styles or padding need adjusted because it's fixed now
 
-const HeaderContainer = styled(motion.div)`
+const HeaderContainer = styled.div`
     display: flex;
     align-items: center;
     flex: 1;
@@ -449,7 +428,7 @@ const HeaderContainer = styled(motion.div)`
     margin: 0 18px;
 `
 
-const HeaderLogo = styled(motion.div)`
+const HeaderLogo = styled.div`
     display: flex;
     align-items: center;
     color: var(--color-font-secondary);

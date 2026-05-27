@@ -1,7 +1,6 @@
 import styled from '@emotion/styled'
 import { type ProfileRole, profileTextMap } from '@maps/profile.text.map'
 import DashCard from '@widgets/dash/overview/DashCard.dash.widget'
-import { type Easing, motion } from 'framer-motion'
 import { FaQuestionCircle } from 'react-icons/fa'
 import { HiShieldCheck } from 'react-icons/hi2'
 import { MdPeopleAlt } from 'react-icons/md'
@@ -49,44 +48,22 @@ const healthStatusTextMap = {
     critical: '异常'
 }
 
-const smoothEase: Easing = [0.22, 1, 0.36, 1]
-
 const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
     const primaryProfile = props.profile.profiles.find((profile) => profile.is_primary)
-    const fallbackAvatar = 'https://i1.mcobj.com/imgb/u1/20260410_69d8d4594c442.png'
+    const fallbackAvatar = 'https://i1.mcobj.com/imgb/u1/20260518_6a0ac80501a8f.png'
     const primaryAvatar = primaryProfile?.avatar_url?.trim() ? primaryProfile.avatar_url : fallbackAvatar
-
-    const containerVariants = {
-        hidden: { opacity: 0 },
-        visible: {
-            opacity: 1,
-            transition: {
-                staggerChildren: 0.1
-            }
-        }
-    }
-
-    const itemVariants = {
-        hidden: { opacity: 0, y: 20, scale: 0.98 },
-        visible: {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            transition: { duration: 0.4, ease: smoothEase }
-        }
-    }
 
     return (
         <Wrapper>
-            <Container initial="hidden" animate="visible" variants={containerVariants}>
+            <Container>
                 {props.announcement && (
-                    <motion.div variants={itemVariants} style={{ gridColumn: '1 / -1' }}>
+                    <div style={{ gridColumn: '1 / -1' }}>
                         <AnnounceCard title="站内公告">
                             <p>{props.announcement}</p>
                         </AnnounceCard>
-                    </motion.div>
+                    </div>
                 )}
-                <motion.div variants={itemVariants} style={{ gridColumn: 'span 1', display: 'flex' }}>
+                <div style={{ gridColumn: 'span 1', display: 'flex' }}>
                     <StatCard>
                         <StateCardContent>
                             <HiShieldCheck />
@@ -98,8 +75,8 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                             </div>
                         </StateCardContent>
                     </StatCard>
-                </motion.div>
-                <motion.div variants={itemVariants} style={{ gridColumn: 'span 1', display: 'flex' }}>
+                </div>
+                <div style={{ gridColumn: 'span 1', display: 'flex' }}>
                     <StatCard>
                         <StateCardContent>
                             <MdPeopleAlt />
@@ -109,8 +86,8 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                             </div>
                         </StateCardContent>
                     </StatCard>
-                </motion.div>
-                <motion.div variants={itemVariants} style={{ gridColumn: 'span 1', display: 'flex' }}>
+                </div>
+                <div style={{ gridColumn: 'span 1', display: 'flex' }}>
                     <StatCard>
                         <StateCardContent>
                             <FaQuestionCircle />
@@ -120,8 +97,8 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                             </div>
                         </StateCardContent>
                     </StatCard>
-                </motion.div>
-                <motion.div variants={itemVariants} style={{ gridColumn: 'span 1', display: 'flex' }}>
+                </div>
+                <div style={{ gridColumn: 'span 1', display: 'flex' }}>
                     <StatCard>
                         <StateCardContent>
                             <FaQuestionCircle />
@@ -131,8 +108,8 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                             </div>
                         </StateCardContent>
                     </StatCard>
-                </motion.div>
-                <motion.div variants={itemVariants} style={{ gridColumn: 'span 2', display: 'flex' }}>
+                </div>
+                <div style={{ gridColumn: 'span 2', display: 'flex' }}>
                     <ProfilePreviewCard title="我的身份">
                         <ProfileList>
                             <table>
@@ -159,15 +136,15 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                             </table>
                         </ProfileList>
                     </ProfilePreviewCard>
-                </motion.div>
-                <motion.div variants={itemVariants} style={{ gridColumn: 'span 1', display: 'flex' }}>
+                </div>
+                <div style={{ gridColumn: 'span 1', display: 'flex' }}>
                     <RecentActivityCard title="最近活动">
                         <div>
                             <p>功能未完成</p>
                         </div>
                     </RecentActivityCard>
-                </motion.div>
-                <motion.div variants={itemVariants} style={{ gridColumn: 'span 1', alignSelf: 'start' }}>
+                </div>
+                <div style={{ gridColumn: 'span 1', alignSelf: 'start' }}>
                     <AccountInfoCard title="账户信息">
                         <PrimaryProfileCard>
                             <div className="profile">
@@ -201,10 +178,10 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                             <Label>功能未完成</Label>
                         </TowStepInfo>
                     </AccountInfoCard>
-                </motion.div>
-                <motion.div variants={itemVariants} style={{ gridColumn: '1 / -1' }}>
+                </div>
+                <div style={{ gridColumn: '1 / -1' }}>
                     <ComingSoon>—— 更多功能敬请期待 ——</ComingSoon>
-                </motion.div>
+                </div>
             </Container>
         </Wrapper>
     )
@@ -462,7 +439,7 @@ const Wrapper = styled.div`
     width: 100%;
 `
 
-const Container = styled(motion.div)`
+const Container = styled.div`
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 32px;

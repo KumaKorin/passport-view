@@ -1,6 +1,5 @@
 import styled from '@emotion/styled'
 import { useScrollThreshold } from '@hooks/useScrollThreshold'
-import { motion } from 'framer-motion'
 import { NavLink, useNavigate } from 'react-router'
 
 const Header = () => {
@@ -9,36 +8,21 @@ const Header = () => {
 
     return (
         <HeaderWrapper className={isScrolled ? 'scrolled' : ''}>
-            <HeaderContainer
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            >
-                <HeaderLogo onClick={() => navigate('/')} whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.95 }}>
+            <HeaderContainer>
+                <HeaderLogo onClick={() => navigate('/')}>
                     <span className="logo">MIAOMC</span> Passport Service
                 </HeaderLogo>
                 <HeaderItemContainer>
-                    <ItemWrapper
-                        initial="hidden"
-                        animate="visible"
-                        variants={{
-                            visible: {
-                                transition: {
-                                    staggerChildren: 0.1,
-                                    delayChildren: 0.2
-                                }
-                            }
-                        }}
-                    >
-                        <motion.div variants={{ hidden: { opacity: 0, y: -10 }, visible: { opacity: 1, y: 0 } }}>
+                    <ItemWrapper>
+                        <div>
                             <HeaderItems to="./">主页</HeaderItems>
-                        </motion.div>
-                        <motion.div variants={{ hidden: { opacity: 0, y: -10 }, visible: { opacity: 1, y: 0 } }}>
+                        </div>
+                        <div>
                             <HeaderItems to="./about">关于</HeaderItems>
-                        </motion.div>
-                        <motion.div variants={{ hidden: { opacity: 0, y: -10 }, visible: { opacity: 1, y: 0 } }}>
+                        </div>
+                        <div>
                             <HeaderItems to="./login">控制台</HeaderItems>
-                        </motion.div>
+                        </div>
                     </ItemWrapper>
                 </HeaderItemContainer>
             </HeaderContainer>
@@ -72,7 +56,7 @@ const HeaderWrapper = styled.div`
 
 // To prevent content from jumping when header is fixed, you might want a placeholder or add padding to layout.
 // In this case, just adding fixed to HeaderWrapper.
-const HeaderContainer = styled(motion.div)`
+const HeaderContainer = styled.div`
     display: flex;
     align-items: center;
     flex: 1;
@@ -80,7 +64,7 @@ const HeaderContainer = styled(motion.div)`
     margin: 0 18px;
 `
 
-const HeaderLogo = styled(motion.div)`
+const HeaderLogo = styled.div`
     font-size: var(--font-size-regular);
     color: var(--color-font-secondary);
 
@@ -92,7 +76,7 @@ const HeaderLogo = styled(motion.div)`
     }
 `
 
-const ItemWrapper = styled(motion.div)`
+const ItemWrapper = styled.div`
     display: flex;
     gap: 24px;
 `

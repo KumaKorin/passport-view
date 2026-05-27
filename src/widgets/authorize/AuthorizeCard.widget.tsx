@@ -1,4 +1,3 @@
-import { keyframes } from '@emotion/react'
 import styled from '@emotion/styled'
 import type { AuthorizeProfile, AuthorizeStep } from '@features/main/authorize/useAuthorizeAPI'
 import { SuccessIcon } from '@ui/BigIcons.ui'
@@ -360,17 +359,6 @@ const PermissionRequirements = styled.div`
     }
 `
 
-const fadeInUp = keyframes`
-    from {
-        opacity: 0;
-        transform: translateY(24px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-`
-
 const Container = styled.div`
     width: min(100%, 512px);
     padding: 32px 38px;
@@ -381,7 +369,6 @@ const Container = styled.div`
     align-items: center;
     box-shadow: 0 0px 12px var(--color-shadow);
     user-select: none;
-    animation: ${fadeInUp} 0.4s ease-out 0.15s both;
 `
 
 const Splitter = styled.hr`

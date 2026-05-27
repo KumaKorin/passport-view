@@ -1,23 +1,14 @@
 import styled from '@emotion/styled'
 import { LinkButton } from '@ui/Button.ui'
-import { motion } from 'framer-motion'
 
 const LandingHero = () => {
     return (
         <LandingHeroWrapper>
-            <BackgroundGlow
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            >
+            <BackgroundGlow>
                 <div className="glow left" />
                 <div className="glow right" />
             </BackgroundGlow>
-            <LandingHeroContent
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            >
+            <LandingHeroContent>
                 <LandingHeroSubtitle>一个账号即可访问</LandingHeroSubtitle>
                 <LandingHeroTitle>所有 MIAOMC 服务</LandingHeroTitle>
                 <LandingHeroDescription>
@@ -50,7 +41,7 @@ const LandingHeroWrapper = styled.section`
     flex: 1;
 `
 
-const BackgroundGlow = styled(motion.div)`
+const BackgroundGlow = styled.div`
     position: absolute;
     top: 0;
     left: 50%;
@@ -84,7 +75,7 @@ const BackgroundGlow = styled(motion.div)`
     }
 `
 
-const LandingHeroContent = styled(motion.div)`
+const LandingHeroContent = styled.div`
     align-items: center;
     text-align: center;
     width: 100%;
