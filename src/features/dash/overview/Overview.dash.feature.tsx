@@ -180,7 +180,7 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                     </AccountInfoCard>
                 </div>
                 <div style={{ gridColumn: '1 / -1' }}>
-                    <ComingSoon>—— 更多功能敬请期待 ——</ComingSoon>
+                    <ComingSoon>—— {__BUILD_VERSION__ ? `构建: ${__BUILD_VERSION__}` : '构建: 未知'} ——</ComingSoon>
                 </div>
             </Container>
         </Wrapper>
