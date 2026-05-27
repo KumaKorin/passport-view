@@ -27,9 +27,10 @@ export const useProfileAPI = () => {
             try {
                 const res = await profileChangePrimaryRequest(data)
                 if (res.success) {
-                    await fetchProfileList()
-                    // 广播事件，让 Header 知道主要身份变化了，去重新拉一遍 Session
+                    // 广播事件，让 Header 知道主要身份变化了
                     window.dispatchEvent(new Event('primary-profile-changed'))
+                    // 刷新页面以确保所有组件状态同步
+                    window.location.reload()
                 }
                 return res
             } catch (err) {
