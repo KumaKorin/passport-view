@@ -70,7 +70,7 @@ export const requestUtil = async <T>(path: string, options?: RequestOptions): Pr
             const responseMessage = err.response?.data?.message
 
             // HTTP 999: Challenge required — redirect to /challenge
-            if (responseStatus === 999) {
+            if (responseStatus === 999 && !window.location.pathname.startsWith('/challenge')) {
                 window.location.href = '/challenge'
             }
 
