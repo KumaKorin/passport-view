@@ -7,16 +7,16 @@ import { useChallengePoW, useChallengeRequirement } from './useChallengeAPI'
 
 const ChallengeFeatures = () => {
     const redirect = useNavigate()
-    const { stage: reqStage, required, difficulty, error: reqError } = useChallengeRequirement()
+    const { stage: reqStage, required, ticket, difficulty, error: reqError } = useChallengeRequirement()
     const { stage: powStage, error: powError, start } = useChallengePoW()
     const [countdown, setCountdown] = useState(3)
 
     // Start PoW computation when challenge requirement is loaded and required
     useEffect(() => {
-        if (reqStage === 'success' && required && difficulty !== null && powStage === 'idle') {
-            start(difficulty)
+        if (reqStage === 'success' && required && ticket !== null && difficulty !== null && powStage === 'idle') {
+            start(ticket, difficulty)
         }
-    }, [reqStage, required, difficulty, powStage, start])
+    }, [reqStage, required, ticket, difficulty, powStage, start])
 
     // Auto-redirect when no challenge required
     useEffect(() => {

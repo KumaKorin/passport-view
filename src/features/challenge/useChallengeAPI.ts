@@ -4,16 +4,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 // ============================================================
 // SHA-256 Proof-of-Work (Browser Web Crypto API)
 //
-// Difficulty: 哈希的十六进制字符串前 N 个字符为 '0'
-// 例如 difficulty=4 表示 hash 以 "0000" 开头
+// 后端验证逻辑: SHA-256("{ticket}:{answer}").slice(0, difficulty) === required
+// 前端需要保持一致的拼接和哈希方式
 // ============================================================
 
-const numberToBytes = (n: number): Uint8Array => {
-    const buffer = new ArrayBuffer(8)
-    const view = new DataView(buffer)
-    view.setFloat64(0, n, false)
-    return new Uint8Array(buffer)
-}
+const textEncoder = new TextEncoder()
 
 const hashToHex = (hash: ArrayBuffer): string => {
     return Array.from(new Uint8Array(hash))
@@ -21,21 +16,17 @@ const hashToHex = (hash: ArrayBuffer): string => {
         .join('')
 }
 
-const computePoW = async (difficulty: number, abortSignal: AbortSignal): Promise<number> => {
+const computePoW = async (ticket: string, difficulty: number, abortSignal: AbortSignal): Promise<number> => {
     const prefix = '0'.repeat(difficulty)
     let nonce = 0
     while (!abortSignal.aborted) {
-        const nonceBytes = numberToBytes(nonce)
-        const hashBuffer = await crypto.subtle.digest('SHA-256', nonceBytes as unknown as BufferSource)
+        const challengeText = `${ticket}:${nonce}`
+        const hashBuffer = await crypto.subtle.digest('SHA-256', textEncoder.encode(challengeText))
         const hexHash = hashToHex(hashBuffer)
         if (hexHash.startsWith(prefix)) {
             return nonce
         }
         nonce++
-        // Yield to the event loop every 1000 iterations to prevent UI blocking
-        if (nonce % 1000 === 0) {
-            await new Promise((resolve) => setTimeout(resolve, 0))
-        }
     }
     throw new DOMException('Aborted', 'AbortError')
 }
@@ -50,6 +41,7 @@ type ChallengeRequirementStage = 'idle' | 'loading' | 'success' | 'error'
 export const useChallengeRequirement = () => {
     const [stage, setStage] = useState<ChallengeRequirementStage>('idle')
     const [required, setRequired] = useState(false)
+    const [ticket, setTicket] = useState<string | null>(null)
     const [difficulty, setDifficulty] = useState<number | null>(null)
     const [expiresAt, setExpiresAt] = useState<number | null>(null)
     const [error, setError] = useState<string | null>(null)
@@ -68,10 +60,12 @@ export const useChallengeRequirement = () => {
                 setStage('success')
                 if (res.data.required) {
                     setRequired(true)
+                    setTicket(res.data.requirement.challenge_ticket)
                     setDifficulty(res.data.requirement.difficulty)
                     setExpiresAt(res.data.requirement.expires_at)
                 } else {
                     setRequired(false)
+                    setTicket(null)
                     setDifficulty(null)
                     setExpiresAt(null)
                 }
@@ -84,7 +78,7 @@ export const useChallengeRequirement = () => {
         fetchRequirement()
     }, [])
 
-    return { stage, required, difficulty, expiresAt, error }
+    return { stage, required, ticket, difficulty, expiresAt, error }
 }
 
 // ============================================================
@@ -109,7 +103,7 @@ export const useChallengePoW = () => {
     }, [])
 
     const start = useCallback(
-        (difficulty: number) => {
+        (ticket: string, difficulty: number) => {
             abort()
             const controller = new AbortController()
             controllerRef.current = controller
@@ -120,7 +114,7 @@ export const useChallengePoW = () => {
 
             const computeAndSubmit = async () => {
                 try {
-                    const answer = await computePoW(difficulty, controller.signal)
+                    const answer = await computePoW(ticket, difficulty, controller.signal)
                     if (controller.signal.aborted) return
 
                     setStage('submitting')
