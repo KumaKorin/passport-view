@@ -50,6 +50,10 @@ const RegisterToBindFeature = () => {
     }
 
     if (currentPhase === 'complete') {
+        setTimeout(() => {
+            navigate('/dashboard')
+        }, 3000)
+
         return (
             <Wrapper>
                 <Stepper steps={steps} current={phases.indexOf(currentPhase) + 1} shimmer currentError={false} />
@@ -60,7 +64,9 @@ const RegisterToBindFeature = () => {
                         <p>
                             身份 <span>{bindContext.playerName}</span> 已经成功绑定至您的账户
                         </p>
-                        <StyledBtn variant="safe">前往我的账户</StyledBtn>
+                        <StyledBtn variant="safe" onClick={() => navigate('/dashboard')}>
+                            前往我的账户
+                        </StyledBtn>
                     </StatusContainer>
                 </Container>
             </Wrapper>
