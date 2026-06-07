@@ -5,7 +5,13 @@ import {
     type AuthLogoutResponse,
     type AuthRegisterResponse
 } from '@schema/api/auth/response.schema'
-import type { AuthFindPasswordRequest, AuthLoginRequest, AuthRegistrationRequest } from '@schema/auth.schema'
+import type {
+    AuthElevateSessionRequest,
+    AuthFindPasswordRequest,
+    AuthLoginRequest,
+    AuthLogoutRequest,
+    AuthRegistrationRequest
+} from '@schema/auth.schema'
 import { requestUtil } from '@utils/request'
 
 export const authLoginRequest = async (data: AuthLoginRequest) => {
@@ -26,7 +32,7 @@ export const authRegisterRequest = async (data: AuthRegistrationRequest) => {
     return fetchResult
 }
 
-export const authLogoutRequest = async (data?: AuthLogoutResponse) => {
+export const authLogoutRequest = async (data?: AuthLogoutRequest) => {
     let fetchResult
 
     if (data?.all) {
@@ -52,6 +58,15 @@ export const authCheckRequest = async () => {
 
 export const authFindPasswordRequest = async (data: AuthFindPasswordRequest) => {
     const fetchResult = await requestUtil<AuthFindPasswordResponse>('/auth/find_password', {
+        method: 'POST',
+        body: data
+    })
+
+    return fetchResult
+}
+
+export const authElevateSessionRequest = async (data: AuthElevateSessionRequest) => {
+    const fetchResult = await requestUtil('/auth/session/elevate', {
         method: 'POST',
         body: data
     })

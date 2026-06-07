@@ -3,7 +3,8 @@ import type {
     ProfileDetailResponse,
     ProfileListResponse,
     ProfileSelectFetchListResponse,
-    ProfileSelectResponse
+    ProfileSelectResponse,
+    ProfileSetPrimaryResponse
 } from '@schema/api/profile/response.schema'
 import {
     type ProfileAuthorizeAppRequest,
@@ -22,7 +23,7 @@ export const profileListRequest = async () => {
 }
 
 export const profileChangePrimaryRequest = async (data: ProfileChangePrimaryRequest) => {
-    const fetchResult = await requestUtil('/profile/set-primary', {
+    const fetchResult = await requestUtil<ProfileSetPrimaryResponse>('/profile/set-primary', {
         method: 'PATCH',
         body: data
     })
