@@ -22,6 +22,6 @@ export default defineConfig({
                 changeOrigin: true
             }
         },
-        port: 5271
+        port: 30659
     }
 })
