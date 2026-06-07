@@ -2,32 +2,30 @@ import { authLogoutRequest } from '@apis/auth.api'
 import { userGetMeRequest } from '@apis/user.api'
 import styled from '@emotion/styled'
 import { useScrollThreshold } from '@hooks/useScrollThreshold'
-import { profileTextMap } from '@maps/profile.text.map'
+import { profileTextMap, type ProfileRole } from '@maps/profile.text.map'
 import { DEFAULT_AVATAR_URL, getProfileAvatar } from '@utils/getProfileAvatar'
 import { useEffect, useRef, useState } from 'react'
 import { FaGear, FaUser } from 'react-icons/fa6'
 import { MdDashboard } from 'react-icons/md'
-import { RiDashboardHorizontalFill } from 'react-icons/ri'
+import { RiAppsFill, RiDashboardHorizontalFill } from 'react-icons/ri'
 import { NavLink, useNavigate } from 'react-router'
-
-type ProfileRole = 'member' | 'moderator' | 'admin' | 'super_admin'
 
 const fallbackAvatar = DEFAULT_AVATAR_URL
 
 const normalizeRole = (role: string | undefined): ProfileRole => {
-    if (!role) return 'member'
-    const lower = role.toLowerCase()
-    if (lower === 'member' || lower === 'moderator' || lower === 'admin' || lower === 'super_admin') {
-        return lower
+    if (!role) return 'MEMBER'
+    const upper = role.toUpperCase()
+    if (upper === 'MEMBER' || upper === 'MODERATOR' || upper === 'STAFF' || upper === 'OWNER') {
+        return upper as ProfileRole
     }
-    return 'member'
+    return 'MEMBER'
 }
 
 const DashHeader = () => {
     const [open, setOpen] = useState(false)
     const [userName, setUserName] = useState('未登录')
     const [userAvatar, setUserAvatar] = useState(fallbackAvatar)
-    const [userRole, setUserRole] = useState<ProfileRole>('member')
+    const [userRole, setUserRole] = useState<ProfileRole>('MEMBER')
     const isScrolled = useScrollThreshold(10)
     const wrapperRef = useRef<HTMLDivElement>(null)
     const navigate = useNavigate()
@@ -156,6 +154,12 @@ const DashHeader = () => {
                                 <span data-text="身份管理">身份管理</span>
                             </DashItem>
                         </div>
+                        <div>
+                            <DashItem to="./open-platform">
+                                <RiAppsFill />
+                                <span data-text="开放能力">开放能力</span>
+                            </DashItem>
+                        </div>
                     </DashItemWrapper>
                 </DashLeft>
 
@@ -193,6 +197,14 @@ const DashHeader = () => {
                                     }}
                                 >
                                     <FaUser /> 身份管理
+                                </MenuItem>
+                                <MenuItem
+                                    onClick={() => {
+                                        setOpen(false)
+                                        navigate('/dashboard/open-platform')
+                                    }}
+                                >
+                                    <RiAppsFill /> 开放能力
                                 </MenuItem>
                                 <MenuItem
                                     onClick={() => {
@@ -293,8 +305,8 @@ const MenuItem = styled.div`
     transition: background-color 0.15s ease;
 
     svg {
-        width: 16px;
-        height: 16px;
+        width: 18px;
+        height: 18px;
         opacity: 0.6;
     }
 

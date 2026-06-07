@@ -12,6 +12,8 @@ interface ModalWidgetProps {
     danger?: boolean
     confirmDisabled?: boolean
     closeOnOverlayClick?: boolean
+    wide?: boolean
+    hideActions?: boolean
     onConfirm: () => void
     onCancel: () => void
     children?: ReactNode
@@ -26,6 +28,8 @@ const ModalWidget = ({
     danger = false,
     confirmDisabled = false,
     closeOnOverlayClick = true,
+    wide = false,
+    hideActions = false,
     onConfirm,
     onCancel,
     children
@@ -58,6 +62,7 @@ const ModalWidget = ({
                     }}
                 >
                     <Panel
+                        $wide={wide}
                         initial={{ opacity: 0, scale: 0.95, y: 10 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: 10 }}
@@ -66,19 +71,21 @@ const ModalWidget = ({
                         <Title>{title}</Title>
                         {description ? <Description>{description}</Description> : null}
                         {children ? <Body>{children}</Body> : null}
-                        <Actions>
-                            <ActionButton className="cancel" type="button" onClick={onCancel}>
-                                {cancelText}
-                            </ActionButton>
-                            <ActionButton
-                                className={danger ? 'danger' : 'confirm'}
-                                type="button"
-                                onClick={onConfirm}
-                                disabled={confirmDisabled}
-                            >
-                                {confirmText}
-                            </ActionButton>
-                        </Actions>
+                        {!hideActions && (
+                            <Actions>
+                                <ActionButton className="cancel" type="button" onClick={onCancel}>
+                                    {cancelText}
+                                </ActionButton>
+                                <ActionButton
+                                    className={danger ? 'danger' : 'confirm'}
+                                    type="button"
+                                    onClick={onConfirm}
+                                    disabled={confirmDisabled}
+                                >
+                                    {confirmText}
+                                </ActionButton>
+                            </Actions>
+                        )}
                     </Panel>
                 </Overlay>
             )}
@@ -103,8 +110,8 @@ const Overlay = styled(motion.div)`
     padding: 16px;
 `
 
-const Panel = styled(motion.div)`
-    width: min(420px, 100%);
+const Panel = styled(motion.div)<{ $wide?: boolean }>`
+    width: ${(p) => (p.$wide ? 'min(640px, 100%)' : 'min(420px, 100%)')};
     border-radius: 16px;
     border: 1px solid var(--color-label-border);
     background: var(--color-card-bg);
