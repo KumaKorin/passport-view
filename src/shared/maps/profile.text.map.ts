@@ -1,4 +1,4 @@
-export type ProfileRole = 'member' | 'moderator' | 'admin' | 'super_admin'
+export type ProfileRole = 'MEMBER' | 'MODERATOR' | 'STAFF' | 'OWNER'
 
 export const profileTextMap = {
     status: {
@@ -7,9 +7,9 @@ export const profileTextMap = {
         banned: '封禁'
     },
     role: {
-        member: '成员',
-        moderator: '版主',
-        admin: '管理员',
-        super_admin: '超级管理员'
+        MEMBER: '成员',
+        MODERATOR: '版主',
+        STAFF: '工作人员',
+        OWNER: 'OWNER'
     }
 }

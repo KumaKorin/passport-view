@@ -1,11 +1,32 @@
 import { profileChangePrimaryRequest, profileListRequest } from '@apis/profile.api'
+import { userGetMeRequest } from '@apis/user.api'
 import type { ProfileItem } from '@schema/api/profile/response.schema'
 import type { ProfileChangePrimaryRequest } from '@schema/profile.schema'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 export const useProfileAPI = () => {
     const [profiles, setProfiles] = useState<ProfileItem[]>([])
     const [loading, setLoading] = useState(false)
+    const [isPrimary, setIsPrimary] = useState<boolean | null>(null)
+
+    useEffect(() => {
+        let mounted = true
+        const fetchUser = async () => {
+            try {
+                const res = await userGetMeRequest()
+                if (!mounted) return
+                if (res.success && res.data) {
+                    setIsPrimary(res.data.is_primary)
+                }
+            } catch (err) {
+                console.error('Fetch user primary status error:', err)
+            }
+        }
+        fetchUser()
+        return () => {
+            mounted = false
+        }
+    }, [])
 
     const fetchProfileList = useCallback(async () => {
         setLoading(true)
@@ -46,6 +67,7 @@ export const useProfileAPI = () => {
     return {
         profiles,
         loading,
+        isPrimary,
         fetchProfileList,
         setPrimaryProfile
     }

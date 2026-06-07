@@ -14,9 +14,8 @@ interface ProfileProps {
 }
 
 const ProfileFeature = ({ profiles: defaultProfiles = [] }: ProfileProps) => {
-    const { profiles, loading, fetchProfileList, setPrimaryProfile } = useProfileAPI()
+    const { profiles, loading, isPrimary, fetchProfileList, setPrimaryProfile } = useProfileAPI()
     const [cooldown, setCooldown] = useState(false)
-    const hasAccess = true
 
     useEffect(() => {
         fetchProfileList()
@@ -35,7 +34,7 @@ const ProfileFeature = ({ profiles: defaultProfiles = [] }: ProfileProps) => {
     const othersProfiles = profiles.filter((profile) => !profile.is_primary)
     const sortedProfiles = primaryProfile ? [primaryProfile, ...othersProfiles] : othersProfiles
 
-    if (!hasAccess) return <AccessDeniedWidget />
+    if (isPrimary === false) return <AccessDeniedWidget />
 
     const displayProfiles = profiles.length > 0 ? sortedProfiles : defaultProfiles
 
@@ -96,7 +95,7 @@ const ProfileCardWidget = ({
     isCooldown: boolean
     setPrimary: () => void
 }) => {
-    const roleKey = (profile.player?.role || 'member').toLowerCase() as keyof typeof profileTextMap.role
+    const roleKey = (profile.player?.role || 'MEMBER') as keyof typeof profileTextMap.role
     const statusKey =
         profile.status === 'normal' || profile.status === 'suspended' || profile.status === 'banned'
             ? profile.status

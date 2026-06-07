@@ -136,14 +136,12 @@ export const useUserSettingAPI = () => {
                     return false
                 }
 
-                // 第一阶段需要校验是否返回了 OTP 的发信状态
-                if (!otp && res.data && 'sent_otp' in res.data) {
-                    const message = '无法发送验证码，请稍后重试'
-                    setError(message)
-                    showError(message, { position: 'top-center' })
-                    return false
+                // 第一阶段：后端返回 sent_otp 表示验证码已发送，切到验证阶段
+                if (!otp && res.data && 'sent_otp' in res.data && res.data.sent_otp) {
+                    return true
                 }
 
+                // 第二阶段（带 OTP）：更新成功，刷新用户信息
                 if (otp) {
                     await loadSettings()
                 }

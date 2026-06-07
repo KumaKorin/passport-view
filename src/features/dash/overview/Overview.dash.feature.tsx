@@ -174,7 +174,7 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                             <Splitter />
                         </AccountInfoContent>
                         <TowStepInfo>
-                            <p>二部验证</p>
+                            <p>二步验证</p>
                             <Label>功能未完成</Label>
                         </TowStepInfo>
                     </AccountInfoCard>

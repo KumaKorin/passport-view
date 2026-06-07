@@ -17,6 +17,7 @@ const useVerifierAPI = ({ data, hash }: VerifierQuery) => {
             setResData(null)
             setError(null)
             try {
+                await new Promise((resolve) => setTimeout(resolve, 1000)) // 等待1秒，模拟加载状态
                 const res = await verifierRequest({ data, hash })
                 if (!res.success || !res.data) {
                     setStage('error')

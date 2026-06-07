@@ -1,6 +1,7 @@
 import { profileListRequest } from '@apis/profile.api'
 import { userGetMeRequest } from '@apis/user.api'
 import type { OverviewFeatureProps } from '@features/dash/overview/Overview.dash.feature'
+import type { ProfileRole } from '@maps/profile.text.map'
 import { DEFAULT_AVATAR_URL, getProfileAvatar } from '@utils/getProfileAvatar'
 import { useEffect, useMemo, useState } from 'react'
 
@@ -26,7 +27,7 @@ const emptyOverviewData: OverviewFeatureProps = {
     session: {
         isPrimary: false,
         lastLogin: '-',
-        globalRole: 'member'
+        globalRole: 'MEMBER'
     }
 }
 
@@ -39,13 +40,13 @@ const normalizeCreatedAt = (value: unknown): number => {
     return Date.now()
 }
 
-const normalizeRole = (role: string | undefined): 'member' | 'moderator' | 'admin' | 'super_admin' => {
-    if (!role) return 'member'
-    const lower = role.toLowerCase()
-    if (lower === 'member' || lower === 'moderator' || lower === 'admin' || lower === 'super_admin') {
-        return lower
+const normalizeRole = (role: string | undefined): ProfileRole => {
+    if (!role) return 'MEMBER'
+    const upper = role.toUpperCase()
+    if (upper === 'MEMBER' || upper === 'MODERATOR' || upper === 'STAFF' || upper === 'OWNER') {
+        return upper as ProfileRole
     }
-    return 'member'
+    return 'MEMBER'
 }
 
 const useDashOverviewAPI = (): UseDashOverviewAPIResult => {
