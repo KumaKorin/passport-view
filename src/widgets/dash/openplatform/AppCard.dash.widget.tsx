@@ -4,7 +4,7 @@ import { Button } from '@ui/Button.ui'
 import { useToast } from '@ui/Toast.ui'
 import type { ReactNode } from 'react'
 import { useCallback, useRef, useState } from 'react'
-import { FaCode } from 'react-icons/fa6'
+import { FaCode, FaRegCopy } from 'react-icons/fa6'
 
 interface AppCardWidgetProps {
     app: AppItem
@@ -61,6 +61,9 @@ const AppCardWidget = ({ app, actions }: AppCardWidgetProps) => {
                             {statusLabelMap[normalizeStatus(app.status)]}
                         </StatusBadge>
                     </NameGroup>
+                    <CopyButton onClick={handleCopyId} title="复制 App ID" copied={copied}>
+                        <FaRegCopy />
+                    </CopyButton>
                 </CardHeader>
             </CardTop>
 
@@ -181,6 +184,32 @@ const StatusBadge = styled.span`
     &.suspended {
         color: var(--color-danger);
         background-color: var(--color-danger-bg);
+    }
+`
+
+const CopyButton = styled.button<{ copied: boolean }>`
+    background: none;
+    border: 1px solid var(--color-card-border);
+    border-radius: 6px;
+    padding: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    flex-shrink: 0;
+    color: ${({ copied }) => (copied ? 'var(--color-label-success)' : 'var(--color-font-secondary)')};
+    transition: all 0.2s ease;
+
+    &:hover {
+        background-color: var(--color-card-bg);
+        border-color: var(--color-primary-500);
+        color: var(--color-primary-500);
+    }
+
+    svg {
+        width: 14px;
+        height: 14px;
     }
 `
 
