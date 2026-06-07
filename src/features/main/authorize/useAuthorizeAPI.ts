@@ -90,8 +90,7 @@ export const useAuthorizeAPI = () => {
                     return
                 }
 
-                // API 直接返回数组，不是 { profiles: [...] } 格式
-                const profileList = Array.isArray(profileRes.data) ? profileRes.data : []
+                const profileList = profileRes.data.profiles
 
                 const mappedProfiles: AuthorizeProfile[] = profileList.map(
                     (p: ProfileItem & { is_authorized?: boolean }) => ({

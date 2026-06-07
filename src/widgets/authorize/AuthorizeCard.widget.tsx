@@ -428,7 +428,7 @@ const AppBasicInfo = styled.div`
         }
         p {
             margin: 0;
-            font-size: var(--font-size-small);
+            font-size: var(--font-size-xsmall);
             color: var(--color-font-secondary);
         }
     }
