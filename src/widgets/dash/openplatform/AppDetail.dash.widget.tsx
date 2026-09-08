@@ -2,23 +2,7 @@ import styled from '@emotion/styled'
 import type { AppItem } from '@schema/api/app/response.schema'
 import { useToast } from '@ui/Toast.ui'
 import { useCallback, useRef, useState } from 'react'
-import {
-    FaAlignLeft,
-    FaArrowUpRightFromSquare,
-    FaBoxesStacked,
-    FaCalendarPlus,
-    FaCheck,
-    FaClockRotateLeft,
-    FaCode,
-    FaCopy,
-    FaGlobe,
-    FaImage,
-    FaLink,
-    FaRegCopy,
-    FaShieldHalved,
-    FaSliders,
-    FaTag
-} from 'react-icons/fa6'
+import { FaArrowUpRightFromSquare, FaCheck, FaCode, FaCopy, FaRegCopy } from 'react-icons/fa6'
 
 interface AppDetailWidgetProps {
     app: AppItem
@@ -85,9 +69,9 @@ const AppDetailWidget = ({ app }: AppDetailWidgetProps) => {
     )
 
     return (
-        <DetailBody>
-            {/* ---- Header Overview Card ---- */}
-            <HeaderOverviewCard>
+        <DetailContainer>
+            {/* Top Overview Card */}
+            <HeaderCard>
                 <IconWrapper>{app.app_icon ? <img src={app.app_icon} alt={app.name} /> : <FaCode />}</IconWrapper>
                 <HeaderMeta>
                     <TitleRow>
@@ -107,108 +91,62 @@ const AppDetailWidget = ({ app }: AppDetailWidgetProps) => {
                         {copiedId ? <FaCheck className="copy-icon check" /> : <FaRegCopy className="copy-icon" />}
                     </AppIdChip>
                 </HeaderMeta>
-            </HeaderOverviewCard>
+            </HeaderCard>
 
-            {/* ---- Section 1: 基本信息 ---- */}
+            {/* Section: 基本信息 */}
             <Section>
                 <SectionTitle>基本信息</SectionTitle>
-                <FieldGroup>
-                    <Field>
-                        <FieldLabel>
-                            <FaTag />
-                            应用名称
-                        </FieldLabel>
-                        <ValueCard>{app.name}</ValueCard>
-                    </Field>
-                    <Field>
-                        <FieldLabel>
-                            <FaAlignLeft />
-                            应用描述
-                        </FieldLabel>
-                        <ValueCard className={!app.description ? 'muted' : ''}>
-                            {app.description || '暂无描述'}
-                        </ValueCard>
-                    </Field>
-                    {app.app_icon && (
-                        <Field>
-                            <FieldLabel>
-                                <FaImage />
-                                图标 URL
-                            </FieldLabel>
-                            <IconUrlRow>
-                                <ValueCard className="monospace flex-1">{app.app_icon}</ValueCard>
-                                <IconThumbnail src={app.app_icon} alt="图标预览" />
-                            </IconUrlRow>
-                        </Field>
-                    )}
-                </FieldGroup>
+                <DescriptionText className={!app.description ? 'muted' : ''}>
+                    {app.description || '暂无应用描述'}
+                </DescriptionText>
             </Section>
 
-            {/* ---- Section 2: URL 配置 ---- */}
+            {/* Section: URL 配置 */}
             <Section>
                 <SectionTitle>URL 配置</SectionTitle>
-                <FieldGroup>
-                    <Field>
-                        <FieldLabel>
-                            <FaGlobe />
-                            应用 URL
-                        </FieldLabel>
-                        {app.app_url ? (
-                            <UrlValueCard
-                                href={app.app_url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                title="在新窗口中打开应用主页"
-                            >
-                                <span className="url-text">{app.app_url}</span>
-                                <FaArrowUpRightFromSquare className="link-icon" />
-                            </UrlValueCard>
-                        ) : (
-                            <ValueCard className="muted">-</ValueCard>
-                        )}
-                    </Field>
-                    <Field>
-                        <FieldLabel>
-                            <FaLink />
-                            回调白名单 (Callback URLs)
-                        </FieldLabel>
-                        <CallbackDesc>
-                            用于鉴权回调 redirect_uri 白名单校验，Ticket 生成时 redirect_url 必须匹配列表之一。
-                        </CallbackDesc>
-                        {app.callback_urls && app.callback_urls.length > 0 ? (
-                            <CallbackList>
-                                {app.callback_urls.map((cbUrl, idx) => (
-                                    <CallbackItem key={idx}>
-                                        <span className="cb-url">{cbUrl}</span>
-                                        <CopyBtn
-                                            type="button"
-                                            onClick={() => handleCopyUrl(cbUrl, idx)}
-                                            title="复制回调地址"
-                                        >
-                                            {copiedUrlIdx === idx ? (
-                                                <FaCheck style={{ color: '#16a34a' }} />
-                                            ) : (
-                                                <FaCopy />
-                                            )}
-                                        </CopyBtn>
-                                    </CallbackItem>
-                                ))}
-                            </CallbackList>
-                        ) : (
-                            <ValueCard className="muted">未配置回调白名单</ValueCard>
-                        )}
-                    </Field>
-                </FieldGroup>
+                <FieldRow>
+                    <FieldLabel>应用 URL</FieldLabel>
+                    {app.app_url ? (
+                        <AppUrlLink href={app.app_url} target="_blank" rel="noopener noreferrer" title="访问应用主页">
+                            <span>{app.app_url}</span>
+                            <FaArrowUpRightFromSquare className="ext-icon" />
+                        </AppUrlLink>
+                    ) : (
+                        <MutedText>未配置应用 URL</MutedText>
+                    )}
+                </FieldRow>
+
+                <FieldRow>
+                    <FieldLabel>回调白名单 (Callback URLs)</FieldLabel>
+                    <CallbackDesc>
+                        用于鉴权回调 redirect_uri 白名单校验，Ticket 生成时 redirect_url 必须匹配列表之一。
+                    </CallbackDesc>
+                    {app.callback_urls && app.callback_urls.length > 0 ? (
+                        <CallbackList>
+                            {app.callback_urls.map((cbUrl, idx) => (
+                                <CallbackItem key={idx}>
+                                    <span className="cb-url">{cbUrl}</span>
+                                    <CopySmallBtn
+                                        type="button"
+                                        onClick={() => handleCopyUrl(cbUrl, idx)}
+                                        title="复制回调地址"
+                                    >
+                                        {copiedUrlIdx === idx ? <FaCheck style={{ color: '#16a34a' }} /> : <FaCopy />}
+                                    </CopySmallBtn>
+                                </CallbackItem>
+                            ))}
+                        </CallbackList>
+                    ) : (
+                        <MutedText>未配置回调白名单</MutedText>
+                    )}
+                </FieldRow>
             </Section>
 
-            {/* ---- Section 3: 权限范围 ---- */}
+            {/* Section: 权限与高级选项 */}
             <Section>
-                <SectionTitle>权限范围</SectionTitle>
-                <Field>
-                    <FieldLabel>
-                        <FaShieldHalved />
-                        权限范围 (Scopes)
-                    </FieldLabel>
+                <SectionTitle>权限与高级选项</SectionTitle>
+                <FieldRow>
+                    <FieldLabel>权限范围 (Scopes)</FieldLabel>
                     {app.scopes && app.scopes.length > 0 ? (
                         <ScopeGroup>
                             {app.scopes.map((scope) => (
@@ -221,62 +159,34 @@ const AppDetailWidget = ({ app }: AppDetailWidgetProps) => {
                             ))}
                         </ScopeGroup>
                     ) : (
-                        <ValueCard className="muted">未配置权限范围</ValueCard>
+                        <MutedText>未配置权限范围</MutedText>
                     )}
-                </Field>
+                </FieldRow>
+
+                <TwoColRow>
+                    <FieldRow>
+                        <FieldLabel>Pairwise 匿名标识</FieldLabel>
+                        <InlineTag className={app.pairwise ? 'highlight' : ''}>
+                            {app.pairwise ? '已启用（独立匿名标识）' : '未启用（通用用户标识）'}
+                        </InlineTag>
+                    </FieldRow>
+                    <FieldRow>
+                        <FieldLabel>应用类型</FieldLabel>
+                        <InlineTag>{app.is_internal ? '内置应用 (Internal)' : '第三方应用 (External)'}</InlineTag>
+                    </FieldRow>
+                </TwoColRow>
             </Section>
 
-            {/* ---- Section 4: 高级选项 ---- */}
-            <Section>
-                <SectionTitle>高级选项</SectionTitle>
-                <FieldGroup>
-                    <Field>
-                        <FieldLabel>
-                            <FaSliders />
-                            Pairwise 匿名标识
-                        </FieldLabel>
-                        <OptionCard>
-                            <OptionTitle>
-                                {app.pairwise === true ? '已启用 Pairwise 标识' : '未启用 Pairwise 标识'}
-                            </OptionTitle>
-                            <OptionDesc>
-                                {app.pairwise === true
-                                    ? '该应用使用独立的匿名标识，有效隔绝不同应用间的用户身份追踪，保护隐私。'
-                                    : '该应用使用通用用户标识。'}
-                            </OptionDesc>
-                        </OptionCard>
-                    </Field>
-                    <Field>
-                        <FieldLabel>
-                            <FaBoxesStacked />
-                            应用类型
-                        </FieldLabel>
-                        <ValueCard>{app.is_internal ? '内置应用 (Internal)' : '第三方接入应用 (External)'}</ValueCard>
-                    </Field>
-                </FieldGroup>
-            </Section>
-
-            {/* ---- Section 5: 时间信息 ---- */}
+            {/* Section: 时间信息 */}
             <Section>
                 <SectionTitle>时间信息</SectionTitle>
-                <TwoColGrid>
-                    <Field>
-                        <FieldLabel>
-                            <FaCalendarPlus />
-                            创建时间
-                        </FieldLabel>
-                        <ValueCard className="monospace">{formatDate(app.created_at)}</ValueCard>
-                    </Field>
-                    <Field>
-                        <FieldLabel>
-                            <FaClockRotateLeft />
-                            最后更新时间
-                        </FieldLabel>
-                        <ValueCard className="monospace">{formatDate(app.updated_at)}</ValueCard>
-                    </Field>
-                </TwoColGrid>
+                <TimeFooter>
+                    <span>创建于 {formatDate(app.created_at)}</span>
+                    <span className="dot">·</span>
+                    <span>更新于 {formatDate(app.updated_at)}</span>
+                </TimeFooter>
             </Section>
-        </DetailBody>
+        </DetailContainer>
     )
 }
 
@@ -286,26 +196,26 @@ export default AppDetailWidget
 // Styled Components
 // ============================================================
 
-const DetailBody = styled.div`
+const DetailContainer = styled.div`
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: 20px;
 `
 
-const HeaderOverviewCard = styled.div`
+const HeaderCard = styled.div`
     display: flex;
     align-items: center;
-    gap: 16px;
-    padding: 14px 16px;
+    gap: 14px;
+    padding: 12px 14px;
     background-color: var(--color-card-secondary-bg);
     border: 1px solid var(--color-card-border);
     border-radius: 10px;
 `
 
 const IconWrapper = styled.div`
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
     background: linear-gradient(135deg, var(--color-appicon-bg), var(--color-card-bg));
     border: 1px solid var(--color-appicon-border);
     display: flex;
@@ -315,8 +225,8 @@ const IconWrapper = styled.div`
     overflow: hidden;
 
     svg {
-        width: 22px;
-        height: 22px;
+        width: 20px;
+        height: 20px;
         color: var(--color-font-secondary);
     }
 
@@ -330,7 +240,7 @@ const IconWrapper = styled.div`
 const HeaderMeta = styled.div`
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
     min-width: 0;
     flex: 1;
 `
@@ -344,7 +254,7 @@ const TitleRow = styled.div`
 
 const AppName = styled.h3`
     margin: 0;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 600;
     color: var(--color-font-regular);
     overflow: hidden;
@@ -355,8 +265,8 @@ const AppName = styled.h3`
 const StatusBadge = styled.span`
     font-size: 11px;
     font-weight: 600;
-    padding: 2px 8px;
-    border-radius: 12px;
+    padding: 1px 7px;
+    border-radius: 10px;
     display: inline-flex;
     align-items: center;
     line-height: 1.4;
@@ -383,8 +293,8 @@ const AppIdChip = styled.button`
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 2px 8px;
-    border-radius: 6px;
+    padding: 1px 7px;
+    border-radius: 5px;
     background-color: rgba(0, 0, 0, 0.04);
     border: 1px solid transparent;
     cursor: pointer;
@@ -392,7 +302,7 @@ const AppIdChip = styled.button`
     max-width: 100%;
     color: var(--color-font-secondary);
     font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
-    font-size: 11.5px;
+    font-size: 11px;
     transition: all 0.15s ease;
     text-align: left;
 
@@ -409,9 +319,8 @@ const AppIdChip = styled.button`
     }
 
     .copy-icon {
-        font-size: 11px;
+        font-size: 10px;
         flex-shrink: 0;
-        transition: transform 0.15s ease;
 
         &.check {
             color: #16a34a;
@@ -422,12 +331,6 @@ const AppIdChip = styled.button`
         background-color: var(--color-card-bg);
         border-color: var(--color-label-border);
         color: var(--color-font-regular);
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
-
-        .copy-icon:not(.check) {
-            transform: scale(1.1);
-            color: var(--color-primary-500);
-        }
     }
 
     &.copied {
@@ -440,7 +343,7 @@ const AppIdChip = styled.button`
 const Section = styled.div`
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
 `
 
 const SectionTitle = styled.h4`
@@ -462,147 +365,88 @@ const SectionTitle = styled.h4`
     }
 `
 
-const FieldGroup = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-`
-
-const TwoColGrid = styled.div`
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-
-    @media (max-width: 600px) {
-        grid-template-columns: 1fr;
-    }
-`
-
-const Field = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-`
-
-const FieldLabel = styled.label`
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 13.5px;
-    font-weight: 500;
-    color: var(--color-font-regular);
-    line-height: 1.4;
-
-    svg {
-        width: 13px;
-        height: 13px;
-        color: var(--color-font-secondary);
-        opacity: 0.85;
-    }
-`
-
-const ValueCard = styled.div`
-    padding: 9px 12px;
-    background-color: var(--color-card-secondary-bg);
-    border: 1px solid var(--color-label-border);
-    border-radius: 8px;
+const DescriptionText = styled.p`
+    margin: 0;
     font-size: 13.5px;
     color: var(--color-font-regular);
-    line-height: 1.5;
-    word-break: break-all;
-
-    &.monospace {
-        font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
-        font-size: 12.5px;
-    }
+    line-height: 1.6;
 
     &.muted {
         color: var(--color-font-secondary);
         font-style: italic;
     }
+`
 
-    &.flex-1 {
-        flex: 1;
+const FieldRow = styled.div`
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+`
+
+const TwoColRow = styled.div`
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+
+    @media (max-width: 500px) {
+        grid-template-columns: 1fr;
     }
 `
 
-const IconUrlRow = styled.div`
-    display: flex;
-    align-items: center;
-    gap: 12px;
+const FieldLabel = styled.span`
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--color-font-secondary);
 `
 
-const IconThumbnail = styled.img`
-    width: 38px;
-    height: 38px;
-    border-radius: 8px;
-    border: 1px solid var(--color-card-border);
-    object-fit: cover;
-    flex-shrink: 0;
-`
-
-const UrlValueCard = styled.a`
-    display: flex;
+const AppUrlLink = styled.a`
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 9px 12px;
-    background-color: var(--color-card-secondary-bg);
-    border: 1px solid var(--color-label-border);
-    border-radius: 8px;
+    gap: 6px;
     font-size: 13.5px;
     color: var(--color-primary-500);
     text-decoration: none;
-    line-height: 1.5;
     word-break: break-all;
-    transition: all 0.2s ease;
+    width: fit-content;
 
-    .url-text {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .link-icon {
-        width: 12px;
-        height: 12px;
-        flex-shrink: 0;
+    .ext-icon {
+        font-size: 11px;
         opacity: 0.7;
     }
 
     &:hover {
         color: var(--color-primary-600);
-        border-color: var(--color-primary-500);
-        background-color: var(--color-primary-light, rgba(235, 115, 66, 0.04));
+        text-decoration: underline;
 
-        .link-icon {
+        .ext-icon {
             opacity: 1;
         }
     }
 `
 
 const CallbackDesc = styled.p`
-    margin: 0 0 6px 0;
-    font-size: 12.5px;
+    margin: 0;
+    font-size: 12px;
     color: var(--color-font-secondary);
-    line-height: 1.5;
+    line-height: 1.4;
 `
 
 const CallbackList = styled.div`
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
+    margin-top: 2px;
 `
 
 const CallbackItem = styled.div`
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 7px 12px;
+    padding: 6px 10px;
     background-color: var(--color-card-secondary-bg);
     border: 1px solid var(--color-label-border);
-    border-radius: 8px;
-    font-size: 12.5px;
+    border-radius: 6px;
+    font-size: 12px;
     font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
     color: var(--color-font-regular);
 
@@ -614,7 +458,7 @@ const CallbackItem = styled.div`
     }
 `
 
-const CopyBtn = styled.button`
+const CopySmallBtn = styled.button`
     display: flex;
     align-items: center;
     justify-content: center;
@@ -622,7 +466,7 @@ const CopyBtn = styled.button`
     border: none;
     color: var(--color-font-secondary);
     cursor: pointer;
-    padding: 4px;
+    padding: 3px 4px;
     border-radius: 4px;
     transition: all 0.2s ease;
     flex-shrink: 0;
@@ -637,15 +481,15 @@ const CopyBtn = styled.button`
 const ScopeGroup = styled.div`
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
 `
 
 const ScopeChip = styled.div`
     display: inline-flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 6px 12px;
-    border-radius: 8px;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 6px;
     background-color: var(--color-primary-selected);
     border: 1px solid rgba(235, 115, 66, 0.2);
 
@@ -662,24 +506,37 @@ const ScopeChip = styled.div`
     }
 `
 
-const OptionCard = styled.div`
-    padding: 14px 16px;
-    border-radius: 8px;
-    border: 1px solid var(--color-label-border);
+const InlineTag = styled.div`
+    padding: 6px 10px;
     background-color: var(--color-card-secondary-bg);
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-`
-
-const OptionTitle = styled.span`
-    font-size: 13.5px;
-    font-weight: 500;
+    border: 1px solid var(--color-label-border);
+    border-radius: 6px;
+    font-size: 12.5px;
     color: var(--color-font-regular);
+    width: fit-content;
+
+    &.highlight {
+        color: var(--color-primary-700);
+        background-color: var(--color-primary-selected);
+        border-color: rgba(235, 115, 66, 0.2);
+    }
 `
 
-const OptionDesc = styled.span`
+const MutedText = styled.span`
+    font-size: 13px;
+    color: var(--color-font-secondary);
+    font-style: italic;
+`
+
+const TimeFooter = styled.div`
+    display: flex;
+    align-items: center;
+    gap: 8px;
     font-size: 12px;
     color: var(--color-font-secondary);
-    line-height: 1.5;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+
+    .dot {
+        opacity: 0.5;
+    }
 `

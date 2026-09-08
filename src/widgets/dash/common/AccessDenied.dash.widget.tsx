@@ -21,8 +21,6 @@ const AccessDeniedWidget = () => {
             </TipsContainer>
             <ContentCenter>
                 <StopIcon bg="gray" />
-                <Title>操作受限</Title>
-                <Description>当前会话为次要会话或受限会话，请使用密码登录或使用主要游戏身份访问鉴权链接</Description>
                 <Title>访问权限受限</Title>
                 <Description>
                     您当前处于受限保护模式（副角色快捷登录），无法访问此管理页面。

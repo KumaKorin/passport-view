@@ -258,18 +258,18 @@ const OpenPlatformFeature = () => {
         <Wrapper>
             <TipsWidget
                 message={
-                    <span>
+                    <>
                         开放平台目前采用非标准鉴权（接入文档暂未上线），支持第三方服务快速接入 Passport
                         统一身份认证。Node.js 开发者可参考官方 SDK：
                         <a
                             href="https://github.com/MIAOMC-Server/passport-node-sdk"
                             target="_blank"
                             rel="noopener noreferrer"
+                            style={{ color: 'var(--color-primary-500)', textDecoration: 'underline' }}
                         >
                             passport-node-sdk
                         </a>
-                        。
-                    </span>
+                    </>
                 }
                 float={false}
                 style={{ marginBottom: '32px' }}
