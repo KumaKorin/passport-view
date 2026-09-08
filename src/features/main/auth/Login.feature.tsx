@@ -38,7 +38,7 @@ const LoginFormFeature = () => {
                 <StyledForm onSubmit={handleSubmit}>
                     <InputGroup>
                         <StyledInput
-                            placeholder={'请输入账号'}
+                            placeholder={'请输入邮箱(非游戏ID)'}
                             id="identifier"
                             name="identifier"
                             icon={<FaUser />}
