@@ -1,10 +1,12 @@
 import type {
     AppCreateResponse,
     AppDeleteResponse,
+    AppEditResponse,
     AppListResponse,
     AppReadResponse,
     AppReadTicketResponse,
-    AppRotateSecretResponse
+    AppRotateSecretResponse,
+    AppTransferResponse
 } from '@schema/api/app/response.schema'
 import type { AppCreateRequest, AppEditRequest, AppReadTicketQuery, AppTransferRequest } from '@schema/app.schema'
 import { requestUtil } from '@utils/request'
@@ -33,7 +35,7 @@ export const appReadTicketRequest = async (query: AppReadTicketQuery) => {
 }
 
 export const appEditRequest = async (appId: string, data: AppEditRequest) => {
-    const fetchResult = await requestUtil(`/app/${appId}/edit`, {
+    const fetchResult = await requestUtil<AppEditResponse>(`/app/${appId}/edit`, {
         method: 'PATCH',
         body: data
     })
@@ -41,7 +43,7 @@ export const appEditRequest = async (appId: string, data: AppEditRequest) => {
 }
 
 export const appTransferRequest = async (appId: string, data: AppTransferRequest) => {
-    const fetchResult = await requestUtil(`/app/${appId}/transfer`, {
+    const fetchResult = await requestUtil<AppTransferResponse>(`/app/${appId}/transfer`, {
         method: 'POST',
         body: data
     })

@@ -132,11 +132,7 @@ const OpenPlatformFeature = () => {
         setEditDesc(app.description ?? '')
         setEditIcon(app.app_icon ?? '')
         setEditAppUrl(app.app_url ?? '')
-        const existingCallbackUrls = Array.isArray(app.options?.callback_urls)
-            ? (app.options.callback_urls as string[])
-            : Array.isArray(app.options?.callbackUrls)
-              ? (app.options.callbackUrls as string[])
-              : []
+        const existingCallbackUrls = Array.isArray(app.callback_urls) ? app.callback_urls : []
         setEditCallbackUrls(existingCallbackUrls)
         setModalType('edit')
     }
@@ -157,11 +153,7 @@ const OpenPlatformFeature = () => {
                 return
             }
         }
-        const existingCallbackUrls = Array.isArray(editingApp.options?.callback_urls)
-            ? (editingApp.options.callback_urls as string[])
-            : Array.isArray(editingApp.options?.callbackUrls)
-              ? (editingApp.options.callbackUrls as string[])
-              : []
+        const existingCallbackUrls = Array.isArray(editingApp.callback_urls) ? editingApp.callback_urls : []
         const callbackUrlsChanged =
             JSON.stringify(existingCallbackUrls.slice().sort()) !== JSON.stringify(editCallbackUrls.slice().sort())
         if (callbackUrlsChanged) {
@@ -530,29 +522,26 @@ const OpenPlatformFeature = () => {
                         </DetailRow>
                         <DetailRow>
                             <DetailLabel>回调白名单 (Callback URLs)</DetailLabel>
-                            {(() => {
-                                const cbUrls = Array.isArray(editingApp.options?.callback_urls)
-                                    ? (editingApp.options.callback_urls as string[])
-                                    : Array.isArray(editingApp.options?.callbackUrls)
-                                      ? (editingApp.options.callbackUrls as string[])
-                                      : []
-                                return cbUrls.length > 0 ? (
-                                    <ScopeGroup>
-                                        {cbUrls.map((u) => (
-                                            <ScopeTag key={u}>{u}</ScopeTag>
-                                        ))}
-                                    </ScopeGroup>
-                                ) : (
-                                    <DetailValue>-</DetailValue>
-                                )
-                            })()}
+                            {editingApp.callback_urls && editingApp.callback_urls.length > 0 ? (
+                                <ScopeGroup>
+                                    {editingApp.callback_urls.map((u) => (
+                                        <ScopeTag key={u}>{u}</ScopeTag>
+                                    ))}
+                                </ScopeGroup>
+                            ) : (
+                                <DetailValue>-</DetailValue>
+                            )}
                         </DetailRow>
                         <DetailRow>
                             <DetailLabel>Pairwise 标识</DetailLabel>
                             <DetailValue>
-                                {editingApp.options?.pairwise === true
-                                    ? '已启用（每个应用获得独立的匿名用户标识）'
-                                    : '未启用'}
+                                {editingApp.pairwise === true ? '已启用（每个应用获得独立的匿名用户标识）' : '未启用'}
+                            </DetailValue>
+                        </DetailRow>
+                        <DetailRow>
+                            <DetailLabel>应用类型</DetailLabel>
+                            <DetailValue>
+                                {editingApp.is_internal ? '内置应用 (Internal)' : '第三方应用 (External)'}
                             </DetailValue>
                         </DetailRow>
                         <DetailRow>
