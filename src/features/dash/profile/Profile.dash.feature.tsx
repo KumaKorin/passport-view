@@ -4,7 +4,6 @@ import type { ProfileItem } from '@schema/api/profile/response.schema'
 import { Button } from '@ui/Button.ui'
 import { DEFAULT_AVATAR_URL, getProfileAvatar } from '@utils/getProfileAvatar'
 import TipsWidget from '@widgets/common/Tips.widget'
-import AccessDeniedWidget from '@widgets/dash/common/AccessDenied.dash.widget'
 import { useEffect, useState } from 'react'
 
 import { useProfileAPI } from './useProfileAPI'
@@ -14,7 +13,7 @@ interface ProfileProps {
 }
 
 const ProfileFeature = ({ profiles: defaultProfiles = [] }: ProfileProps) => {
-    const { profiles, loading, isPrimary, fetchProfileList, setPrimaryProfile } = useProfileAPI()
+    const { profiles, loading, fetchProfileList, setPrimaryProfile } = useProfileAPI()
     const [cooldown, setCooldown] = useState(false)
 
     useEffect(() => {
@@ -33,8 +32,6 @@ const ProfileFeature = ({ profiles: defaultProfiles = [] }: ProfileProps) => {
     const primaryProfile = profiles.find((profile) => profile.is_primary)
     const othersProfiles = profiles.filter((profile) => !profile.is_primary)
     const sortedProfiles = primaryProfile ? [primaryProfile, ...othersProfiles] : othersProfiles
-
-    if (isPrimary === false) return <AccessDeniedWidget />
 
     const displayProfiles = profiles.length > 0 ? sortedProfiles : defaultProfiles
 
@@ -132,7 +129,7 @@ const ProfileCardWidget = ({
             <Splitter />
             <ProfileCreateTime>
                 <p>首次创建时间</p>
-                <p>{profile.created_at.toLocaleString()}</p>
+                <p>{new Date(profile.created_at).toLocaleString()}</p>
             </ProfileCreateTime>
             <ProfileBtnGroup>
                 <StyledBtn
@@ -249,10 +246,10 @@ const ProfileBasicInfo = styled.div`
                 color: var(--color-font-secondary);
                 font-weight: var(--font-weight-regular);
 
-                display: -webkit-box;
-                -webkit-line-clamp: 1;
-                -webkit-box-orient: vertical;
+                white-space: nowrap;
                 overflow: hidden;
+                text-overflow: ellipsis;
+                font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
             }
         }
     }
@@ -296,6 +293,9 @@ const ProfileContainer = styled.div`
 `
 
 const Label = styled.span`
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
     font-size: var(--font-size-small);
     color: var(--color-label);
     background-color: var(--color-label-bg);

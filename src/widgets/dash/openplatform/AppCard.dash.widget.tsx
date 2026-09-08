@@ -4,7 +4,7 @@ import { Button } from '@ui/Button.ui'
 import { useToast } from '@ui/Toast.ui'
 import type { ReactNode } from 'react'
 import { useCallback, useRef, useState } from 'react'
-import { FaCode, FaRegCopy } from 'react-icons/fa6'
+import { FaCheck, FaCode, FaRegCopy } from 'react-icons/fa6'
 
 interface AppCardWidgetProps {
     app: AppItem
@@ -53,18 +53,27 @@ const AppCardWidget = ({ app, actions }: AppCardWidgetProps) => {
     return (
         <Card>
             <CardTop>
-                <CardHeader>
+                <HeaderLeft>
                     <IconWrapper>{app.app_icon ? <img src={app.app_icon} alt={app.name} /> : <FaCode />}</IconWrapper>
                     <NameGroup>
-                        <AppName>{app.name}</AppName>
-                        <StatusBadge className={normalizeStatus(app.status)}>
-                            {statusLabelMap[normalizeStatus(app.status)]}
-                        </StatusBadge>
+                        <TitleRow>
+                            <AppName title={app.name}>{app.name}</AppName>
+                            <StatusBadge className={normalizeStatus(app.status)}>
+                                {statusLabelMap[normalizeStatus(app.status)]}
+                            </StatusBadge>
+                        </TitleRow>
+                        <AppIdChip
+                            type="button"
+                            onClick={handleCopyId}
+                            title={`点击复制 App ID: ${app.id}`}
+                            className={copied ? 'copied' : ''}
+                        >
+                            <span className="id-label">ID:</span>
+                            <span className="id-val">{app.id}</span>
+                            {copied ? <FaCheck className="copy-icon check" /> : <FaRegCopy className="copy-icon" />}
+                        </AppIdChip>
                     </NameGroup>
-                    <CopyButton onClick={handleCopyId} title="复制 App ID" copied={copied}>
-                        <FaRegCopy />
-                    </CopyButton>
-                </CardHeader>
+                </HeaderLeft>
             </CardTop>
 
             <AppDesc>{app.description || '暂无描述'}</AppDesc>
@@ -111,13 +120,15 @@ const CardTop = styled.div`
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
+    width: 100%;
 `
 
-const CardHeader = styled.div`
+const HeaderLeft = styled.div`
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 14px;
     min-width: 0;
+    width: 100%;
 `
 
 const IconWrapper = styled.div`
@@ -133,8 +144,8 @@ const IconWrapper = styled.div`
     overflow: hidden;
 
     svg {
-        width: 24px;
-        height: 24px;
+        width: 22px;
+        height: 22px;
         color: var(--color-font-secondary);
     }
 
@@ -150,25 +161,37 @@ const NameGroup = styled.div`
     flex-direction: column;
     gap: 6px;
     min-width: 0;
+    flex: 1;
+`
+
+const TitleRow = styled.div`
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
 `
 
 const AppName = styled.h4`
     margin: 0;
-    font-size: var(--font-size-regular);
-    font-weight: var(--font-weight-bold);
+    font-size: 16px;
+    font-weight: 600;
     color: var(--color-font-regular);
 
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    max-width: 220px;
 `
 
 const StatusBadge = styled.span`
-    font-size: var(--font-size-2xsmall);
-    font-weight: var(--font-weight-bold);
-    padding: 3px 10px;
-    border-radius: 20px;
-    width: fit-content;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    line-height: 1.4;
+    white-space: nowrap;
 
     &.active {
         color: var(--color-label-success);
@@ -187,29 +210,62 @@ const StatusBadge = styled.span`
     }
 `
 
-const CopyButton = styled.button<{ copied: boolean }>`
-    background: none;
-    border: 1px solid var(--color-card-border);
-    border-radius: 6px;
-    padding: 6px;
-    cursor: pointer;
-    display: flex;
+const AppIdChip = styled.button`
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    margin-left: auto;
-    flex-shrink: 0;
-    color: ${({ copied }) => (copied ? 'var(--color-label-success)' : 'var(--color-font-secondary)')};
-    transition: all 0.2s ease;
+    gap: 6px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background-color: rgba(0, 0, 0, 0.04);
+    border: 1px solid transparent;
+    cursor: pointer;
+    width: fit-content;
+    max-width: 100%;
+    color: var(--color-font-secondary);
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+    font-size: 11.5px;
+    transition: all 0.15s ease;
+    text-align: left;
+
+    .id-label {
+        font-weight: 600;
+        opacity: 0.75;
+        flex-shrink: 0;
+    }
+
+    .id-val {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 180px;
+    }
+
+    .copy-icon {
+        font-size: 11px;
+        flex-shrink: 0;
+        transition: transform 0.15s ease;
+
+        &.check {
+            color: #16a34a;
+        }
+    }
 
     &:hover {
         background-color: var(--color-card-bg);
-        border-color: var(--color-primary-500);
-        color: var(--color-primary-500);
+        border-color: var(--color-label-border);
+        color: var(--color-font-regular);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+
+        .copy-icon:not(.check) {
+            transform: scale(1.1);
+            color: var(--color-primary-500);
+        }
     }
 
-    svg {
-        width: 14px;
-        height: 14px;
+    &.copied {
+        background-color: rgba(34, 197, 94, 0.1);
+        border-color: rgba(34, 197, 94, 0.25);
+        color: #16a34a;
     }
 `
 
