@@ -15,7 +15,7 @@ const AccessDeniedWidget = () => {
             <TipsContainer>
                 <TipsWidget
                     float={false}
-                    message="当前会话为次要身份直接登录(非主要身份主动切换)，操作可能受限，如需操作或查看更多敏感信息，请进行提权登录或使用主要身份登录。"
+                    message="您当前使用的是游戏副角色（次要身份）快捷登录。出于账号安全保护，当前处于受限保护模式，管理设置与敏感操作已被限制。如需继续操作，可点击下方按钮验证主账号密码进行解锁，或在游戏内使用主角色重新登录。"
                     style={{ width: '100%' }}
                 />
             </TipsContainer>
@@ -23,9 +23,15 @@ const AccessDeniedWidget = () => {
                 <StopIcon bg="gray" />
                 <Title>操作受限</Title>
                 <Description>当前会话为次要会话或受限会话，请使用密码登录或使用主要游戏身份访问鉴权链接</Description>
+                <Title>访问权限受限</Title>
+                <Description>
+                    您当前处于受限保护模式（副角色快捷登录），无法访问此管理页面。
+                    <br />
+                    请验证主账号密码以解锁完全权限，或在游戏中使用主角色重新登录。
+                </Description>
                 <ButtonGroup>
                     <Button variant="primary" onClick={() => setElevateOpen(true)}>
-                        提权登录
+                        验证密码解锁
                     </Button>
                     <Button variant="ghost" onClick={logout}>
                         退出登录
@@ -76,6 +82,7 @@ const Description = styled.p`
     color: var(--color-font-regular);
     margin-top: 0px;
     margin-bottom: 24px;
+    line-height: 1.6;
 `
 
 const ButtonGroup = styled.div`

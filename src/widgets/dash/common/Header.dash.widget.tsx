@@ -87,7 +87,7 @@ const DashHeader = () => {
                                                         setElevateOpen(true)
                                                     }}
                                                     style={{ cursor: 'pointer' }}
-                                                    title="点击进行提权登录"
+                                                    title="受限模式：点击验证密码解锁完全权限"
                                                 >
                                                     受限模式
                                                 </ModeBadge>
@@ -105,7 +105,7 @@ const DashHeader = () => {
                                                 setElevateOpen(true)
                                             }}
                                         >
-                                            <HiShieldCheck /> 提权登录
+                                            <HiShieldCheck /> 验证密码解锁
                                         </MenuItem>
                                         <MenuDivider />
                                     </>

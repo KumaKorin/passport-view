@@ -6,6 +6,7 @@ import { useToast } from '@ui/Toast.ui'
 import ModalWidget from '@widgets/common/Modal.widget'
 import TipsWidget from '@widgets/common/Tips.widget'
 import AppCardWidget, { ActionBtn } from '@widgets/dash/openplatform/AppCard.dash.widget'
+import AppDetailWidget from '@widgets/dash/openplatform/AppDetail.dash.widget'
 import AppInfoFormWidget from '@widgets/dash/openplatform/AppInfoForm.dash.widget'
 import SecretDisplayWidget from '@widgets/dash/openplatform/SecretDisplay.dash.widget'
 import TransferFormWidget from '@widgets/dash/openplatform/TransferForm.dash.widget'
@@ -256,7 +257,20 @@ const OpenPlatformFeature = () => {
     return (
         <Wrapper>
             <TipsWidget
-                message="开放能力允许您创建和管理 OAuth 2.0 应用，以便第三方服务接入 Passport 统一身份认证。"
+                message={
+                    <span>
+                        开放平台目前采用非标准鉴权（接入文档暂未上线），支持第三方服务快速接入 Passport
+                        统一身份认证。Node.js 开发者可参考官方 SDK：
+                        <a
+                            href="https://github.com/MIAOMC-Server/passport-node-sdk"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            passport-node-sdk
+                        </a>
+                        。
+                    </span>
+                }
                 float={false}
                 style={{ marginBottom: '32px' }}
             />
@@ -265,7 +279,7 @@ const OpenPlatformFeature = () => {
                 <HeaderRow>
                     <div>
                         <Title>开放能力</Title>
-                        <SubTitle>管理您的 OAuth 2.0 应用，共 {apps.length} 个应用</SubTitle>
+                        <SubTitle>管理您的接入应用，共 {apps.length} 个应用</SubTitle>
                     </div>
                     {!isMember && (
                         <CreateBtn variant="primary" onClick={() => setModalType('create')} disabled={loading}>
@@ -289,7 +303,7 @@ const OpenPlatformFeature = () => {
                                     <>
                                         <ActionBtn
                                             variant="ghost"
-                                            title="详细信息"
+                                            title="应用信息"
                                             onClick={() => handleOpenDetail(app)}
                                             disabled={loading || submitting}
                                         >
@@ -297,7 +311,7 @@ const OpenPlatformFeature = () => {
                                         </ActionBtn>
                                         <ActionBtn
                                             variant="ghost"
-                                            title="编辑信息"
+                                            title="应用配置"
                                             onClick={() => handleOpenEdit(app)}
                                             disabled={loading || submitting}
                                         >
@@ -396,9 +410,9 @@ const OpenPlatformFeature = () => {
             {/* ---- Edit Modal ---- */}
             <ModalWidget
                 open={modalType === 'edit'}
-                title="编辑应用"
+                title="应用配置"
                 wide
-                confirmText={submitting ? '保存中...' : '保存'}
+                confirmText={submitting ? '保存中...' : '保存配置'}
                 cancelText="取消"
                 confirmDisabled={submitting}
                 closeOnOverlayClick={false}
@@ -488,88 +502,14 @@ const OpenPlatformFeature = () => {
             {/* ---- Detail Modal ---- */}
             <ModalWidget
                 open={modalType === 'detail'}
-                title="应用详细信息"
+                title="应用信息"
                 wide
                 hideActions
                 closeOnOverlayClick={true}
                 onConfirm={closeModal}
                 onCancel={closeModal}
             >
-                {editingApp && (
-                    <DetailBody>
-                        <DetailRow>
-                            <DetailLabel>App ID</DetailLabel>
-                            <DetailValueRow>
-                                <DetailValue code>{editingApp.id}</DetailValue>
-                                <CopySmallBtn
-                                    onClick={() => {
-                                        navigator.clipboard.writeText(editingApp.id)
-                                        showToast('App ID 已复制', { type: 'info' })
-                                    }}
-                                    title="复制 App ID"
-                                >
-                                    <FaCopy />
-                                </CopySmallBtn>
-                            </DetailValueRow>
-                        </DetailRow>
-                        <DetailRow>
-                            <DetailLabel>应用名称</DetailLabel>
-                            <DetailValue>{editingApp.name}</DetailValue>
-                        </DetailRow>
-                        <DetailRow>
-                            <DetailLabel>回调地址 (App URL)</DetailLabel>
-                            <DetailValue>{editingApp.app_url || '-'}</DetailValue>
-                        </DetailRow>
-                        <DetailRow>
-                            <DetailLabel>回调白名单 (Callback URLs)</DetailLabel>
-                            {editingApp.callback_urls && editingApp.callback_urls.length > 0 ? (
-                                <ScopeGroup>
-                                    {editingApp.callback_urls.map((u) => (
-                                        <ScopeTag key={u}>{u}</ScopeTag>
-                                    ))}
-                                </ScopeGroup>
-                            ) : (
-                                <DetailValue>-</DetailValue>
-                            )}
-                        </DetailRow>
-                        <DetailRow>
-                            <DetailLabel>Pairwise 标识</DetailLabel>
-                            <DetailValue>
-                                {editingApp.pairwise === true ? '已启用（每个应用获得独立的匿名用户标识）' : '未启用'}
-                            </DetailValue>
-                        </DetailRow>
-                        <DetailRow>
-                            <DetailLabel>应用类型</DetailLabel>
-                            <DetailValue>
-                                {editingApp.is_internal ? '内置应用 (Internal)' : '第三方应用 (External)'}
-                            </DetailValue>
-                        </DetailRow>
-                        <DetailRow>
-                            <DetailLabel>授权范围 (Scopes)</DetailLabel>
-                            {editingApp.scopes.length > 0 ? (
-                                <ScopeGroup>
-                                    {editingApp.scopes.map((scope) => (
-                                        <ScopeTag key={scope}>{scope}</ScopeTag>
-                                    ))}
-                                </ScopeGroup>
-                            ) : (
-                                <DetailValue>-</DetailValue>
-                            )}
-                        </DetailRow>
-                        <DetailRow>
-                            <DetailLabel>创建时间</DetailLabel>
-                            <DetailValue>
-                                {editingApp.created_at ? new Date(editingApp.created_at).toLocaleString() : '-'}
-                            </DetailValue>
-                        </DetailRow>
-                        <DetailRow>
-                            <DetailLabel>最后更新时间</DetailLabel>
-                            <DetailValue>
-                                {editingApp.updated_at ? new Date(editingApp.updated_at).toLocaleString() : '-'}
-                            </DetailValue>
-                        </DetailRow>
-                    </DetailBody>
-                )}
+                {editingApp && <AppDetailWidget app={editingApp} />}
             </ModalWidget>
         </Wrapper>
     )
@@ -704,61 +644,4 @@ const CopySmallBtn = styled.button`
         color: var(--color-primary-500);
         background-color: var(--color-primary-selected);
     }
-`
-
-const DetailBody = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 8px 0;
-`
-
-const DetailRow = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-`
-
-const DetailLabel = styled.span`
-    font-size: var(--font-size-xsmall);
-    color: var(--color-font-secondary);
-    font-weight: var(--font-weight-bold);
-`
-
-const DetailValueRow = styled.div`
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 8px 12px;
-    background-color: var(--color-card-secondary-bg);
-    border-radius: 6px;
-    border: 1px solid var(--color-card-border);
-`
-
-const DetailValue = styled.span<{ code?: boolean }>`
-    font-size: var(--font-size-small);
-    color: var(--color-font-regular);
-    ${({ code }) =>
-        code &&
-        `
-        font-family: var(--font-family-monospace);
-        word-break: break-all;
-    `}
-`
-
-const ScopeGroup = styled.div`
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-`
-
-const ScopeTag = styled.span`
-    font-size: var(--font-size-xsmall);
-    color: var(--color-primary-700);
-    background-color: var(--color-primary-selected);
-    border: 1px solid transparent;
-    padding: 4px 12px;
-    border-radius: 6px;
-    font-family: var(--font-family-monospace);
 `

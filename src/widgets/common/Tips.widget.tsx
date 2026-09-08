@@ -2,7 +2,7 @@ import styled from '@emotion/styled'
 import type React from 'react'
 
 interface TipsWidgetProps {
-    message: string
+    message: React.ReactNode
     float: boolean
     style?: React.CSSProperties
 }
@@ -79,5 +79,17 @@ const Container = styled.div`
     p {
         margin: 0;
         color: var(--color-font-secondary);
+
+        a {
+            color: var(--color-primary-500);
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            margin: 0 3px;
+            transition: color 0.2s ease;
+
+            &:hover {
+                color: var(--color-primary-600);
+            }
+        }
     }
 `

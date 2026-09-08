@@ -54,18 +54,18 @@ const ElevateModal = ({ open, onClose, onSuccess }: ElevateModalProps) => {
         try {
             const res = await authElevateSessionRequest({ password: trimmed })
             if (res.success) {
-                showToast('提权成功，已进入完全模式', { type: 'info' })
+                showToast('验证成功，已解锁完全权限', { type: 'info' })
                 await refresh()
                 onSuccess?.()
                 onClose()
             } else {
-                const message = res.message || '密码错误，提权失败'
+                const message = res.message || '密码错误，验证失败'
                 setErrorMsg(message)
                 showToast(message, { type: 'error' })
             }
         } catch (err) {
             console.error('Elevate session failed:', err)
-            const message = '网络异常，提权失败，请重试'
+            const message = '网络异常，验证失败，请重试'
             setErrorMsg(message)
             showToast(message, { type: 'error' })
         } finally {
@@ -83,9 +83,9 @@ const ElevateModal = ({ open, onClose, onSuccess }: ElevateModalProps) => {
     return (
         <ModalWidget
             open={open}
-            title="提权登录"
-            description="当前处于受限模式（次要身份登录）。请输入您的账户密码进行提权，以解锁完全管理权限。"
-            confirmText={submitting ? '正在提权...' : '提权登录'}
+            title="验证密码解锁"
+            description="当前处于受限保护模式（副角色快捷登录）。请输入您的主账号密码进行身份验证，以解锁完全管理权限。"
+            confirmText={submitting ? '正在验证...' : '验证解锁'}
             cancelText="取消"
             confirmDisabled={submitting || !password.trim()}
             closeOnOverlayClick={!submitting}
