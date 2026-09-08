@@ -46,10 +46,13 @@ export default AccessDeniedWidget
 const Wrapper = styled.div`
     display: flex;
     flex-direction: column;
+    margin: 0 auto;
     flex: 1;
     width: 100%;
-    min-height: 100%;
-    user-select: none;
+    height: 100%;
+    margin: 32px;
+    max-width: calc(100% - 64px);
+    box-sizing: border-box;
 `
 
 const TipsContainer = styled.div`
