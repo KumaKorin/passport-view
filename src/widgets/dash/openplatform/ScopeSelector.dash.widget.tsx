@@ -1,54 +1,13 @@
 import styled from '@emotion/styled'
+import { OAUTH_SCOPE_OPTIONS, resolveOAuthScopeMutex } from '@maps/oauth.scope.map'
 import { useEffect, useRef, useState } from 'react'
 import { FaCheck, FaChevronDown } from 'react-icons/fa6'
-
-// ---- Scope definitions & mutual exclusion rules ----
-
-interface ScopeOption {
-    value: string
-    label: string
-    description: string
-}
-
-const SCOPE_OPTIONS: ScopeOption[] = [
-    { value: 'passport:profile:basic', label: 'passport:profile:basic', description: '读取基础身份信息' },
-    { value: 'passport:profile:full', label: 'passport:profile:full', description: '读取完整身份信息' },
-    { value: 'passport:user:basic', label: 'passport:user:basic', description: '读取基础用户信息' },
-    { value: 'passport:user:full', label: 'passport:user:full', description: '读取完整用户信息' },
-    { value: 'passport:basic', label: 'passport:basic', description: '基础通行证权限' },
-    { value: 'passport:full', label: 'passport:full', description: '完整通行证权限（与所有其他权限互斥）' }
-]
-
-const resolveMutex = (selected: string[]): string[] => {
-    let result = [...selected]
-
-    // passport:full kills everything else
-    if (result.includes('passport:full')) {
-        return ['passport:full']
-    }
-
-    // passport:basic kills profile:basic and user:basic
-    if (result.includes('passport:basic')) {
-        result = result.filter((s) => s !== 'passport:profile:basic' && s !== 'passport:user:basic')
-    }
-
-    // If any of profile:basic or user:basic is selected, remove passport:basic
-    if (result.includes('passport:profile:basic') || result.includes('passport:user:basic')) {
-        result = result.filter((s) => s !== 'passport:basic')
-    }
-
-    return result
-}
-
-// ---- Props ----
 
 interface ScopeSelectorProps {
     value: string[]
     onChange: (scopes: string[]) => void
     disabled?: boolean
 }
-
-// ---- Component ----
 
 const ScopeSelector = ({ value, onChange, disabled = false }: ScopeSelectorProps) => {
     const [open, setOpen] = useState(false)
@@ -65,11 +24,41 @@ const ScopeSelector = ({ value, onChange, disabled = false }: ScopeSelectorProps
     }, [])
 
     const toggle = (scope: string) => {
-        const next = value.includes(scope) ? value.filter((s) => s !== scope) : [...value, scope]
-        onChange(resolveMutex(next))
+        onChange(resolveOAuthScopeMutex(value, scope))
     }
 
+    const levelOptions = OAUTH_SCOPE_OPTIONS.filter((opt) => opt.category === 'level')
+    const extensionOptions = OAUTH_SCOPE_OPTIONS.filter((opt) => opt.category === 'extension')
     const displayText = value.length > 0 ? value.join(', ') : '选择权限范围...'
+
+    const renderGroup = (title: string, options: typeof OAUTH_SCOPE_OPTIONS) => (
+        <GroupBlock key={title}>
+            <GroupTitle>{title}</GroupTitle>
+            {options.map((opt) => {
+                const checked = value.includes(opt.value)
+                return (
+                    <DropdownItem
+                        key={opt.value}
+                        $checked={checked}
+                        $disabled={disabled}
+                        onClick={() => !disabled && toggle(opt.value)}
+                    >
+                        <Checkbox $checked={checked}>{checked && <FaCheck />}</Checkbox>
+                        <ItemLabel>
+                            <ItemTitleRow>
+                                <code>{opt.value}</code>
+                                {opt.sensitivity === 'high' && <SensitivityTag className="high">高敏</SensitivityTag>}
+                                {opt.sensitivity === 'medium' && opt.category === 'extension' && (
+                                    <SensitivityTag className="medium">敏感</SensitivityTag>
+                                )}
+                            </ItemTitleRow>
+                            <span>{opt.description}</span>
+                        </ItemLabel>
+                    </DropdownItem>
+                )
+            })}
+        </GroupBlock>
+    )
 
     return (
         <Wrapper ref={wrapperRef}>
@@ -81,40 +70,8 @@ const ScopeSelector = ({ value, onChange, disabled = false }: ScopeSelectorProps
             </Trigger>
             {open && (
                 <Dropdown>
-                    {SCOPE_OPTIONS.map((opt) => {
-                        const checked = value.includes(opt.value)
-                        // Determine if this scope is disabled due to mutex
-                        const hasFull = value.includes('passport:full')
-                        const hasBasic = value.includes('passport:basic')
-                        const isProfileOrUserBasic =
-                            opt.value === 'passport:profile:basic' || opt.value === 'passport:user:basic'
-
-                        let itemDisabled = false
-                        if (hasFull && opt.value !== 'passport:full') itemDisabled = true
-                        if (hasBasic && isProfileOrUserBasic) itemDisabled = true
-                        if (
-                            (opt.value === 'passport:basic' && value.includes('passport:profile:basic')) ||
-                            (opt.value === 'passport:basic' && value.includes('passport:user:basic'))
-                        )
-                            itemDisabled = true
-
-                        return (
-                            <DropdownItem
-                                key={opt.value}
-                                $checked={checked}
-                                $disabled={itemDisabled}
-                                onClick={() => !itemDisabled && !disabled && toggle(opt.value)}
-                            >
-                                <Checkbox $checked={checked} $disabled={itemDisabled}>
-                                    {checked && <FaCheck />}
-                                </Checkbox>
-                                <ItemLabel>
-                                    <code>{opt.label}</code>
-                                    <span>{opt.description}</span>
-                                </ItemLabel>
-                            </DropdownItem>
-                        )
-                    })}
+                    {renderGroup('基础身份权限（单选）', levelOptions)}
+                    {renderGroup('按需敏感扩展（可多选）', extensionOptions)}
                 </Dropdown>
             )}
         </Wrapper>
@@ -122,10 +79,6 @@ const ScopeSelector = ({ value, onChange, disabled = false }: ScopeSelectorProps
 }
 
 export default ScopeSelector
-
-// ============================================================
-// Styled Components
-// ============================================================
 
 const Wrapper = styled.div`
     position: relative;
@@ -190,9 +143,25 @@ const Dropdown = styled.div`
     border: 1px solid var(--color-label-border);
     border-radius: 10px;
     box-shadow: 0 8px 24px var(--color-shadow);
-    padding: 4px;
-    max-height: 280px;
+    padding: 6px;
+    max-height: 290px;
     overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+`
+
+const GroupBlock = styled.div`
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+`
+
+const GroupTitle = styled.div`
+    font-size: var(--font-size-xsmall);
+    font-weight: 600;
+    color: var(--color-font-secondary);
+    padding: 4px 10px 2px;
 `
 
 const DropdownItem = styled.div<{ $checked: boolean; $disabled: boolean }>`
@@ -202,7 +171,7 @@ const DropdownItem = styled.div<{ $checked: boolean; $disabled: boolean }>`
     padding: 8px 10px;
     border-radius: 8px;
     cursor: ${(p) => (p.$disabled ? 'not-allowed' : 'pointer')};
-    opacity: ${(p) => (p.$disabled ? 0.4 : 1)};
+    opacity: ${(p) => (p.$disabled ? 0.45 : 1)};
     background-color: ${(p) => (p.$checked ? 'var(--color-primary-selected)' : 'transparent')};
     transition: background-color 0.15s;
 
@@ -212,7 +181,7 @@ const DropdownItem = styled.div<{ $checked: boolean; $disabled: boolean }>`
     }
 `
 
-const Checkbox = styled.span<{ $checked: boolean; $disabled: boolean }>`
+const Checkbox = styled.span<{ $checked: boolean }>`
     width: 18px;
     height: 18px;
     border-radius: 4px;
@@ -236,14 +205,42 @@ const ItemLabel = styled.div`
     gap: 2px;
     min-width: 0;
 
+    span {
+        font-size: var(--font-size-xsmall);
+        line-height: 1.4;
+        color: var(--color-font-secondary);
+    }
+`
+
+const ItemTitleRow = styled.div`
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+
     code {
         font-size: var(--font-size-xsmall);
         font-family: var(--font-family-monospace);
         color: var(--color-font-regular);
     }
+`
 
-    span {
-        font-size: var(--font-size-2xsmall);
-        color: var(--color-font-secondary);
+const SensitivityTag = styled.span`
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--font-size-xsmall);
+    line-height: 1.4;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-weight: 500;
+
+    &.medium {
+        color: var(--color-font-emphasis) !important;
+        background-color: var(--color-primary-light);
+    }
+
+    &.high {
+        color: var(--color-danger) !important;
+        background-color: var(--color-danger-bg);
     }
 `

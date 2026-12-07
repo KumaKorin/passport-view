@@ -60,7 +60,8 @@ const SecretValue = styled.div`
     code {
         flex: 1;
         font-family: var(--font-family-monospace);
-        font-size: var(--font-size-xsmall);
+        font-size: 13px;
+        line-height: 1.5;
         color: var(--color-font-regular);
         word-break: break-all;
     }

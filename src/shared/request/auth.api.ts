@@ -1,5 +1,6 @@
 import {
     type AuthCheckResponse,
+    type AuthElevateSessionResponse,
     type AuthFindPasswordResponse,
     type AuthLoginResponse,
     type AuthLogoutResponse,
@@ -57,7 +58,7 @@ export const authCheckRequest = async () => {
 }
 
 export const authFindPasswordRequest = async (data: AuthFindPasswordRequest) => {
-    const fetchResult = await requestUtil<AuthFindPasswordResponse>('/auth/find_password', {
+    const fetchResult = await requestUtil<AuthFindPasswordResponse>('/auth/find-password', {
         method: 'POST',
         body: data
     })
@@ -66,7 +67,7 @@ export const authFindPasswordRequest = async (data: AuthFindPasswordRequest) => 
 }
 
 export const authElevateSessionRequest = async (data: AuthElevateSessionRequest) => {
-    const fetchResult = await requestUtil('/auth/session/elevate', {
+    const fetchResult = await requestUtil<AuthElevateSessionResponse>('/auth/session/elevate', {
         method: 'POST',
         body: data
     })

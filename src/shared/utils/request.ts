@@ -53,6 +53,7 @@ export const requestUtil = async <T>(path: string, options?: RequestOptions): Pr
             return {
                 success: false,
                 status: res.status,
+                data: res.data.data,
                 message: res.data.message
             }
         }
@@ -60,7 +61,8 @@ export const requestUtil = async <T>(path: string, options?: RequestOptions): Pr
         return {
             success: true,
             status: res.status,
-            data: res.data.data
+            data: res.data.data,
+            message: res.data.message
         }
     } catch (err) {
         console.error('请求发生错误:', err)
@@ -68,6 +70,7 @@ export const requestUtil = async <T>(path: string, options?: RequestOptions): Pr
         if (axios.isAxiosError<ApiResponse<unknown>>(err)) {
             const responseStatus = err.response?.status
             const responseMessage = err.response?.data?.message
+            const responseData = err.response?.data?.data as T | undefined
 
             // HTTP 999: Challenge required — redirect to /challenge
             if (responseStatus === 999 && !window.location.pathname.startsWith('/challenge')) {
@@ -77,6 +80,7 @@ export const requestUtil = async <T>(path: string, options?: RequestOptions): Pr
             return {
                 success: false,
                 status: responseStatus ?? 500,
+                data: responseData,
                 message: responseMessage || err.message || '请求失败，请稍后重试'
             }
         }

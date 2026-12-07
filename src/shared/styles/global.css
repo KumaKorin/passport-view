@@ -43,8 +43,8 @@
     --font-size-2xlarge: 48px;
 
     /* 字体 */
-    --font-family-sans: 'pingfang', 'misans', 'Microsoft Yahei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    --font-family-monospace: 'Courier New', Courier, monospace;
+    --font-family-sans: 'pingfang', 'MiSans VF', 'Microsoft Yahei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    --font-family-monospace: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
 
     /* 字重 */
     --font-weight-light: 300;
@@ -175,7 +175,16 @@ body {
     margin: 0;
     padding: 0;
     font-family: var(--font-family-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     transition:
         background-color 0.3s ease,
         color 0.3s ease;
+}
+
+button,
+input,
+textarea,
+select {
+    font-family: inherit;
 }

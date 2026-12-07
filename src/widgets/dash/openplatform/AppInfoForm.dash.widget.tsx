@@ -1,4 +1,5 @@
 import styled from '@emotion/styled'
+import { SUBJECT_TYPE_META } from '@maps/oauth.scope.map'
 import { Input } from '@ui/Input.ui'
 import ScopeSelector from '@widgets/dash/openplatform/ScopeSelector.dash.widget'
 import { useState } from 'react'
@@ -6,6 +7,8 @@ import { FaAlignLeft, FaGlobe, FaImage, FaLink, FaTag, FaTrashCan } from 'react-
 
 interface AppInfoFormWidgetProps {
     mode: 'create' | 'edit'
+    subjectType?: 'user' | 'profile'
+    onSubjectTypeChange?: (v: 'user' | 'profile') => void
     name: string
     onNameChange: (v: string) => void
     desc: string
@@ -25,6 +28,8 @@ interface AppInfoFormWidgetProps {
 
 const AppInfoFormWidget = ({
     mode,
+    subjectType,
+    onSubjectTypeChange,
     name,
     onNameChange,
     desc,
@@ -67,6 +72,31 @@ const AppInfoFormWidget = ({
 
     return (
         <FormBody>
+            {mode === 'create' && subjectType !== undefined && onSubjectTypeChange && (
+                <Section>
+                    <SectionTitle>授权主体类型</SectionTitle>
+                    <SubjectTypeGrid>
+                        {(['profile', 'user'] as const).map((type) => {
+                            const active = subjectType === type
+                            const meta = SUBJECT_TYPE_META[type]
+                            return (
+                                <SubjectTypeCard
+                                    key={type}
+                                    type="button"
+                                    $active={active}
+                                    disabled={disabled}
+                                    onClick={() => onSubjectTypeChange(type)}
+                                >
+                                    <SubjectTypeTitle>{meta.label}</SubjectTypeTitle>
+                                    <SubjectTypeDesc>{meta.description}</SubjectTypeDesc>
+                                </SubjectTypeCard>
+                            )
+                        })}
+                    </SubjectTypeGrid>
+                    <SubjectHint>授权主体类型在创建后不可变更。</SubjectHint>
+                </Section>
+            )}
+
             <Section>
                 <SectionTitle>基本信息</SectionTitle>
                 <FieldGroup>
@@ -183,10 +213,13 @@ const AppInfoFormWidget = ({
                 </FieldGroup>
             </Section>
 
-            {mode === 'create' && scopes !== undefined && onScopesChange && (
+            {scopes !== undefined && onScopesChange && (
                 <Section>
                     <SectionTitle>权限范围</SectionTitle>
                     <ScopeSelector value={scopes} onChange={onScopesChange} disabled={disabled} />
+                    {mode === 'edit' && (
+                        <ScopeWarning>注意：修改权限范围将自动撤销该应用已有的全部用户授权。</ScopeWarning>
+                    )}
                 </Section>
             )}
 
@@ -318,7 +351,7 @@ const CallbackItem = styled.div`
     border: 1px solid var(--color-label-border);
     border-radius: 8px;
     font-size: 12.5px;
-    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+    font-family: var(--font-family-monospace);
     color: var(--color-font-regular);
 
     .cb-url {
@@ -425,4 +458,59 @@ const PairwiseDesc = styled.span`
     font-size: 12px;
     color: var(--color-font-secondary);
     line-height: 1.5;
+`
+
+const SubjectTypeGrid = styled.div`
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+
+    @media (max-width: 520px) {
+        grid-template-columns: 1fr;
+    }
+`
+
+const SubjectTypeCard = styled.button<{ $active: boolean }>`
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 4px;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    background-color: ${(p) => (p.$active ? 'var(--color-primary-selected)' : 'var(--color-card-secondary-bg)')};
+    border: 1.5px solid ${(p) => (p.$active ? 'var(--color-primary-500)' : 'var(--color-label-border)')};
+    transition: all 0.15s ease;
+
+    &:hover:not(:disabled) {
+        border-color: var(--color-primary-500);
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+`
+
+const SubjectTypeTitle = styled.span`
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--color-font-regular);
+`
+
+const SubjectTypeDesc = styled.span`
+    font-size: 12px;
+    color: var(--color-font-secondary);
+    line-height: 1.45;
+`
+
+const SubjectHint = styled.span`
+    font-size: 12px;
+    color: var(--color-font-secondary);
+`
+
+const ScopeWarning = styled.span`
+    font-size: 12px;
+    color: var(--color-danger);
 `

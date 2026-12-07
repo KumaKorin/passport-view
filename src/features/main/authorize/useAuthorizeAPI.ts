@@ -1,41 +1,260 @@
-import { appReadTicketRequest } from '@apis/app.api'
-import { profileAuthorizeRequest, profileSelectFetchListRequest, profileSelectRequest } from '@apis/profile.api'
+import { authElevateSessionRequest } from '@apis/auth.api'
+import { oauthAuthorizeRequest, oauthConsentRequest, oauthGetSubjectsRequest } from '@apis/oauth.api'
+import { profileListRequest } from '@apis/profile.api'
+import { userGetMeRequest } from '@apis/user.api'
 import { useQueryObject } from '@hooks/useQueryObject'
-import type { AppReadTicketResponse } from '@schema/api/app/response.schema'
-import type { ProfileItem } from '@schema/api/profile/response.schema'
+import { normalizeProfileRole, profileTextMap } from '@maps/profile.text.map'
+import type { OAuthSubjectsSuccessResponse } from '@schema/api/oauth/response.schema'
 import { useToast } from '@ui/Toast.ui'
 import { getProfileAvatar } from '@utils/getProfileAvatar'
-import { useCallback, useEffect, useState } from 'react'
+import { sortProfilesByPrimaryAndCreatedAt } from '@utils/sortProfiles'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
-export type AuthorizeStep = 'loading' | 'select' | 'authorize' | 'success' | 'failed' | 'aborted'
+export type AuthorizeStep = 'loading' | 'elevate' | 'select' | 'authorize' | 'success' | 'failed' | 'aborted'
 
 export type AuthorizeActiveStep = 0 | 1 | 2 | 3
 
-export interface AuthorizeProfile {
+export type AuthorizeAppInfo = OAuthSubjectsSuccessResponse['app_info']
+
+export interface AuthorizeSubject {
+    type: 'user' | 'profile'
     id: string
     name: string
     avatar: string | null
     role: string
-    isPrimary: boolean
-    isAuthorized: boolean
+    isPrimary?: boolean
+    alreadyConsented: boolean
+}
+
+const finalizeRedirectUrl = (rawUrl: string, currentTicket: string): string => {
+    try {
+        const parsed = new URL(rawUrl)
+        if (!parsed.searchParams.has('passport-ticket')) {
+            parsed.searchParams.set('passport-ticket', currentTicket)
+        }
+        return parsed.toString()
+    } catch {
+        if (rawUrl.includes('passport-ticket=')) {
+            return rawUrl
+        }
+        const separator = rawUrl.includes('?') ? '&' : '?'
+        return `${rawUrl}${separator}passport-ticket=${encodeURIComponent(currentTicket)}`
+    }
 }
 
 export const useAuthorizeAPI = () => {
     const query = useQueryObject()
     const navigate = useNavigate()
-    const { showError } = useToast()
+    const { showError, showToast } = useToast()
 
     const [step, setStep] = useState<AuthorizeStep>('loading')
     const [activeStep, setActiveStep] = useState<AuthorizeActiveStep>(1)
     const [ticket, setTicket] = useState<string | null>(null)
-    const [appInfo, setAppInfo] = useState<AppReadTicketResponse['app'] | null>(null)
-    const [profiles, setProfiles] = useState<AuthorizeProfile[]>([])
-    const [selectedProfile, setSelectedProfile] = useState<AuthorizeProfile | null>(null)
+    const [subjectType, setSubjectType] = useState<'user' | 'profile'>('profile')
+    const [appInfo, setAppInfo] = useState<AuthorizeAppInfo | null>(null)
+    const [subjects, setSubjects] = useState<AuthorizeSubject[]>([])
+    const [selectedSubject, setSelectedSubject] = useState<AuthorizeSubject | null>(null)
     const [redirectUrl, setRedirectUrl] = useState<string | null>(null)
+    const [errorMessage, setErrorMessage] = useState<string | null>(null)
+    const [submitting, setSubmitting] = useState(false)
     const [countdown, setCountdown] = useState(5)
+    const authorizingRef = useRef(false)
 
-    // Step 1: Validate ticket and fetch app info
+    const executeAuthorize = useCallback(
+        async (ticketValue: string, subject: AuthorizeSubject, skipConsent: boolean) => {
+            if (!ticketValue || authorizingRef.current) return
+
+            authorizingRef.current = true
+            setSubmitting(true)
+            try {
+                if (!skipConsent) {
+                    const consentRes = await oauthConsentRequest({
+                        ticket: ticketValue,
+                        subject_id: subject.id
+                    })
+
+                    if (!consentRes.success || !consentRes.data?.consent) {
+                        const msg = consentRes.message || '授权确认失败，请稍后重试'
+                        showError(msg, { position: 'top-center' })
+                        setErrorMessage(msg)
+                        setActiveStep(2)
+                        setStep('failed')
+                        return
+                    }
+                }
+
+                const authRes = await oauthAuthorizeRequest({
+                    ticket: ticketValue,
+                    subject_id: subject.id
+                })
+
+                if (!authRes.success || !authRes.data?.authorized || !authRes.data.redirect_to) {
+                    if (authRes.status === 403 && subject.type === 'user') {
+                        setActiveStep(1)
+                        setStep('elevate')
+                        showError(authRes.message || '请先提升会话权限后再授权', { position: 'top-center' })
+                        return
+                    }
+
+                    const msg = authRes.message || '完成授权失败，请重试'
+                    showError(msg, { position: 'top-center' })
+                    setErrorMessage(msg)
+                    setActiveStep(skipConsent ? 1 : 2)
+                    setStep('failed')
+                    return
+                }
+
+                const finalUrl = finalizeRedirectUrl(authRes.data.redirect_to, ticketValue)
+                setRedirectUrl(finalUrl)
+                setCountdown(5)
+                setActiveStep(3)
+                setStep('success')
+            } catch (err) {
+                console.error('执行授权错误:', err)
+                const msg = '授权请求发生错误，请稍后重试'
+                showError(msg, { position: 'top-center' })
+                setErrorMessage(msg)
+                setActiveStep(2)
+                setStep('failed')
+            } finally {
+                authorizingRef.current = false
+                setSubmitting(false)
+            }
+        },
+        [showError]
+    )
+
+    const fetchSubjects = useCallback(
+        async (ticketParam: string) => {
+            setStep('loading')
+            setErrorMessage(null)
+
+            try {
+                const res = await oauthGetSubjectsRequest({ ticket: ticketParam })
+
+                if (res.status === 401) {
+                    const currentUrl = `/authorize?ticket=${ticketParam}`
+                    navigate(`/login?redirect_to=${encodeURIComponent(currentUrl)}`)
+                    return
+                }
+
+                if (res.data && 'need_elevation' in res.data && res.data.need_elevation) {
+                    setSubjectType('user')
+                    setActiveStep(1)
+                    setStep('elevate')
+                    return
+                }
+
+                if (!res.success || !res.data) {
+                    const msg =
+                        res.status === 404 ? 'Ticket 已失效或不存在' : res.message || '获取授权信息失败，请检查链接'
+                    showError(msg, { position: 'top-center' })
+                    setErrorMessage(msg)
+                    setActiveStep(0)
+                    setStep('failed')
+                    return
+                }
+
+                if (!('subject_type' in res.data)) {
+                    const msg = '授权响应格式异常'
+                    showError(msg, { position: 'top-center' })
+                    setErrorMessage(msg)
+                    setActiveStep(0)
+                    setStep('failed')
+                    return
+                }
+
+                const payload = res.data
+                setAppInfo(payload.app_info)
+                setSubjectType(payload.subject_type)
+
+                if (payload.subject_type === 'user') {
+                    const meRes = await userGetMeRequest().catch(() => null)
+                    const displayName = meRes?.success && meRes.data?.user.display_name
+                        ? meRes.data.user.display_name
+                        : payload.subject.subject_name
+
+                    const userSubject: AuthorizeSubject = {
+                        type: 'user',
+                        id: payload.subject.subject_id,
+                        name: displayName,
+                        avatar: null,
+                        role: 'Passport 主账号',
+                        alreadyConsented: payload.subject.already_consented
+                    }
+
+                    setSubjects([userSubject])
+                    setSelectedSubject(userSubject)
+
+                    if (userSubject.alreadyConsented) {
+                        await executeAuthorize(ticketParam, userSubject, true)
+                    } else {
+                        setActiveStep(2)
+                        setStep('authorize')
+                    }
+                    return
+                }
+
+                const createdAtByProfileId = new Map<string, Date | string>()
+                if (payload.subjects.length > 1) {
+                    const profileListRes = await profileListRequest().catch(() => null)
+                    if (profileListRes?.success && Array.isArray(profileListRes.data)) {
+                        for (const p of profileListRes.data) {
+                            createdAtByProfileId.set(p.id, p.created_at)
+                        }
+                    }
+                }
+
+                const mappedProfiles: AuthorizeSubject[] = sortProfilesByPrimaryAndCreatedAt(
+                    payload.subjects.map((item) => {
+                        const normalizedRole = normalizeProfileRole(item.profile.player_role)
+                        return {
+                            type: 'profile' as const,
+                            id: item.subject_id,
+                            name: item.subject_name || '未知身份',
+                            avatar: item.subject_name ? getProfileAvatar(item.subject_name) : null,
+                            role: profileTextMap.role[normalizedRole] || item.profile.player_role || '未知角色',
+                            isPrimary: item.profile.is_primary,
+                            alreadyConsented: item.already_consented
+                        }
+                    }),
+                    (subject) => ({
+                        isPrimary: Boolean(subject.isPrimary),
+                        createdAt: createdAtByProfileId.get(subject.id)
+                    })
+                )
+
+                setSubjects(mappedProfiles)
+
+                if (mappedProfiles.length === 1) {
+                    const onlyProfile = mappedProfiles[0]
+                    setSelectedSubject(onlyProfile)
+
+                    if (onlyProfile.alreadyConsented) {
+                        await executeAuthorize(ticketParam, onlyProfile, true)
+                    } else {
+                        setActiveStep(2)
+                        setStep('authorize')
+                    }
+                    return
+                }
+
+                setSelectedSubject(null)
+                setActiveStep(1)
+                setStep('select')
+            } catch (err) {
+                console.error('授权流程错误:', err)
+                const msg = '请求发生错误，请重试'
+                showError(msg, { position: 'top-center' })
+                setErrorMessage(msg)
+                setActiveStep(0)
+                setStep('failed')
+            }
+        },
+        [executeAuthorize, navigate, showError]
+    )
+
     useEffect(() => {
         const ticketParam = query.ticket
 
@@ -46,220 +265,116 @@ export const useAuthorizeAPI = () => {
         }
 
         setTicket(ticketParam)
+        fetchSubjects(ticketParam)
+    }, [])
 
-        const fetchAppInfo = async () => {
+    const handleSubjectSelect = useCallback((subject: AuthorizeSubject) => {
+        setSelectedSubject(subject)
+    }, [])
+
+    const handleElevate = useCallback(
+        async (password: string): Promise<boolean> => {
+            if (!ticket) return false
+            if (!password) {
+                showError('请输入主账号密码', { position: 'top-center' })
+                return false
+            }
+
+            setSubmitting(true)
             try {
-                const res = await appReadTicketRequest({ ticket: ticketParam })
-
+                const res = await authElevateSessionRequest({ password })
                 if (!res.success) {
-                    // 未登录，跳转到登录页
-                    if (res.status === 401) {
-                        const currentUrl = `/authorize?ticket=${ticketParam}`
-                        navigate(`/login?redirect_to=${encodeURIComponent(currentUrl)}`)
-                        return
-                    }
-                    // ticket 无效或已过期
-                    if (res.status === 404) {
-                        showError('Ticket 已失效或不存在', { position: 'top-center' })
-                        setActiveStep(0)
-                        setStep('failed')
-                        return
-                    }
-                    showError(res.message || '无效的 ticket', { position: 'top-center' })
-                    setActiveStep(0)
-                    setStep('failed')
-                    return
+                    showError(res.message || '密码验证失败，请重试', { position: 'top-center' })
+                    return false
                 }
 
-                if (!res.data) {
-                    showError('获取应用信息失败', { position: 'top-center' })
-                    setActiveStep(0)
-                    setStep('failed')
-                    return
-                }
-
-                setAppInfo(res.data.app)
-
-                // Fetch available profiles
-                const profileRes = await profileSelectFetchListRequest({ ticket: ticketParam })
-
-                if (!profileRes.success || !profileRes.data) {
-                    showError(profileRes.message || '获取身份列表失败', { position: 'top-center' })
-                    setActiveStep(1)
-                    setStep('failed')
-                    return
-                }
-
-                const profileList = profileRes.data.profiles
-
-                const mappedProfiles: AuthorizeProfile[] = profileList.map(
-                    (p: ProfileItem & { is_authorized?: boolean }) => ({
-                        id: p.id,
-                        name: p.player?.player_name || '未知身份',
-                        avatar: p.player ? getProfileAvatar((p.player as unknown as { uuid: string }).uuid) : null,
-                        role: p.player?.role || '未知角色',
-                        isPrimary: p.is_primary,
-                        isAuthorized: p.is_authorized ?? false
-                    })
-                )
-
-                setProfiles(mappedProfiles)
-                setStep('select')
+                showToast('会话权限已提升', { type: 'info', position: 'top-center' })
             } catch (err) {
-                console.error('授权流程错误:', err)
-                showError('请求发生错误，请重试', { position: 'top-center' })
-                setActiveStep(0)
-                setStep('failed')
+                console.error('会话提权失败:', err)
+                showError('验证失败，请稍后重试', { position: 'top-center' })
+                return false
+            } finally {
+                setSubmitting(false)
             }
-        }
 
-        fetchAppInfo()
-    }, [])
+            await fetchSubjects(ticket)
+            return true
+        },
+        [fetchSubjects, showError, showToast, ticket]
+    )
 
-    // Handle profile selection
-    const handleProfileSelect = useCallback((profile: AuthorizeProfile) => {
-        setSelectedProfile(profile)
-    }, [])
-
-    // Step 2: Handle profile confirm
     const handleConfirm = useCallback(async () => {
-        if (!selectedProfile || !ticket) {
-            showError('请先选择身份', { position: 'top-center' })
+        if (!selectedSubject || !ticket) {
+            showError('请先选择授权主体', { position: 'top-center' })
             return
         }
 
-        // If profile is already authorized, proceed to select
-        if (selectedProfile.isAuthorized) {
-            const res = await profileSelectRequest({
-                ticket,
-                profile_id: selectedProfile.id
-            })
-
-            if (!res.success) {
-                showError(res.message || '授权失败', { position: 'top-center' })
-                setActiveStep(1)
-                setStep('failed')
-                return
-            }
-
-            if (res.data) {
-                if ('not_authorized' in res.data && res.data.not_authorized) {
-                    setActiveStep(1)
-                    setStep('failed')
-                    return
-                }
-
-                if ('redirect' in res.data && res.data.redirect) {
-                    let redirectTo: string
-                    if (!res.data.redirect.includes('passport-ticket=')) {
-                        redirectTo = `${res.data.redirect}?passport-ticket=${ticket}`
-                    } else {
-                        redirectTo = res.data.redirect
-                    }
-                    setRedirectUrl(redirectTo)
-                    setStep('success')
-                    return
-                }
-            }
-
-            setActiveStep(1)
-            setStep('failed')
+        if (selectedSubject.alreadyConsented) {
+            await executeAuthorize(ticket, selectedSubject, true)
             return
         }
 
-        // If profile is not authorized, switch to authorize step
         setActiveStep(2)
         setStep('authorize')
-    }, [selectedProfile, ticket, showError])
+    }, [executeAuthorize, selectedSubject, showError, ticket])
 
-    // Step 3: Handle authorize
     const handleAuthorize = useCallback(async () => {
-        if (!selectedProfile || !ticket) {
+        if (!selectedSubject || !ticket) {
             showError('授权参数错误', { position: 'top-center' })
             return
         }
 
-        const res = await profileAuthorizeRequest({
-            ticket,
-            profile_id: selectedProfile.id
-        })
+        await executeAuthorize(ticket, selectedSubject, false)
+    }, [executeAuthorize, selectedSubject, showError, ticket])
 
-        if (!res.success) {
-            showError(res.message || '授权失败', { position: 'top-center' })
-            setActiveStep(2)
-            setStep('failed')
-            return
-        }
+    const handleBackToSelect = useCallback(() => {
+        if (submitting) return
+        setActiveStep(1)
+        setStep('select')
+    }, [submitting])
 
-        // After authorize, proceed to select
-        const selectRes = await profileSelectRequest({
-            ticket,
-            profile_id: selectedProfile.id
-        })
-
-        if (!selectRes.success) {
-            showError(selectRes.message || '选择身份失败', { position: 'top-center' })
-            setActiveStep(2)
-            setStep('failed')
-            return
-        }
-
-        if (selectRes.data) {
-            if ('not_authorized' in selectRes.data && selectRes.data.not_authorized) {
-                setActiveStep(2)
-                setStep('failed')
-                return
-            }
-
-            if ('redirect' in selectRes.data && selectRes.data.redirect) {
-                setRedirectUrl(selectRes.data.redirect)
-                setStep('success')
-                return
-            }
-        }
-
-        setActiveStep(2)
-        setStep('failed')
-    }, [selectedProfile, ticket, showError])
-
-    // Handle abort
     const handleAbort = useCallback(() => {
+        if (submitting) return
         setStep('aborted')
-    }, [])
+    }, [submitting])
 
-    // Auto redirect after success
     useEffect(() => {
         if (step !== 'success' || !redirectUrl) return
 
-        const ticketParam = redirectUrl.includes('?') ? `&passport-ticket=${ticket}` : `?passport-ticket=${ticket}`
-        const fullUrl = `${redirectUrl}${ticketParam}`
-
-        const timer = setInterval(() => {
+        const timer = window.setInterval(() => {
             setCountdown((prev) => {
                 if (prev <= 1) {
-                    clearInterval(timer)
-                    window.location.href = fullUrl
+                    window.clearInterval(timer)
+                    window.location.href = redirectUrl
                     return 0
                 }
                 return prev - 1
             })
         }, 1000)
 
-        return () => clearInterval(timer)
-    }, [step, redirectUrl, ticket])
+        return () => window.clearInterval(timer)
+    }, [step, redirectUrl])
+
+    const loginSwitchUrl = ticket ? `/login?redirect_to=${encodeURIComponent(`/authorize?ticket=${ticket}`)}` : '/login'
 
     return {
         step,
         activeStep,
         ticket,
+        subjectType,
         appInfo,
-        profiles,
-        selectedProfile,
+        subjects,
+        selectedSubject,
         redirectUrl,
+        errorMessage,
+        submitting,
         countdown,
-        handleProfileSelect,
+        loginSwitchUrl,
+        handleSubjectSelect,
+        handleElevate,
         handleConfirm,
         handleAuthorize,
+        handleBackToSelect,
         handleAbort
     }
 }

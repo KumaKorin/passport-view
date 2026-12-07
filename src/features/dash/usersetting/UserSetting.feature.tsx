@@ -1,30 +1,20 @@
 import styled from '@emotion/styled'
 import { useUserSettingAPI } from '@features/dash/usersetting/useUserSettingAPI'
+import { useOtpCooldown } from '@hooks/useOtpCooldown'
 import { Button } from '@ui/Button.ui'
 import { Input } from '@ui/Input.ui'
+import { OtpInput } from '@ui/OtpInput.ui'
+import { SkeletonText, SoftReveal } from '@ui/Skeleton.ui'
+import { useToast } from '@ui/Toast.ui'
+import { formatDateTime } from '@utils/formatDateTime'
 import ModalWidget from '@widgets/common/Modal.widget'
 import { useMemo, useState } from 'react'
 import { BiSolidLogIn, BiSolidLogOut } from 'react-icons/bi'
-import { FaKey, FaTrashCan, FaUser } from 'react-icons/fa6'
+import { FaKey, FaShieldHalved, FaTrashCan, FaUser } from 'react-icons/fa6'
 import { MdEmail } from 'react-icons/md'
 import { useNavigate } from 'react-router'
 
 type ModalType = 'email' | 'display_name' | 'password' | 'logout' | null
-
-const formatDateTime = (value: string | null) => {
-    if (!value) return '-'
-    const date = new Date(value)
-    if (Number.isNaN(date.getTime())) return value
-
-    return date.toLocaleString('zh-CN', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-    })
-}
 
 const UserSettingFeature = () => {
     const navigate = useNavigate()
@@ -48,17 +38,21 @@ const UserSettingFeature = () => {
     const [modalValue, setModalValue] = useState('')
     const [credentialValue, setCredentialValue] = useState('')
     const [otpValue, setOtpValue] = useState('')
+    const [resendingOtp, setResendingOtp] = useState(false)
+    const { remaining, isCoolingDown, startCooldown, resetCooldown } = useOtpCooldown(60)
+    const { showToast } = useToast()
 
     const lastActiveText = useMemo(() => formatDateTime(lastLoginAt), [lastLoginAt])
     const modalOpen = modalType !== null
 
     const closeModal = () => {
-        if (submitting) return
+        if (submitting || resendingOtp) return
         setModalType(null)
         setModalPhase('input')
         setModalValue('')
         setCredentialValue('')
         setOtpValue('')
+        resetCooldown()
     }
 
     const handleCopyUID = async () => {
@@ -71,6 +65,7 @@ const UserSettingFeature = () => {
         setModalValue(email === '-' ? '' : email)
         setCredentialValue('')
         setOtpValue('')
+        resetCooldown()
     }
 
     const handleOpenDisplayNameModal = () => {
@@ -98,6 +93,7 @@ const UserSettingFeature = () => {
             if (modalPhase === 'input') {
                 const success = await updateEmail(modalValue, credentialValue)
                 if (success) {
+                    startCooldown(60)
                     setModalPhase('verify')
                 }
                 return
@@ -127,6 +123,20 @@ const UserSettingFeature = () => {
         }
 
         closeModal()
+    }
+
+    const handleResendEmailOtp = async () => {
+        if (submitting || resendingOtp || isCoolingDown) return
+        setResendingOtp(true)
+        try {
+            const ok = await updateEmail(modalValue, credentialValue)
+            if (ok) {
+                startCooldown(60)
+                showToast('验证码已重新发送至新邮箱', { type: 'info', position: 'top-center' })
+            }
+        } finally {
+            setResendingOtp(false)
+        }
     }
 
     const modalTitleMap: Record<NonNullable<ModalType>, string> = {
@@ -178,123 +188,151 @@ const UserSettingFeature = () => {
     return (
         <Wrapper>
             <Container>
-                <Title>我的账户</Title>
-                <SubTitle>管理你的身份信息与安全设置</SubTitle>
-                {error ? <StatusText className="error">{error}</StatusText> : null}
-                <SettingContainer>
-                    <p>账户信息</p>
-                    <SettingItem>
-                        <div className="setting-info">
-                            <div className="setting-icon">
-                                <FaUser />
+                <SoftReveal>
+                    <Title>我的账户</Title>
+                    <SubTitle>管理你的身份信息与安全设置</SubTitle>
+                    {error ? <StatusText className="error">{error}</StatusText> : null}
+                    <SettingContainer>
+                        <p>账户信息</p>
+                        <SettingItem>
+                            <div className="setting-info">
+                                <div className="setting-icon">
+                                    <FaUser />
+                                </div>
+                                <div className="setting-name">
+                                    <h2>Passport UID</h2>
+                                    {loading ? <SkeletonText $width="130px" $height="16px" /> : <p>{uid}</p>}
+                                </div>
                             </div>
-                            <div className="setting-name">
-                                <h2>Passport UID</h2>
-                                <p>{loading ? '加载中...' : uid}</p>
+                            <StyledBtn variant="ghost" onClick={handleCopyUID} disabled={loading || copyUIDCoolingDown}>
+                                {copyUIDCoolingDown ? '已复制' : '复制UID'}
+                            </StyledBtn>
+                        </SettingItem>
+                        <SettingItem>
+                            <div className="setting-info">
+                                <div className="setting-icon">
+                                    <MdEmail />
+                                </div>
+                                <div className="setting-name">
+                                    <h2>账户绑定邮箱</h2>
+                                    {loading ? <SkeletonText $width="170px" $height="16px" /> : <p>{email}</p>}
+                                </div>
                             </div>
-                        </div>
-                        <StyledBtn variant="ghost" onClick={handleCopyUID} disabled={loading || copyUIDCoolingDown}>
-                            {copyUIDCoolingDown ? '已复制' : '复制UID'}
-                        </StyledBtn>
-                    </SettingItem>
-                    <SettingItem>
-                        <div className="setting-info">
-                            <div className="setting-icon">
-                                <MdEmail />
+                            <StyledBtn
+                                variant="ghost"
+                                onClick={handleOpenEmailModal}
+                                disabled={loading || !!submitting}
+                            >
+                                {submitting === 'email' ? '处理中...' : '修改邮箱'}
+                            </StyledBtn>
+                        </SettingItem>
+                        <SettingItem>
+                            <div className="setting-info">
+                                <div className="setting-icon">
+                                    <FaUser />
+                                </div>
+                                <div className="setting-name">
+                                    <h2>显示昵称</h2>
+                                    {loading ? <SkeletonText $width="120px" $height="16px" /> : <p>{displayName}</p>}
+                                </div>
                             </div>
-                            <div className="setting-name">
-                                <h2>账户绑定邮箱</h2>
-                                <p>{loading ? '加载中...' : email}</p>
-                            </div>
-                        </div>
-                        <StyledBtn variant="ghost" onClick={handleOpenEmailModal} disabled={loading || !!submitting}>
-                            {submitting === 'email' ? '处理中...' : '修改邮箱'}
-                        </StyledBtn>
-                    </SettingItem>
-                    <SettingItem>
-                        <div className="setting-info">
-                            <div className="setting-icon">
-                                <FaUser />
-                            </div>
-                            <div className="setting-name">
-                                <h2>显示昵称</h2>
-                                <p>{loading ? '加载中...' : displayName}</p>
-                            </div>
-                        </div>
-                        <StyledBtn
-                            variant="ghost"
-                            onClick={handleOpenDisplayNameModal}
-                            disabled={loading || !!submitting}
-                        >
-                            {submitting === 'display_name' ? '处理中...' : '修改昵称'}
-                        </StyledBtn>
-                    </SettingItem>
+                            <StyledBtn
+                                variant="ghost"
+                                onClick={handleOpenDisplayNameModal}
+                                disabled={loading || !!submitting}
+                            >
+                                {submitting === 'display_name' ? '处理中...' : '修改昵称'}
+                            </StyledBtn>
+                        </SettingItem>
 
-                    <p>安全设置</p>
-                    <SettingItem>
-                        <div className="setting-info">
-                            <div className="setting-icon">
-                                <FaKey />
+                        <p>安全设置</p>
+                        <SettingItem>
+                            <div className="setting-info">
+                                <div className="setting-icon">
+                                    <FaKey />
+                                </div>
+                                <div className="setting-name">
+                                    <h2>账户密码</h2>
+                                    <p className="success">当前密码已设置</p>
+                                </div>
                             </div>
-                            <div className="setting-name">
-                                <h2>账户密码</h2>
-                                <p className="success">当前密码已设置</p>
+                            <StyledBtn
+                                variant="ghost"
+                                onClick={handleOpenPasswordModal}
+                                disabled={loading || !!submitting}
+                            >
+                                {submitting === 'password' ? '处理中...' : '修改密码'}
+                            </StyledBtn>
+                        </SettingItem>
+                        <SettingItem>
+                            <div className="setting-info">
+                                <div className="setting-icon">
+                                    <FaShieldHalved />
+                                </div>
+                                <div className="setting-name">
+                                    <h2>已授权应用</h2>
+                                    <p>管理第三方应用授权</p>
+                                </div>
                             </div>
-                        </div>
-                        <StyledBtn variant="ghost" onClick={handleOpenPasswordModal} disabled={loading || !!submitting}>
-                            {submitting === 'password' ? '处理中...' : '修改密码'}
-                        </StyledBtn>
-                    </SettingItem>
-                    <SettingItem>
-                        <div className="setting-info">
-                            <div className="setting-icon">
-                                <BiSolidLogIn />
+                            <StyledBtn
+                                variant="ghost"
+                                onClick={() => navigate('/dashboard/authorizations')}
+                                disabled={loading || !!submitting}
+                            >
+                                管理授权
+                            </StyledBtn>
+                        </SettingItem>
+                        <SettingItem>
+                            <div className="setting-info">
+                                <div className="setting-icon">
+                                    <BiSolidLogIn />
+                                </div>
+                                <div className="setting-name">
+                                    <h2>上次活跃</h2>
+                                    {loading ? <SkeletonText $width="160px" $height="16px" /> : <p>{lastActiveText}</p>}
+                                </div>
                             </div>
-                            <div className="setting-name">
-                                <h2>上次活跃</h2>
-                                <p>{loading ? '加载中...' : lastActiveText}</p>
+                            <StyledBtn variant="ghost" disabled>
+                                查看更多
+                            </StyledBtn>
+                        </SettingItem>
+                        <DangerDivider>
+                            <div className="line" />
+                            <div className="label">危险操作</div>
+                            <div className="line" />
+                        </DangerDivider>
+                        <DangerSettingItem>
+                            <div className="setting-info">
+                                <div className="setting-icon">
+                                    <BiSolidLogOut />
+                                </div>
+                                <div className="setting-name">
+                                    <h2>登出全部会话</h2>
+                                    <p>强制作废关于当前账户的所有会话（包括当前会话）</p>
+                                </div>
                             </div>
-                        </div>
-                        <StyledBtn variant="ghost" disabled>
-                            查看更多
-                        </StyledBtn>
-                    </SettingItem>
-                    <DangerDivider>
-                        <div className="line" />
-                        <div className="label">危险操作</div>
-                        <div className="line" />
-                    </DangerDivider>
-                    <DangerSettingItem>
-                        <div className="setting-info">
-                            <div className="setting-icon">
-                                <BiSolidLogOut />
+                            <StyledBtn
+                                variant="dangerGhost"
+                                onClick={handleOpenLogoutModal}
+                                disabled={loading || !!submitting}
+                            >
+                                {submitting === 'logout' ? '处理中...' : '登出会话'}
+                            </StyledBtn>
+                        </DangerSettingItem>
+                        <DangerSettingItem>
+                            <div className="setting-info">
+                                <div className="setting-icon">
+                                    <FaTrashCan />
+                                </div>
+                                <div className="setting-name">
+                                    <h2>删除账户</h2>
+                                    <p>永久删除当前账户及其所有数据</p>
+                                </div>
                             </div>
-                            <div className="setting-name">
-                                <h2>登出全部会话</h2>
-                                <p>强制作废关于当前账户的所有会话（包括当前会话）</p>
-                            </div>
-                        </div>
-                        <StyledBtn
-                            variant="dangerGhost"
-                            onClick={handleOpenLogoutModal}
-                            disabled={loading || !!submitting}
-                        >
-                            {submitting === 'logout' ? '处理中...' : '登出会话'}
-                        </StyledBtn>
-                    </DangerSettingItem>
-                    <DangerSettingItem>
-                        <div className="setting-info">
-                            <div className="setting-icon">
-                                <FaTrashCan />
-                            </div>
-                            <div className="setting-name">
-                                <h2>删除账户</h2>
-                                <p>永久删除当前账户及其所有数据</p>
-                            </div>
-                        </div>
-                        <StyledBtn variant="danger">联系管理员</StyledBtn>
-                    </DangerSettingItem>
-                </SettingContainer>
+                            <StyledBtn variant="danger">联系管理员</StyledBtn>
+                        </DangerSettingItem>
+                    </SettingContainer>
+                </SoftReveal>
             </Container>
             <ModalWidget
                 open={modalOpen}
@@ -310,12 +348,16 @@ const UserSettingFeature = () => {
             >
                 {modalType === 'logout' ? null : isEmailVerify ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                        <Input
+                        <OtpInput
                             type="text"
                             value={otpValue}
                             placeholder="请输入 6 位邮箱验证码"
                             onChange={(event) => setOtpValue(event.target.value)}
-                            disabled={!!submitting}
+                            disabled={!!submitting && !resendingOtp}
+                            cooldown={remaining}
+                            resending={resendingOtp}
+                            onResend={handleResendEmailOtp}
+                            autoFocus
                         />
                     </div>
                 ) : (

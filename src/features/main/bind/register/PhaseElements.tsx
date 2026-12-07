@@ -1,8 +1,11 @@
 import styled from '@emotion/styled'
 import { useBindAPI } from '@features/main/bind/useBindAPI'
+import { useOtpCooldown } from '@hooks/useOtpCooldown'
 import { Button } from '@ui/Button.ui'
 import { Input } from '@ui/Input.ui'
-import React, { useEffect, useRef } from 'react'
+import { OtpInput } from '@ui/OtpInput.ui'
+import { useToast } from '@ui/Toast.ui'
+import React, { useEffect, useRef, useState } from 'react'
 import { FaKey, FaUnlock } from 'react-icons/fa6'
 import { MdEmail } from 'react-icons/md'
 import { Link } from 'react-router'
@@ -14,6 +17,9 @@ type RegisterToBindPhaseElementProps = {
 
 export const RegisterToBindPhaseElement = ({ currentPhase, handleNext }: RegisterToBindPhaseElementProps) => {
     const { stage, error, submitBind, reset } = useBindAPI()
+    const { remaining, isCoolingDown, startCooldown } = useOtpCooldown(60)
+    const { showToast } = useToast()
+    const [resending, setResending] = useState(false)
 
     const email = useRef<HTMLInputElement>(null)
     const password = useRef<HTMLInputElement>(null)
@@ -26,7 +32,7 @@ export const RegisterToBindPhaseElement = ({ currentPhase, handleNext }: Registe
 
     const handleBinding = async (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault()
-        if (stage === 'loading') return
+        if (stage === 'loading' || resending) return
 
         if (currentPhase === 'fill') {
             if (!email.current || !password.current) return
@@ -43,6 +49,7 @@ export const RegisterToBindPhaseElement = ({ currentPhase, handleNext }: Registe
 
             if (success) {
                 registerCredentialRef.current = { identifier, password: passwordValue }
+                startCooldown(60)
                 handleNext()
             }
             return
@@ -61,6 +68,28 @@ export const RegisterToBindPhaseElement = ({ currentPhase, handleNext }: Registe
             if (success) {
                 handleNext()
             }
+        }
+    }
+
+    const handleResend = async () => {
+        if (!registerCredentialRef.current || stage === 'loading' || resending || isCoolingDown) return
+
+        setResending(true)
+        try {
+            const ok = await submitBind({
+                type: 'new',
+                identifier: registerCredentialRef.current.identifier,
+                password: registerCredentialRef.current.password,
+                OTP: null
+            })
+
+            if (ok) {
+                reset()
+                startCooldown(60)
+                showToast('验证码已重新发送至您的邮箱', { type: 'info', position: 'top-center' })
+            }
+        } finally {
+            setResending(false)
         }
     }
 
@@ -100,17 +129,25 @@ export const RegisterToBindPhaseElement = ({ currentPhase, handleNext }: Registe
     ) : (
         <StyledForm key="verifyEmail" onSubmit={handleBinding}>
             <InputGroup>
-                <StyledInput
+                <StyledOtpInput
                     placeholder={'请输入邮件验证码'}
                     id="emailCode"
                     name="emailCode"
                     required
                     icon={<FaUnlock />}
                     ref={OTP}
-                ></StyledInput>
+                    disabled={stage === 'loading' && !resending}
+                    cooldown={remaining}
+                    resending={resending}
+                    onResend={handleResend}
+                />
             </InputGroup>
             {error && <ErrorText>{error}</ErrorText>}
-            <StyledBtn variant={stage === 'idle' ? 'primary' : 'disabled'} type="submit" disabled={stage !== 'idle'}>
+            <StyledBtn
+                variant={stage === 'idle' && !resending ? 'primary' : 'disabled'}
+                type="submit"
+                disabled={stage !== 'idle' || resending}
+            >
                 {stage === 'idle' ? '验证邮箱' : '验证中...'}
             </StyledBtn>
         </StyledForm>
@@ -137,6 +174,11 @@ const StyledInput = styled(Input)`
     margin: 0 auto;
 
     transition: all 0.2s;
+`
+
+const StyledOtpInput = styled(OtpInput)`
+    width: min(100%, 300px);
+    margin: 0 auto;
 `
 
 const StyledForm = styled.form`

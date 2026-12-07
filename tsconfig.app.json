@@ -37,7 +37,9 @@
             "@utils/*": ["./src/shared/utils/*"],
             "@maps/*": ["./src/shared/maps/*"],
             "@apis/*": ["./src/shared/request/*"],
-            "@context/*": ["./src/shared/context/*"]
+            "@context/*": ["./src/shared/context/*"],
+            "@passport-types/*": ["./src/shared/types/*"],
+            "@admin/*": ["./src/admin/*"]
         }
     },
     "include": ["src/**/*"],

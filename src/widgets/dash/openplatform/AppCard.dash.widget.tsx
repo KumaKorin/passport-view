@@ -2,40 +2,31 @@ import styled from '@emotion/styled'
 import type { AppItem } from '@schema/api/app/response.schema'
 import { Button } from '@ui/Button.ui'
 import { useToast } from '@ui/Toast.ui'
+import { formatDateTime } from '@utils/formatDateTime'
 import type { ReactNode } from 'react'
 import { useCallback, useRef, useState } from 'react'
-import { FaCheck, FaCode, FaRegCopy } from 'react-icons/fa6'
+import { FaCheck, FaRegCopy } from 'react-icons/fa6'
+import { PiPlugsFill } from 'react-icons/pi'
 
 interface AppCardWidgetProps {
     app: AppItem
     actions: ReactNode
 }
 
-const normalizeStatus = (status: string): 'active' | 'inactive' | 'suspended' => {
+const normalizeStatus = (status: string): 'active' | 'inactive' | 'suspended' | 'deleted' => {
     const lower = status.toLowerCase()
-    if (lower === 'active' || lower === 'inactive' || lower === 'suspended') return lower
+    if (lower === 'active' || lower === 'inactive' || lower === 'suspended' || lower === 'deleted') return lower
     return 'inactive'
 }
 
-const statusLabelMap: Record<'active' | 'inactive' | 'suspended', string> = {
+const statusLabelMap: Record<'active' | 'inactive' | 'suspended' | 'deleted', string> = {
     active: '正常',
     inactive: '停用',
-    suspended: '已暂停'
+    suspended: '已暂停',
+    deleted: '已删除'
 }
 
-const formatDate = (value: Date | string | null): string => {
-    if (!value) return '-'
-    const date = value instanceof Date ? value : new Date(value)
-    if (Number.isNaN(date.getTime())) return '-'
-
-    return date.toLocaleString('zh-CN', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit'
-    })
-}
+const formatDate = (value: Date | string | null): string => formatDateTime(value)
 
 const AppCardWidget = ({ app, actions }: AppCardWidgetProps) => {
     const { showToast } = useToast()
@@ -54,7 +45,9 @@ const AppCardWidget = ({ app, actions }: AppCardWidgetProps) => {
         <Card>
             <CardTop>
                 <HeaderLeft>
-                    <IconWrapper>{app.app_icon ? <img src={app.app_icon} alt={app.name} /> : <FaCode />}</IconWrapper>
+                    <IconWrapper>
+                        {app.app_icon ? <img src={app.app_icon} alt={app.name} /> : <PiPlugsFill />}
+                    </IconWrapper>
                     <NameGroup>
                         <TitleRow>
                             <AppName title={app.name}>{app.name}</AppName>
@@ -184,10 +177,10 @@ const AppName = styled.h4`
 `
 
 const StatusBadge = styled.span`
-    font-size: 11px;
-    font-weight: 600;
+    font-size: var(--font-size-xsmall);
+    font-weight: 500;
     padding: 2px 8px;
-    border-radius: 12px;
+    border-radius: 6px;
     display: inline-flex;
     align-items: center;
     line-height: 1.4;
@@ -204,7 +197,8 @@ const StatusBadge = styled.span`
         border: 1px solid var(--color-label-border);
     }
 
-    &.suspended {
+    &.suspended,
+    &.deleted {
         color: var(--color-danger);
         background-color: var(--color-danger-bg);
     }
@@ -222,8 +216,9 @@ const AppIdChip = styled.button`
     width: fit-content;
     max-width: 100%;
     color: var(--color-font-secondary);
-    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
-    font-size: 11.5px;
+    font-family: var(--font-family-monospace);
+    font-size: var(--font-size-xsmall);
+    line-height: 1.4;
     transition: all 0.15s ease;
     text-align: left;
 
@@ -241,7 +236,7 @@ const AppIdChip = styled.button`
     }
 
     .copy-icon {
-        font-size: 11px;
+        font-size: 12px;
         flex-shrink: 0;
         transition: transform 0.15s ease;
 

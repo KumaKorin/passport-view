@@ -4,11 +4,10 @@ import type {
     AppEditResponse,
     AppListResponse,
     AppReadResponse,
-    AppReadTicketResponse,
     AppRotateSecretResponse,
     AppTransferResponse
 } from '@schema/api/app/response.schema'
-import type { AppCreateRequest, AppEditRequest, AppReadTicketQuery, AppTransferRequest } from '@schema/app.schema'
+import type { AppCreateRequest, AppEditRequest, AppTransferRequest } from '@schema/app.schema'
 import { requestUtil } from '@utils/request'
 
 export const appCreateRequest = async (data: AppCreateRequest) => {
@@ -22,14 +21,6 @@ export const appCreateRequest = async (data: AppCreateRequest) => {
 export const appListRequest = async () => {
     const fetchResult = await requestUtil<AppListResponse>('/app/list', {
         method: 'GET'
-    })
-    return fetchResult
-}
-
-export const appReadTicketRequest = async (query: AppReadTicketQuery) => {
-    const fetchResult = await requestUtil<AppReadTicketResponse>('/app/read-ticket', {
-        method: 'GET',
-        query
     })
     return fetchResult
 }
@@ -67,7 +58,7 @@ export const appReadAppDetailRequest = async (appId: string) => {
 export const appDeleteRequest = async (appId: string, otp?: string) => {
     const fetchResult = await requestUtil<AppDeleteResponse>(`/app/${appId}/delete`, {
         method: 'POST',
-        body: otp ? { otp } : undefined
+        body: otp ? { otp } : {}
     })
     return fetchResult
 }

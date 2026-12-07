@@ -1,13 +1,17 @@
 {
     "name": "view",
     "private": true,
-    "version": "1.0.3",
+    "version": "1.1.0-rc1",
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "build": "tsc -b && vite build",
+        "dev:admin": "vite --config vite.admin.config.ts",
+        "build": "tsc -b && vite build && vite build --config vite.admin.config.ts",
+        "build:main": "tsc -b && vite build",
+        "build:admin": "tsc -b && vite build --config vite.admin.config.ts",
         "lint": "eslint .",
-        "preview": "vite preview"
+        "preview": "vite preview",
+        "preview:admin": "vite preview --config vite.admin.config.ts"
     },
     "dependencies": {
         "@emotion/react": "^11.14.0",

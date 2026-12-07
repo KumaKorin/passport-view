@@ -120,7 +120,8 @@ export const useOpenPlatformAPI = () => {
             setLoading(true)
             try {
                 const res = await appDeleteRequest(appId, otp)
-                if (res.success) {
+                const isOtpSent = Boolean(res.data && 'sent_otp' in res.data && res.data.sent_otp)
+                if (res.success && !isOtpSent) {
                     await fetchAppList()
                 }
                 return res

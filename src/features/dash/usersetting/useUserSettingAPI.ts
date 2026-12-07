@@ -57,7 +57,7 @@ export const useUserSettingAPI = () => {
     const uid = user?.username ?? '-'
     const email = user?.email ?? '-'
     const displayName = user?.display_name ?? '-'
-    const lastLoginAt = user?.last_login_at ? new Date(user.last_login_at).toLocaleString() : null
+    const lastLoginAt = user?.last_login_at ?? null
 
     useEffect(() => {
         return () => {

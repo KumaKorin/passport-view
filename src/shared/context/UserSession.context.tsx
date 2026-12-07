@@ -3,6 +3,7 @@ import { userGetMeRequest } from '@apis/user.api'
 import { normalizeRole, type ProfileRole } from '@maps/profile.text.map'
 import type { UserMeResponse } from '@schema/api/user/response.schema'
 import { DEFAULT_AVATAR_URL, getProfileAvatar } from '@utils/getProfileAvatar'
+import { sortProfilesByPrimaryAndCreatedAt } from '@utils/sortProfiles'
 import type { ReactNode } from 'react'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -93,7 +94,14 @@ export const UserSessionProvider = ({ children }: { children: ReactNode }) => {
     const isPrimary = data?.is_primary ?? false
     const mode: SessionMode = isPrimary ? 'full' : 'restricted'
     const user = data?.user ?? null
-    const profiles = useMemo(() => data?.profiles ?? [], [data?.profiles])
+    const profiles = useMemo(
+        () =>
+            sortProfilesByPrimaryAndCreatedAt(data?.profiles ?? [], (p) => ({
+                isPrimary: p.is_primary,
+                createdAt: p.created_at
+            })),
+        [data?.profiles]
+    )
     const session = data?.session ?? null
 
     // 1. currentProfile: 匹配 session.profile_id 的 profile，或根据 associated_player 构造
@@ -104,7 +112,7 @@ export const UserSessionProvider = ({ children }: { children: ReactNode }) => {
         if (session.associated_player) {
             return {
                 id: session.profile_id,
-                status: 'normal',
+                status: 'active',
                 status_reason: null,
                 user_id: user?.id ?? '',
                 player_id: session.associated_player.player_id,
@@ -141,29 +149,33 @@ export const UserSessionProvider = ({ children }: { children: ReactNode }) => {
         let avatar = DEFAULT_AVATAR_URL
         let displayName = user?.display_name || user?.username || '未登录'
         let roleStr: string | undefined = user?.global_role
+        let resolvedPlayerName: string | undefined
 
         if (currentProfile) {
             if (currentProfile.player?.player_name) {
-                avatar = getProfileAvatar(currentProfile.player.player_name)
-                displayName = currentProfile.player.player_name
+                resolvedPlayerName = currentProfile.player.player_name
+                avatar = getProfileAvatar(resolvedPlayerName)
+                displayName = resolvedPlayerName
             }
             roleStr = currentProfile.player?.role || user?.global_role
         } else if (isPrimary) {
             if (primaryProfile?.player?.player_name) {
-                avatar = getProfileAvatar(primaryProfile.player.player_name)
-                displayName = primaryProfile.player.player_name
+                resolvedPlayerName = primaryProfile.player.player_name
+                avatar = getProfileAvatar(resolvedPlayerName)
+                displayName = resolvedPlayerName
             }
             roleStr = primaryProfile?.player?.role || user?.global_role
         } else {
             if (secondaryProfile?.player?.player_name) {
-                avatar = getProfileAvatar(secondaryProfile.player.player_name)
-                displayName = secondaryProfile.player.player_name
+                resolvedPlayerName = secondaryProfile.player.player_name
+                avatar = getProfileAvatar(resolvedPlayerName)
+                displayName = resolvedPlayerName
             }
             roleStr = secondaryProfile?.player?.role || user?.global_role
         }
 
         // 特殊处理：如果 displayName 和用户名相同，提示设置昵称（针对无游戏名的纯用户）
-        if (user && !currentProfile?.player?.player_name && user.display_name === user.username) {
+        if (user && !resolvedPlayerName && user.display_name === user.username) {
             displayName = '请设置昵称'
         }
 

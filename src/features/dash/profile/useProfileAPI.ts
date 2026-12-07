@@ -29,7 +29,7 @@ export const useProfileAPI = () => {
             try {
                 const res = await profileChangePrimaryRequest(data)
                 if (res.success) {
-                    await Promise.all([refreshSession(), fetchProfileList()])
+                    await refreshSession()
                 }
                 return res
             } catch (err) {
@@ -39,7 +39,7 @@ export const useProfileAPI = () => {
                 setLoading(false)
             }
         },
-        [fetchProfileList, refreshSession]
+        [refreshSession]
     )
 
     return {

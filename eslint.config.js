@@ -35,7 +35,10 @@ export default [
             },
             globals: {
                 ...globals.browser,
-                ...globals.node
+                ...globals.node,
+                __BUILD_VERSION__: 'readonly',
+                __APP_VERSION__: 'readonly',
+                __COMMIT_HASH__: 'readonly'
             }
         },
         plugins: {

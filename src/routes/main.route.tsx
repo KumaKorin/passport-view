@@ -1,6 +1,7 @@
 import MainLayout from '@layouts/Main.layouts'
 import ChallengePage from '@pages/challenge/Challenge.page'
 import AboutPage from '@pages/main/About.page'
+import ForgetPasswordPage from '@pages/main/auth/ForgetPassword.page'
 import LoginPage from '@pages/main/auth/Login.page'
 import RegisterPage from '@pages/main/auth/Register.page'
 import AuthorizePage from '@pages/main/Authorize.page'
@@ -20,6 +21,7 @@ export const MainPageRoutes = [
             { path: '/about', Component: AboutPage },
             { path: '/login', Component: LoginPage },
             { path: '/register', Component: RegisterPage },
+            { path: '/forget', Component: ForgetPasswordPage },
             { path: '/verifier', Component: VerifierPage },
             { path: '/bind', Component: PlayerBindPage },
             { path: '/bind/register', Component: RegisterToBindPage },

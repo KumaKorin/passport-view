@@ -1,5 +1,10 @@
-import type { UserMeResponse, UserSettingsResponse } from '@schema/api/user/response.schema'
-import type { UserSettingsRequest } from '@schema/user.schema'
+import type {
+    UserAuthorizedAppsResponse,
+    UserMeResponse,
+    UserRevokeAuthorizedAppResponse,
+    UserSettingsResponse
+} from '@schema/api/user/response.schema'
+import type { UserRevokeAuthorizedAppRequest, UserSettingsRequest } from '@schema/user.schema'
 import { requestUtil } from '@utils/request'
 
 export const userGetMeRequest = async () => {
@@ -17,4 +22,17 @@ export const userSettingPatchRequest = async (data: UserSettingsRequest) => {
     })
 
     return fetchResult
+}
+
+export const userGetAuthorizedAppsRequest = async () => {
+    return requestUtil<UserAuthorizedAppsResponse>('/user/me/authorization', {
+        method: 'GET'
+    })
+}
+
+export const userRevokeAuthorizedAppRequest = async (data: UserRevokeAuthorizedAppRequest) => {
+    return requestUtil<UserRevokeAuthorizedAppResponse>('/user/me/authorization/revoke', {
+        method: 'POST',
+        body: data
+    })
 }

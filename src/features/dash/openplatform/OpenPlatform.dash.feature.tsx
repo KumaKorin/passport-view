@@ -1,7 +1,12 @@
 import styled from '@emotion/styled'
+import { useOtpCooldown } from '@hooks/useOtpCooldown'
+import { DEFAULT_OAUTH_SCOPES } from '@maps/oauth.scope.map'
 import type { AppItem } from '@schema/api/app/response.schema'
 import type { AppCreateRequest, AppEditRequest, AppTransferRequest } from '@schema/app.schema'
+import { StopIcon } from '@ui/BigIcons.ui'
 import { Button } from '@ui/Button.ui'
+import { OtpInput } from '@ui/OtpInput.ui'
+import { SkeletonBox, SkeletonCircle, SkeletonText } from '@ui/Skeleton.ui'
 import { useToast } from '@ui/Toast.ui'
 import ModalWidget from '@widgets/common/Modal.widget'
 import TipsWidget from '@widgets/common/Tips.widget'
@@ -13,6 +18,7 @@ import TransferFormWidget from '@widgets/dash/openplatform/TransferForm.dash.wid
 import { useEffect, useState } from 'react'
 import { FaCopy, FaEye, FaPen, FaPlus, FaRotate, FaTrashCan } from 'react-icons/fa6'
 import { HiSwitchHorizontal } from 'react-icons/hi'
+
 import { useOpenPlatformAPI } from './useOpenPlatformAPI'
 
 type ModalType = 'create' | 'created' | 'edit' | 'transfer' | 'rotateSecret' | 'rotated' | 'detail' | 'delete' | null
@@ -38,11 +44,12 @@ const OpenPlatformFeature = () => {
     const [submitting, setSubmitting] = useState(false)
 
     // Create
+    const [createSubjectType, setCreateSubjectType] = useState<'user' | 'profile'>('profile')
     const [createName, setCreateName] = useState('')
     const [createDesc, setCreateDesc] = useState('')
     const [createUrl, setCreateUrl] = useState('')
     const [createIcon, setCreateIcon] = useState('')
-    const [createScopes, setCreateScopes] = useState<string[]>([])
+    const [createScopes, setCreateScopes] = useState<string[]>([...DEFAULT_OAUTH_SCOPES])
     const [createPairwise, setCreatePairwise] = useState(true)
     const [createCallbackUrls, setCreateCallbackUrls] = useState<string[]>([])
     const [createdAppId, setCreatedAppId] = useState('')
@@ -54,6 +61,7 @@ const OpenPlatformFeature = () => {
     const [editIcon, setEditIcon] = useState('')
     const [editAppUrl, setEditAppUrl] = useState('')
     const [editCallbackUrls, setEditCallbackUrls] = useState<string[]>([])
+    const [editScopes, setEditScopes] = useState<string[]>([])
 
     // Transfer
     const [transferType, setTransferType] = useState<TransferTargetType>('email')
@@ -63,19 +71,31 @@ const OpenPlatformFeature = () => {
     // Rotate
     const [rotatedSecret, setRotatedSecret] = useState('')
 
+    // Delete
+    const [deletePhase, setDeletePhase] = useState<'confirm' | 'otp'>('confirm')
+    const [deleteOtp, setDeleteOtp] = useState('')
+    const [resendingDeleteOtp, setResendingDeleteOtp] = useState(false)
+    const {
+        remaining: deleteOtpCooldown,
+        isCoolingDown: isDeleteOtpCoolingDown,
+        startCooldown: startDeleteOtpCooldown,
+        resetCooldown: resetDeleteOtpCooldown
+    } = useOtpCooldown(60)
+
     useEffect(() => {
         fetchAppList()
     }, [fetchAppList])
 
     const closeModal = () => {
-        if (submitting) return
+        if (submitting || resendingDeleteOtp) return
         setModalType(null)
         setEditingApp(null)
+        setCreateSubjectType('profile')
         setCreateName('')
         setCreateDesc('')
         setCreateUrl('')
         setCreateIcon('')
-        setCreateScopes([])
+        setCreateScopes([...DEFAULT_OAUTH_SCOPES])
         setCreatePairwise(true)
         setCreateCallbackUrls([])
         setCreatedAppId('')
@@ -85,10 +105,14 @@ const OpenPlatformFeature = () => {
         setEditIcon('')
         setEditAppUrl('')
         setEditCallbackUrls([])
+        setEditScopes([])
         setTransferType('email')
         setTransferValue('')
         setTransferPassword('')
         setRotatedSecret('')
+        setDeletePhase('confirm')
+        setDeleteOtp('')
+        resetDeleteOtpCooldown()
     }
 
     // ---- Create ----
@@ -106,11 +130,12 @@ const OpenPlatformFeature = () => {
 
         setSubmitting(true)
         const payload: AppCreateRequest = {
+            subject_type: createSubjectType,
             name: createName.trim(),
             description: createDesc.trim(),
             url: new URL(createUrl).toString(),
             icon_url: createIcon.trim() || undefined,
-            scopes: createScopes.length > 0 ? createScopes : ['passport:profile:basic'],
+            scopes: createScopes.length > 0 ? createScopes : [...DEFAULT_OAUTH_SCOPES],
             pairwise: createPairwise,
             callback_urls: createCallbackUrls.length > 0 ? createCallbackUrls : undefined
         }
@@ -135,6 +160,7 @@ const OpenPlatformFeature = () => {
         setEditAppUrl(app.app_url ?? '')
         const existingCallbackUrls = Array.isArray(app.callback_urls) ? app.callback_urls : []
         setEditCallbackUrls(existingCallbackUrls)
+        setEditScopes(app.scopes.length > 0 ? app.scopes : [...DEFAULT_OAUTH_SCOPES])
         setModalType('edit')
     }
 
@@ -159,6 +185,13 @@ const OpenPlatformFeature = () => {
             JSON.stringify(existingCallbackUrls.slice().sort()) !== JSON.stringify(editCallbackUrls.slice().sort())
         if (callbackUrlsChanged) {
             patch.callback_urls = editCallbackUrls
+        }
+
+        const nextScopes = editScopes.length > 0 ? editScopes : [...DEFAULT_OAUTH_SCOPES]
+        const scopesChanged =
+            JSON.stringify(editingApp.scopes.slice().sort()) !== JSON.stringify(nextScopes.slice().sort())
+        if (scopesChanged) {
+            patch.scopes = nextScopes
         }
 
         if (Object.keys(patch).length === 0) {
@@ -228,19 +261,57 @@ const OpenPlatformFeature = () => {
     // ---- Delete ----
     const handleOpenDelete = (app: AppItem) => {
         setEditingApp(app)
+        setDeletePhase('confirm')
+        setDeleteOtp('')
+        resetDeleteOtpCooldown()
         setModalType('delete')
     }
 
     const handleDeleteConfirm = async () => {
         if (!editingApp) return
+        if (deletePhase === 'otp' && !deleteOtp.trim()) {
+            showError('请输入邮箱验证码')
+            return
+        }
+
         setSubmitting(true)
-        const res = await deleteApp(editingApp.id)
+        const res = await deleteApp(editingApp.id, deletePhase === 'otp' ? deleteOtp.trim() : undefined)
         setSubmitting(false)
+
         if (res.success) {
+            if (res.data && 'sent_otp' in res.data && res.data.sent_otp) {
+                setDeletePhase('otp')
+                startDeleteOtpCooldown(60)
+                showToast('验证码已发送至您的邮箱，请输入验证码确认删除', { type: 'info' })
+                return
+            }
+
             showToast('应用已删除', { type: 'info' })
             closeModal()
         } else {
             showError(res.message || '删除失败，请稍后重试')
+        }
+    }
+
+    const handleResendDeleteOtp = async () => {
+        if (!editingApp || submitting || resendingDeleteOtp || isDeleteOtpCoolingDown) return
+
+        setResendingDeleteOtp(true)
+        try {
+            const res = await deleteApp(editingApp.id)
+            if (res.success) {
+                if (res.data && 'sent_otp' in res.data && res.data.sent_otp) {
+                    startDeleteOtpCooldown(60)
+                    showToast('验证码已重新发送至您的邮箱', { type: 'info' })
+                } else {
+                    showToast('应用已删除', { type: 'info' })
+                    closeModal()
+                }
+            } else {
+                showError(res.message || '重新发送验证码失败，请稍后重试')
+            }
+        } finally {
+            setResendingDeleteOtp(false)
         }
     }
 
@@ -278,7 +349,7 @@ const OpenPlatformFeature = () => {
             <Container>
                 <HeaderRow>
                     <div>
-                        <Title>开放能力</Title>
+                        <Title>开放平台</Title>
                         <SubTitle>管理您的接入应用，共 {apps.length} 个应用</SubTitle>
                     </div>
                     {!isMember && (
@@ -290,9 +361,31 @@ const OpenPlatformFeature = () => {
                 </HeaderRow>
 
                 {loading && apps.length === 0 ? (
-                    <EmptyState>加载中...</EmptyState>
+                    <AppGrid>
+                        {[0, 1, 2].map((idx) => (
+                            <SkeletonAppCard key={idx}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                                    <SkeletonCircle $size="48px" $radius="12px" />
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
+                                        <SkeletonText $width="120px" $height="16px" />
+                                        <SkeletonBox $width="140px" $height="20px" $radius="6px" />
+                                    </div>
+                                </div>
+                                <SkeletonText $width="100%" $height="14px" style={{ marginTop: '14px' }} />
+                                <SkeletonText $width="72%" $height="14px" />
+                            </SkeletonAppCard>
+                        ))}
+                    </AppGrid>
                 ) : apps.length === 0 ? (
-                    <EmptyState>暂无应用，点击上方按钮创建您的第一个应用</EmptyState>
+                    isMember ? (
+                        <NoPermissionState>
+                            <StopIcon bg="gray" />
+                            <h3>当前没有权限创建 App</h3>
+                            <p>请联系管理员</p>
+                        </NoPermissionState>
+                    ) : (
+                        <EmptyState>暂无应用，点击上方按钮创建您的第一个应用</EmptyState>
+                    )
                 ) : (
                     <AppGrid>
                         {apps.map((app) => (
@@ -337,6 +430,7 @@ const OpenPlatformFeature = () => {
                                             variant="dangerGhost"
                                             title="删除应用"
                                             onClick={() => handleOpenDelete(app)}
+                                            disabled={loading || submitting}
                                         >
                                             <FaTrashCan />
                                         </ActionBtn>
@@ -362,6 +456,8 @@ const OpenPlatformFeature = () => {
             >
                 <AppInfoFormWidget
                     mode="create"
+                    subjectType={createSubjectType}
+                    onSubjectTypeChange={setCreateSubjectType}
                     name={createName}
                     onNameChange={setCreateName}
                     desc={createDesc}
@@ -431,6 +527,8 @@ const OpenPlatformFeature = () => {
                     onIconChange={setEditIcon}
                     callbackUrls={editCallbackUrls}
                     onCallbackUrlsChange={setEditCallbackUrls}
+                    scopes={editScopes}
+                    onScopesChange={setEditScopes}
                     disabled={submitting}
                 />
             </ModalWidget>
@@ -488,16 +586,34 @@ const OpenPlatformFeature = () => {
             {/* ---- Delete Confirm Modal ---- */}
             <ModalWidget
                 open={modalType === 'delete'}
-                title="删除应用"
-                description={`确认删除应用「${editingApp?.name ?? ''}」？此操作不可撤销，应用的所有授权关系和数据将被永久删除。`}
-                confirmText={submitting ? '删除中...' : '确认删除'}
+                title={deletePhase === 'otp' ? '输入邮箱验证码确认删除' : '删除应用'}
+                description={
+                    deletePhase === 'otp'
+                        ? `系统已向您的绑定邮箱发送验证码，请输入验证码以永久删除应用「${editingApp?.name ?? ''}」。`
+                        : `确认删除应用「${editingApp?.name ?? ''}」？此操作不可撤销，应用的所有授权关系和数据将被永久删除。`
+                }
+                confirmText={submitting ? '处理中...' : '确认删除'}
                 cancelText="取消"
                 danger
-                confirmDisabled={submitting}
+                confirmDisabled={submitting || resendingDeleteOtp || (deletePhase === 'otp' && !deleteOtp.trim())}
                 closeOnOverlayClick={false}
                 onConfirm={handleDeleteConfirm}
                 onCancel={closeModal}
-            />
+            >
+                {deletePhase === 'otp' ? (
+                    <OtpInput
+                        type="text"
+                        value={deleteOtp}
+                        placeholder="请输入邮箱验证码"
+                        onChange={(e) => setDeleteOtp(e.target.value)}
+                        disabled={submitting}
+                        cooldown={deleteOtpCooldown}
+                        resending={resendingDeleteOtp}
+                        onResend={handleResendDeleteOtp}
+                        autoFocus
+                    />
+                ) : null}
+            </ModalWidget>
 
             {/* ---- Detail Modal ---- */}
             <ModalWidget
@@ -582,6 +698,28 @@ const EmptyState = styled.p`
     margin: 0;
 `
 
+const NoPermissionState = styled.div`
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 56px 24px 64px;
+
+    h3 {
+        margin: 24px 0 8px;
+        font-size: var(--font-size-large);
+        font-weight: var(--font-weight-bold);
+        color: var(--color-font-regular);
+    }
+
+    p {
+        margin: 0;
+        font-size: var(--font-size-regular);
+        color: var(--color-font-secondary);
+    }
+`
+
 const AppGrid = styled.div`
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -596,6 +734,16 @@ const AppGrid = styled.div`
     }
 `
 
+const SkeletonAppCard = styled.div`
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background-color: var(--color-card-secondary-bg);
+    border-radius: 12px;
+    border: 1px solid var(--color-card-border);
+`
+
 const CreatedBody = styled.div`
     display: flex;
     flex-direction: column;
@@ -604,23 +752,25 @@ const CreatedBody = styled.div`
 
 const AppIdRow = styled.div`
     display: flex;
-    align-items: baseline;
-    gap: 8px;
-    padding: 8px 10px;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
     background-color: var(--color-card-secondary-bg);
-    border-radius: 6px;
+    border-radius: 8px;
     border: 1px solid var(--color-label-border);
 `
 
 const AppIdLabel = styled.span`
-    font-size: var(--font-size-2xsmall);
+    font-size: var(--font-size-xsmall);
+    font-weight: 500;
     color: var(--color-font-secondary);
     flex-shrink: 0;
 `
 
 const AppIdValue = styled.code`
     flex: 1;
-    font-size: var(--font-size-2xsmall);
+    font-size: 13px;
+    line-height: 1.4;
     font-family: var(--font-family-monospace);
     color: var(--color-font-regular);
     overflow: hidden;

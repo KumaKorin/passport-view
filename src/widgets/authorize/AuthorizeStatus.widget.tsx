@@ -6,13 +6,15 @@ interface AuthorizeStatusWidgetProps {
     status: 'success' | 'failed' | 'aborted'
     appName: string
     appUrl: string
+    subjectType?: 'user' | 'profile'
     profileName?: string
     redirectUrl?: string
+    errorMessage?: string
     countdown?: number
 }
 
 const AuthorizeStatusWidget = (props: AuthorizeStatusWidgetProps) => {
-    const { status, appName, profileName, redirectUrl, countdown } = props
+    const { status, appName, subjectType = 'profile', profileName, redirectUrl, errorMessage, countdown } = props
 
     const handleRedirect = () => {
         if (redirectUrl) {
@@ -27,7 +29,8 @@ const AuthorizeStatusWidget = (props: AuthorizeStatusWidgetProps) => {
                     <SuccessIcon bg="green" size={86} style={{ margin: '8px 0' }} />
                     <StatusTitle>操作完成</StatusTitle>
                     <StatusDescription>
-                        您将以<span>{profileName || '未知身份'}</span>身份登录到 <span>{appName}</span>
+                        您将以{subjectType === 'user' ? '主账号' : '身份'} <span>{profileName || '未知主体'}</span>{' '}
+                        登录到 <span>{appName}</span>
                         {countdown !== undefined && countdown > 0 && (
                             <>
                                 <br />
@@ -45,7 +48,9 @@ const AuthorizeStatusWidget = (props: AuthorizeStatusWidgetProps) => {
                 <>
                     <FailedIcon bg="red" size={86} style={{ margin: '8px 0' }} />
                     <StatusTitle>操作失败</StatusTitle>
-                    <StatusDescription>操作执行过程中发生意外错误，请联系管理员处理</StatusDescription>
+                    <StatusDescription>
+                        {errorMessage || '操作执行过程中发生意外错误，请联系管理员处理'}
+                    </StatusDescription>
                     <StyledLinkBtn to="/" variant="secondary" style={{ marginBottom: '16px' }}>
                         返回首页
                     </StyledLinkBtn>

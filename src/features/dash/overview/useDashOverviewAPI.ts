@@ -1,8 +1,10 @@
+import { appListRequest } from '@apis/app.api'
 import { profileListRequest } from '@apis/profile.api'
 import { useUserSession } from '@context/UserSession.context'
 import type { OverviewFeatureProps } from '@features/dash/overview/Overview.dash.feature'
-import { normalizeRole } from '@maps/profile.text.map'
+import { normalizeProfileStatus, normalizeRole } from '@maps/profile.text.map'
 import { DEFAULT_AVATAR_URL, getProfileAvatar } from '@utils/getProfileAvatar'
+import { sortProfilesByPrimaryAndCreatedAt } from '@utils/sortProfiles'
 import { useEffect, useMemo, useState } from 'react'
 
 type OverviewStage = 'idle' | 'loading' | 'success' | 'error'
@@ -14,6 +16,7 @@ interface UseDashOverviewAPIResult {
 }
 
 const emptyOverviewData: OverviewFeatureProps = {
+    appCount: null,
     profile: {
         healthStatus: 'normal',
         profiles: []
@@ -27,7 +30,7 @@ const emptyOverviewData: OverviewFeatureProps = {
     session: {
         isPrimary: false,
         lastLogin: '-',
-        globalRole: 'MEMBER'
+        globalRole: 'member'
     }
 }
 
@@ -54,32 +57,41 @@ export const useDashOverviewAPI = (): UseDashOverviewAPIResult => {
             setError(null)
 
             try {
-                const profileRes = await profileListRequest()
+                const [profileRes, appRes] = await Promise.all([
+                    profileListRequest(),
+                    isPrimary ? appListRequest() : Promise.resolve(null)
+                ])
 
                 const profiles = profileRes.success && Array.isArray(profileRes.data) ? profileRes.data : []
-                const mappedProfiles = profiles.map((profile) => {
-                    const status: 'normal' | 'suspended' | 'banned' =
-                        'status' in profile &&
-                        (profile.status === 'normal' || profile.status === 'suspended' || profile.status === 'banned')
-                            ? profile.status
-                            : 'normal'
+                const appCount = isPrimary ? (appRes?.success && appRes.data?.apps ? appRes.data.apps.length : 0) : null
+                const mappedProfiles = sortProfilesByPrimaryAndCreatedAt(
+                    profiles.map((profile) => {
+                        const status = normalizeProfileStatus(profile.status)
 
-                    const avatar_url = getProfileAvatar(profile.player?.player_name ?? DEFAULT_AVATAR_URL)
+                        const avatar_url = profile.player?.player_name
+                            ? getProfileAvatar(profile.player.player_name)
+                            : DEFAULT_AVATAR_URL
 
-                    return {
-                        name: profile.player?.player_name ?? '未绑定玩家',
-                        uuid: profile.id,
-                        status,
-                        role: normalizeRole(profile.player?.role),
-                        is_primary: profile.is_primary,
-                        avatar_url,
-                        created_at: normalizeCreatedAt(profile.created_at)
-                    }
-                })
+                        return {
+                            name: profile.player?.player_name ?? '未绑定玩家',
+                            uuid: profile.id,
+                            status,
+                            role: normalizeRole(profile.player?.role),
+                            is_primary: profile.is_primary,
+                            avatar_url,
+                            created_at: normalizeCreatedAt(profile.created_at)
+                        }
+                    }),
+                    (profile) => ({
+                        isPrimary: profile.is_primary,
+                        createdAt: profile.created_at
+                    })
+                )
 
-                const hasAbnormalProfile = mappedProfiles.some((profile) => profile.status !== 'normal')
+                const hasAbnormalProfile = mappedProfiles.some((profile) => profile.status !== 'active')
 
                 const nextData: OverviewFeatureProps = {
+                    appCount,
                     profile: {
                         healthStatus: hasAbnormalProfile ? 'critical' : 'normal',
                         profiles: mappedProfiles

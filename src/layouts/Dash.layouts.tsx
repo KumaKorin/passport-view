@@ -2,6 +2,7 @@ import { authCheckRequest } from '@apis/auth.api'
 import { UserSessionProvider } from '@context/UserSession.context'
 import styled from '@emotion/styled'
 import { DashContainer } from '@ui/Container.ui'
+import { SkeletonBox, SkeletonCircle, SkeletonText, SoftReveal } from '@ui/Skeleton.ui'
 import Footer from '@widgets/common/Footer.widget'
 import DashHeader from '@widgets/dash/common/Header.dash.widget'
 import { Suspense, useEffect, useState } from 'react'
@@ -36,7 +37,25 @@ const DashLayout = () => {
     }, [])
 
     if (authStage === 'checking') {
-        return null
+        return (
+            <MainLayoutWrapper>
+                <HeaderPlaceholder>
+                    <HeaderPlaceholderInner>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                            <SkeletonCircle $size="34px" $radius="8px" />
+                            <SkeletonText $width="120px" $height="18px" />
+                        </div>
+                        <SkeletonCircle $size="32px" $radius="8px" />
+                    </HeaderPlaceholderInner>
+                </HeaderPlaceholder>
+                <LayoutContainer>
+                    <CheckingBody>
+                        <SkeletonBox $height="120px" $radius="8px" />
+                        <SkeletonBox $height="220px" $radius="8px" />
+                    </CheckingBody>
+                </LayoutContainer>
+            </MainLayoutWrapper>
+        )
     }
 
     if (authStage === 'unauthenticated') {
@@ -49,7 +68,9 @@ const DashLayout = () => {
                 <DashHeader />
                 <LayoutContainer>
                     <OutletWrapper key={location.pathname}>
-                        <Suspense fallback={null}>{outlet}</Suspense>
+                        <SoftReveal style={{ flex: 1, display: 'flex', flexDirection: 'column', width: '100%' }}>
+                            <Suspense fallback={null}>{outlet}</Suspense>
+                        </SoftReveal>
                     </OutletWrapper>
                 </LayoutContainer>
                 <FooterWrapper>
@@ -88,4 +109,30 @@ const OutletWrapper = styled.div`
     display: flex;
     flex-direction: column;
     width: 100%;
+`
+
+const HeaderPlaceholder = styled.div`
+    height: 64px;
+    width: 100%;
+    background-color: var(--color-header-bg);
+    box-shadow: 0 4px 8px var(--color-shadow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+`
+
+const HeaderPlaceholderInner = styled.div`
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+`
+
+const CheckingBody = styled.div`
+    margin: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
 `

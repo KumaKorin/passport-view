@@ -1,4 +1,5 @@
 import DashLayout from '@layouts/Dash.layouts'
+import AuthorizationsPage from '@pages/dash/Authorizations.dash.page'
 import OpenPlatformPage from '@pages/dash/OpenPlatform.dash.page'
 import OverviewPage from '@pages/dash/Overview.dash.page'
 import ProfilePage from '@pages/dash/Profile.dash.page'
@@ -31,10 +32,18 @@ export const UserDashRoutes = [
                 )
             },
             {
-                path: 'usrSettings',
+                path: 'user-settings',
                 element: (
                     <PrimaryRequiredGuard>
                         <UserSettingPage />
+                    </PrimaryRequiredGuard>
+                )
+            },
+            {
+                path: 'authorizations',
+                element: (
+                    <PrimaryRequiredGuard>
+                        <AuthorizationsPage />
                     </PrimaryRequiredGuard>
                 )
             },

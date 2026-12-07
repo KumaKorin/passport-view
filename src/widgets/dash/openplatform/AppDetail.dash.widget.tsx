@@ -1,48 +1,30 @@
 import styled from '@emotion/styled'
+import { getScopeDisplayInfo, SUBJECT_TYPE_META } from '@maps/oauth.scope.map'
 import type { AppItem } from '@schema/api/app/response.schema'
 import { useToast } from '@ui/Toast.ui'
+import { formatDateTime } from '@utils/formatDateTime'
 import { useCallback, useRef, useState } from 'react'
-import { FaArrowUpRightFromSquare, FaCheck, FaCode, FaCopy, FaRegCopy } from 'react-icons/fa6'
+import { FaArrowUpRightFromSquare, FaCheck, FaCopy, FaRegCopy } from 'react-icons/fa6'
+import { PiPlugsFill } from 'react-icons/pi'
 
 interface AppDetailWidgetProps {
     app: AppItem
 }
 
-const normalizeStatus = (status: string): 'active' | 'inactive' | 'suspended' => {
+const normalizeStatus = (status: string): 'active' | 'inactive' | 'suspended' | 'deleted' => {
     const lower = status.toLowerCase()
-    if (lower === 'active' || lower === 'inactive' || lower === 'suspended') return lower
+    if (lower === 'active' || lower === 'inactive' || lower === 'suspended' || lower === 'deleted') return lower
     return 'inactive'
 }
 
-const statusLabelMap: Record<'active' | 'inactive' | 'suspended', string> = {
+const statusLabelMap: Record<'active' | 'inactive' | 'suspended' | 'deleted', string> = {
     active: '正常',
     inactive: '停用',
-    suspended: '已暂停'
+    suspended: '已暂停',
+    deleted: '已删除'
 }
 
-const SCOPE_DESC_MAP: Record<string, string> = {
-    'passport:profile:basic': '读取基础身份信息',
-    'passport:profile:full': '读取完整身份信息',
-    'passport:user:basic': '读取基础用户信息',
-    'passport:user:full': '读取完整用户信息',
-    'passport:basic': '基础通行证权限',
-    'passport:full': '完整通行证权限'
-}
-
-const formatDate = (value: Date | string | null | undefined): string => {
-    if (!value) return '-'
-    const date = value instanceof Date ? value : new Date(value)
-    if (Number.isNaN(date.getTime())) return '-'
-
-    return date.toLocaleString('zh-CN', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit'
-    })
-}
+const formatDate = (value: Date | string | null | undefined): string => formatDateTime(value)
 
 const AppDetailWidget = ({ app }: AppDetailWidgetProps) => {
     const { showToast } = useToast()
@@ -72,7 +54,7 @@ const AppDetailWidget = ({ app }: AppDetailWidgetProps) => {
         <DetailContainer>
             {/* Top Overview Card */}
             <HeaderCard>
-                <IconWrapper>{app.app_icon ? <img src={app.app_icon} alt={app.name} /> : <FaCode />}</IconWrapper>
+                <IconWrapper>{app.app_icon ? <img src={app.app_icon} alt={app.name} /> : <PiPlugsFill />}</IconWrapper>
                 <HeaderMeta>
                     <TitleRow>
                         <AppName>{app.name}</AppName>
@@ -96,9 +78,16 @@ const AppDetailWidget = ({ app }: AppDetailWidgetProps) => {
             {/* Section: 基本信息 */}
             <Section>
                 <SectionTitle>基本信息</SectionTitle>
-                <DescriptionText className={!app.description ? 'muted' : ''}>
-                    {app.description || '暂无应用描述'}
-                </DescriptionText>
+                <FieldRow>
+                    <FieldLabel>应用描述</FieldLabel>
+                    <DescriptionText className={!app.description ? 'muted' : ''}>
+                        {app.description || '暂无应用描述'}
+                    </DescriptionText>
+                </FieldRow>
+                <FieldRow>
+                    <FieldLabel>应用类型</FieldLabel>
+                    <InlineTag>{app.is_internal ? '内置应用 (Internal)' : '第三方应用 (External)'}</InlineTag>
+                </FieldRow>
             </Section>
 
             {/* Section: URL 配置 */}
@@ -149,14 +138,15 @@ const AppDetailWidget = ({ app }: AppDetailWidgetProps) => {
                     <FieldLabel>权限范围 (Scopes)</FieldLabel>
                     {app.scopes && app.scopes.length > 0 ? (
                         <ScopeGroup>
-                            {app.scopes.map((scope) => (
-                                <ScopeChip key={scope}>
-                                    <span className="scope-name">{scope}</span>
-                                    {SCOPE_DESC_MAP[scope] && (
-                                        <span className="scope-desc">{SCOPE_DESC_MAP[scope]}</span>
-                                    )}
-                                </ScopeChip>
-                            ))}
+                            {app.scopes.map((scope) => {
+                                const info = getScopeDisplayInfo(scope)
+                                return (
+                                    <ScopeChip key={scope}>
+                                        <span className="scope-name">{scope}</span>
+                                        {info.title !== scope && <span className="scope-desc">{info.title}</span>}
+                                    </ScopeChip>
+                                )
+                            })}
                         </ScopeGroup>
                     ) : (
                         <MutedText>未配置权限范围</MutedText>
@@ -165,14 +155,14 @@ const AppDetailWidget = ({ app }: AppDetailWidgetProps) => {
 
                 <TwoColRow>
                     <FieldRow>
+                        <FieldLabel>授权主体类型</FieldLabel>
+                        <InlineTag className="highlight">{SUBJECT_TYPE_META[app.subject_type].label}</InlineTag>
+                    </FieldRow>
+                    <FieldRow>
                         <FieldLabel>Pairwise 匿名标识</FieldLabel>
                         <InlineTag className={app.pairwise ? 'highlight' : ''}>
                             {app.pairwise ? '已启用（独立匿名标识）' : '未启用（通用用户标识）'}
                         </InlineTag>
-                    </FieldRow>
-                    <FieldRow>
-                        <FieldLabel>应用类型</FieldLabel>
-                        <InlineTag>{app.is_internal ? '内置应用 (Internal)' : '第三方应用 (External)'}</InlineTag>
                     </FieldRow>
                 </TwoColRow>
             </Section>
@@ -263,10 +253,10 @@ const AppName = styled.h3`
 `
 
 const StatusBadge = styled.span`
-    font-size: 11px;
-    font-weight: 600;
-    padding: 1px 7px;
-    border-radius: 10px;
+    font-size: var(--font-size-xsmall);
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 6px;
     display: inline-flex;
     align-items: center;
     line-height: 1.4;
@@ -283,7 +273,8 @@ const StatusBadge = styled.span`
         border: 1px solid var(--color-label-border);
     }
 
-    &.suspended {
+    &.suspended,
+    &.deleted {
         color: var(--color-danger);
         background-color: var(--color-danger-bg);
     }
@@ -293,16 +284,17 @@ const AppIdChip = styled.button`
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 1px 7px;
-    border-radius: 5px;
+    padding: 2px 8px;
+    border-radius: 6px;
     background-color: rgba(0, 0, 0, 0.04);
     border: 1px solid transparent;
     cursor: pointer;
     width: fit-content;
     max-width: 100%;
     color: var(--color-font-secondary);
-    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
-    font-size: 11px;
+    font-family: var(--font-family-monospace);
+    font-size: var(--font-size-xsmall);
+    line-height: 1.4;
     transition: all 0.15s ease;
     text-align: left;
 
@@ -319,7 +311,7 @@ const AppIdChip = styled.button`
     }
 
     .copy-icon {
-        font-size: 10px;
+        font-size: 12px;
         flex-shrink: 0;
 
         &.check {
@@ -446,8 +438,8 @@ const CallbackItem = styled.div`
     background-color: var(--color-card-secondary-bg);
     border: 1px solid var(--color-label-border);
     border-radius: 6px;
-    font-size: 12px;
-    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+    font-size: 12.5px;
+    font-family: var(--font-family-monospace);
     color: var(--color-font-regular);
 
     .cb-url {
@@ -494,14 +486,16 @@ const ScopeChip = styled.div`
     border: 1px solid rgba(235, 115, 66, 0.2);
 
     .scope-name {
-        font-size: 12px;
-        font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+        font-size: var(--font-size-xsmall);
+        font-family: var(--font-family-monospace);
         font-weight: 600;
+        line-height: 1.4;
         color: var(--color-primary-700);
     }
 
     .scope-desc {
-        font-size: 11px;
+        font-size: var(--font-size-xsmall);
+        line-height: 1.4;
         color: var(--color-font-secondary);
     }
 `
@@ -532,9 +526,9 @@ const TimeFooter = styled.div`
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 12px;
+    font-size: var(--font-size-xsmall);
     color: var(--color-font-secondary);
-    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+    font-variant-numeric: tabular-nums;
 
     .dot {
         opacity: 0.5;

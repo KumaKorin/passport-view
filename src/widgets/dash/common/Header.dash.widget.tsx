@@ -6,8 +6,10 @@ import { useEffect, useRef, useState } from 'react'
 import { FaGear, FaUser } from 'react-icons/fa6'
 import { HiShieldCheck } from 'react-icons/hi2'
 import { MdDashboard } from 'react-icons/md'
-import { RiAppsFill, RiDashboardHorizontalFill } from 'react-icons/ri'
+import { PiPlugsFill } from 'react-icons/pi'
+import { RiDashboardHorizontalFill } from 'react-icons/ri'
 import { NavLink, useNavigate } from 'react-router'
+
 import ElevateModal from './ElevateModal.widget'
 
 const DashHeader = () => {
@@ -56,8 +58,8 @@ const DashHeader = () => {
                         </div>
                         <div>
                             <DashItem to="./open-platform">
-                                <RiAppsFill />
-                                <span data-text="开放能力">开放能力</span>
+                                <PiPlugsFill />
+                                <span data-text="开放平台">开放平台</span>
                             </DashItem>
                         </div>
                     </DashItemWrapper>
@@ -132,12 +134,12 @@ const DashHeader = () => {
                                         navigate('/dashboard/open-platform')
                                     }}
                                 >
-                                    <RiAppsFill /> 开放能力
+                                    <PiPlugsFill /> 开放平台
                                 </MenuItem>
                                 <MenuItem
                                     onClick={() => {
                                         setOpen(false)
-                                        navigate('/dashboard/usrSettings')
+                                        navigate('/dashboard/user-settings')
                                     }}
                                 >
                                     <FaGear /> 账号设置
@@ -275,14 +277,18 @@ const MenuItem = styled.div`
 `
 
 const Label = styled.span`
-    display: flex;
+    display: inline-flex;
+    align-items: center;
     font-size: var(--font-size-xsmall);
+    font-weight: 500;
+    line-height: 1.4;
     color: var(--color-label);
     background-color: var(--color-label-bg);
     border: 1px solid var(--color-label-border);
     padding: 2px 8px;
     border-radius: 6px;
     width: fit-content;
+    white-space: nowrap;
 
     &.primary {
         color: var(--color-font-emphasis);
@@ -292,11 +298,11 @@ const Label = styled.span`
 const ModeBadge = styled.span<{ variant: 'full' | 'restricted' }>`
     display: inline-flex;
     align-items: center;
-    font-size: var(--font-size-2xsmall);
-    font-weight: var(--font-weight-bold);
-    padding: 2px 7px;
+    font-size: var(--font-size-xsmall);
+    font-weight: 500;
+    padding: 2px 8px;
     border-radius: 6px;
-    line-height: 1.3;
+    line-height: 1.4;
     user-select: none;
     white-space: nowrap;
 
@@ -429,7 +435,7 @@ const HeaderLogo = styled.div`
 
     .logo {
         font-size: var(--font-size-xmedium);
-        color: var(--color-font-black);
+        color: var(--color-font-regular);
         font-weight: var(--font-weight-bold);
         margin-right: 6px;
     }

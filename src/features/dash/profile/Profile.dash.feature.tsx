@@ -1,10 +1,14 @@
 import styled from '@emotion/styled'
-import { profileTextMap } from '@maps/profile.text.map'
+import { normalizeProfileRole, normalizeProfileStatus, profileTextMap } from '@maps/profile.text.map'
 import type { ProfileItem } from '@schema/api/profile/response.schema'
 import { Button } from '@ui/Button.ui'
+import { useToast } from '@ui/Toast.ui'
+import { formatDateTime } from '@utils/formatDateTime'
 import { DEFAULT_AVATAR_URL, getProfileAvatar } from '@utils/getProfileAvatar'
+import { sortProfilesByPrimaryAndCreatedAt } from '@utils/sortProfiles'
 import TipsWidget from '@widgets/common/Tips.widget'
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router'
 
 import { useProfileAPI } from './useProfileAPI'
 
@@ -14,26 +18,32 @@ interface ProfileProps {
 
 const ProfileFeature = ({ profiles: defaultProfiles = [] }: ProfileProps) => {
     const { profiles, loading, fetchProfileList, setPrimaryProfile } = useProfileAPI()
-    const [cooldown, setCooldown] = useState(false)
+    const [switching, setSwitching] = useState(false)
+    const { showInfo, showError } = useToast()
+    const navigate = useNavigate()
 
     useEffect(() => {
         fetchProfileList()
     }, [fetchProfileList])
 
-    const handleSetPrimary = async (uuid: string) => {
-        if (cooldown || loading) return
-        setCooldown(true)
-        await setPrimaryProfile({ profile_id: uuid })
-        setTimeout(() => {
-            setCooldown(false)
-        }, 5000)
+    const handleSetPrimary = async (profileId: string) => {
+        if (switching || loading) return
+        setSwitching(true)
+        const res = await setPrimaryProfile({ profile_id: profileId })
+        setSwitching(false)
+        if (res.success) {
+            showInfo('主要身份切换完成')
+            navigate('/dashboard/overview')
+        } else {
+            showError(res.message || '切换主要身份失败')
+        }
     }
 
-    const primaryProfile = profiles.find((profile) => profile.is_primary)
-    const othersProfiles = profiles.filter((profile) => !profile.is_primary)
-    const sortedProfiles = primaryProfile ? [primaryProfile, ...othersProfiles] : othersProfiles
-
-    const displayProfiles = profiles.length > 0 ? sortedProfiles : defaultProfiles
+    const sourceProfiles = profiles.length > 0 ? profiles : defaultProfiles
+    const displayProfiles = sortProfilesByPrimaryAndCreatedAt(sourceProfiles, (profile) => ({
+        isPrimary: profile.is_primary,
+        createdAt: profile.created_at
+    }))
 
     return (
         <Wrapper>
@@ -51,9 +61,9 @@ const ProfileFeature = ({ profiles: defaultProfiles = [] }: ProfileProps) => {
                         <h2>身份管理</h2>
                         <p>
                             共 <b>{displayProfiles.length}</b> 个身份
-                            {(loading || cooldown) && (
+                            {(loading || switching) && (
                                 <span style={{ marginLeft: 16, color: 'var(--color-primary-500)', fontSize: '14px' }}>
-                                    ↻ 正在同步数据{cooldown ? ' (冷却中...)' : '...'}
+                                    ↻ {switching ? '正在切换主要身份...' : '正在同步数据...'}
                                 </span>
                             )}
                         </p>
@@ -68,8 +78,7 @@ const ProfileFeature = ({ profiles: defaultProfiles = [] }: ProfileProps) => {
                             <div key={item.id} style={{ display: 'flex' }}>
                                 <ProfileCardWidget
                                     profile={item}
-                                    loading={loading || cooldown}
-                                    isCooldown={cooldown}
+                                    loading={loading || switching}
                                     setPrimary={() => handleSetPrimary(item.id)}
                                 />
                             </div>
@@ -84,19 +93,22 @@ const ProfileFeature = ({ profiles: defaultProfiles = [] }: ProfileProps) => {
 const ProfileCardWidget = ({
     profile,
     loading,
-    isCooldown,
     setPrimary
 }: {
     profile: ProfileItem
     loading: boolean
-    isCooldown: boolean
     setPrimary: () => void
 }) => {
-    const roleKey = (profile.player?.role || 'MEMBER') as keyof typeof profileTextMap.role
-    const statusKey =
-        profile.status === 'normal' || profile.status === 'suspended' || profile.status === 'banned'
-            ? profile.status
-            : 'normal'
+    const roleKey = normalizeProfileRole(profile.player?.role)
+    const statusKey = normalizeProfileStatus(profile.status)
+    const statusClassName =
+        statusKey === 'active'
+            ? 'success'
+            : statusKey === 'suspended'
+              ? 'warning'
+              : statusKey === 'banned'
+                ? 'error'
+                : 'inactive'
     return (
         <ProfileCard>
             <ProfileBasicInfo>
@@ -117,19 +129,13 @@ const ProfileCardWidget = ({
                 </div>
             </ProfileBasicInfo>
             <ProfileLabelGroup>
-                <Label
-                    className={
-                        profile.status === 'normal' ? 'success' : profile.status === 'suspended' ? 'warning' : 'error'
-                    }
-                >
-                    {profileTextMap.status[statusKey]}
-                </Label>
-                <Label>{(profileTextMap.role[roleKey] ?? profile.player?.role) || '未知身份'}</Label>
+                <Label className={statusClassName}>{profileTextMap.status[statusKey]}</Label>
+                <Label>{profileTextMap.role[roleKey]}</Label>
             </ProfileLabelGroup>
             <Splitter />
             <ProfileCreateTime>
                 <p>首次创建时间</p>
-                <p>{new Date(profile.created_at).toLocaleString()}</p>
+                <p>{formatDateTime(profile.created_at)}</p>
             </ProfileCreateTime>
             <ProfileBtnGroup>
                 <StyledBtn
@@ -137,11 +143,7 @@ const ProfileCardWidget = ({
                     disabled={profile.is_primary || loading}
                     onClick={() => !profile.is_primary && !loading && setPrimary()}
                 >
-                    {isCooldown && !profile.is_primary
-                        ? '正在冷却'
-                        : loading && !profile.is_primary
-                          ? '设置中...'
-                          : '设为主要'}
+                    {loading && !profile.is_primary ? '设置中...' : '设为主要'}
                 </StyledBtn>
                 <StyledBtn variant="disabled" disabled={true} title="如需删除身份，请联系客服">
                     删除身份
@@ -249,7 +251,7 @@ const ProfileBasicInfo = styled.div`
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
-                font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+                font-family: var(--font-family-monospace);
             }
         }
     }
@@ -296,22 +298,43 @@ const Label = styled.span`
     display: inline-flex;
     align-items: center;
     white-space: nowrap;
-    font-size: var(--font-size-small);
+    font-size: var(--font-size-xsmall);
+    font-weight: 500;
+    line-height: 1.4;
     color: var(--color-label);
     background-color: var(--color-label-bg);
     border: 1px solid var(--color-label-border);
-    padding: 4px 10px;
-    border-radius: 10px;
+    padding: 3px 10px;
+    border-radius: 6px;
 
     &.primary {
-        color: var(--color-font-emphasis);
-        background-color: transparent;
+        color: var(--color-primary-700);
+        background-color: var(--color-primary-light);
+        border-color: var(--color-primary-200);
     }
 
     &.success {
         color: var(--color-label-success);
         background-color: var(--color-label-success-bg);
-        border: 0px;
+        border: 1px solid transparent;
+    }
+
+    &.inactive {
+        color: var(--color-font-secondary);
+        background-color: var(--color-label-bg);
+        border-color: var(--color-card-border);
+    }
+
+    &.warning {
+        color: #d97706;
+        background-color: rgba(245, 158, 11, 0.12);
+        border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    &.error {
+        color: var(--color-danger);
+        background-color: var(--color-danger-bg);
+        border-color: var(--color-danger-border);
     }
 `
 
