@@ -10,7 +10,10 @@ import {
     adminListAuditsRequest,
     adminListSecurityAuditsRequest,
     adminListSiteOptionsRequest,
-    systemGetVersionRequest
+    EXPECTED_API_VERSION,
+    getApiVersionMatchStatus,
+    systemGetVersionRequest,
+    type SystemVersionInfo
 } from '@apis/admin.api'
 import { keyframes } from '@emotion/react'
 import styled from '@emotion/styled'
@@ -68,13 +71,13 @@ const REPO_LINKS = [
 const OverviewPage = () => {
     useDocumentTitle('管理概览')
     const navigate = useNavigate()
-    const { showError, showInfo } = useToast()
+    const { showError, showInfo, showWarning } = useToast()
 
     const [overview, setOverview] = useState<AdminOverviewResponse | null>(null)
     const [recentAudits, setRecentAudits] = useState<AdminAuditLogItem[]>([])
     const [recentSecurity, setRecentSecurity] = useState<AdminSecurityAuditLogItem[]>([])
     const [siteOptions, setSiteOptions] = useState<AdminSiteOptionItem[]>([])
-    const [backendVersion, setBackendVersion] = useState<string>('未知')
+    const [backendVersion, setBackendVersion] = useState<SystemVersionInfo | null>(null)
     const [loading, setLoading] = useState(true)
     const [refreshing, setRefreshing] = useState(false)
 
@@ -115,15 +118,21 @@ const OverviewPage = () => {
                 if (optionsRes.success && optionsRes.data) {
                     setSiteOptions(optionsRes.data)
                 }
-                if (versionRes.success && versionRes.message) {
-                    setBackendVersion(versionRes.message)
+                if (versionRes.success && versionRes.data) {
+                    setBackendVersion(versionRes.data)
+                    if (getApiVersionMatchStatus(versionRes.data.api) === 'mismatch') {
+                        showWarning(
+                            `API 契约版本不匹配（前端预期 ${EXPECTED_API_VERSION}，后端返回 ${versionRes.data.api}）`,
+                            { id: 'api-version-mismatch' }
+                        )
+                    }
                 }
             } finally {
                 setLoading(false)
                 setRefreshing(false)
             }
         },
-        [showError, showInfo]
+        [showError, showInfo, showWarning]
     )
 
     useEffect(() => {
@@ -170,6 +179,8 @@ const OverviewPage = () => {
         const item = siteOptions.find((o) => o.key === 'site.brand.announcement')
         return typeof item?.value === 'string' ? item.value.trim() : ''
     }, [siteOptions])
+
+    const apiMatchStatus = useMemo(() => getApiVersionMatchStatus(backendVersion?.api), [backendVersion])
 
     if (loading) {
         return (
@@ -655,7 +666,34 @@ const OverviewPage = () => {
                             </VersionRow>
                             <VersionRow>
                                 <span className="label">后端版本</span>
-                                <span className="val">{backendVersion}</span>
+                                <span className="val">
+                                    {backendVersion ? (
+                                        <>
+                                            {backendVersion.version}
+                                            {backendVersion.build ? <em>#{backendVersion.build}</em> : null}
+                                        </>
+                                    ) : (
+                                        '未知'
+                                    )}
+                                </span>
+                            </VersionRow>
+                            <VersionRow>
+                                <span className="label">API 契约</span>
+                                <VersionValGroup>
+                                    <span className="val">{backendVersion?.api || '未知'}</span>
+                                    {apiMatchStatus !== 'unknown' && (
+                                        <ApiMatchPill
+                                            $tone={apiMatchStatus === 'matched' ? 'success' : 'warning'}
+                                            title={
+                                                apiMatchStatus === 'matched'
+                                                    ? `与前端预期契约 ${EXPECTED_API_VERSION} 一致`
+                                                    : `前端预期 ${EXPECTED_API_VERSION}，后端返回 ${backendVersion?.api}`
+                                            }
+                                        >
+                                            {apiMatchStatus === 'matched' ? '已匹配' : '不匹配'}
+                                        </ApiMatchPill>
+                                    )}
+                                </VersionValGroup>
                             </VersionRow>
                         </VersionRows>
 
@@ -1329,6 +1367,17 @@ const VersionRow = styled.div`
             margin-left: 4px;
         }
     }
+`
+
+const VersionValGroup = styled.span`
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+`
+
+const ApiMatchPill = styled(Pill)`
+    padding: 1px 7px;
+    font-size: 10px;
 `
 
 const LinkList = styled.div`

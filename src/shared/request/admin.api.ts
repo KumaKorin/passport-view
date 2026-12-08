@@ -212,8 +212,23 @@ export const adminUpdateSiteOptionRequest = async (key: SiteOptionKey, body: Adm
 }
 
 // 7. 后端版本信息
+export interface SystemVersionInfo {
+    api: string
+    version: string
+    build: string
+}
+
+export const EXPECTED_API_VERSION = '1.1.261208'
+
+export type ApiVersionMatchStatus = 'matched' | 'mismatch' | 'unknown'
+
+export const getApiVersionMatchStatus = (api?: string | null): ApiVersionMatchStatus => {
+    if (!api) return 'unknown'
+    return api === EXPECTED_API_VERSION ? 'matched' : 'mismatch'
+}
+
 export const systemGetVersionRequest = async () => {
-    return requestUtil<unknown>('/version', {
+    return requestUtil<SystemVersionInfo>('/version', {
         method: 'GET'
     })
 }

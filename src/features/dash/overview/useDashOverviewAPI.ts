@@ -44,12 +44,14 @@ const normalizeCreatedAt = (value: unknown): number => {
 }
 
 export const useDashOverviewAPI = (): UseDashOverviewAPIResult => {
-    const { user, isPrimary } = useUserSession()
+    const { user, isPrimary, loading: sessionLoading } = useUserSession()
     const [stage, setStage] = useState<OverviewStage>('idle')
     const [error, setError] = useState<string | null>(null)
     const [data, setData] = useState<OverviewFeatureProps>(emptyOverviewData)
 
     useEffect(() => {
+        if (sessionLoading) return
+
         let mounted = true
 
         const fetchOverview = async () => {
@@ -124,7 +126,7 @@ export const useDashOverviewAPI = (): UseDashOverviewAPIResult => {
         return () => {
             mounted = false
         }
-    }, [isPrimary, user])
+    }, [isPrimary, sessionLoading, user])
 
     return useMemo(() => ({ stage, data, error }), [stage, data, error])
 }
