@@ -50,7 +50,7 @@ export const OAUTH_SCOPE_OPTIONS: OAuthScopeOption[] = [
         category: 'extension',
         title: '获取绑定邮箱',
         description: '允许应用获取您的绑定邮箱地址。',
-        tag: '可选',
+        tag: '敏感',
         accessLabel: '只读访问',
         sensitivity: 'medium'
     },
