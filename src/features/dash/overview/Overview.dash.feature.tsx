@@ -1,8 +1,10 @@
 import styled from '@emotion/styled'
 import { type ProfileRole, type ProfileStatus, profileTextMap } from '@maps/profile.text.map'
+import type { UserActivityItemResponse } from '@schema/api/user/response.schema'
 import { useToast } from '@ui/Toast.ui'
 import { formatDateTime } from '@utils/formatDateTime'
 import DashCard from '@widgets/dash/overview/DashCard.dash.widget'
+import RecentActivitiesCard from '@widgets/dash/overview/RecentActivitiesCard.dash.widget'
 import { useCallback, useRef, useState } from 'react'
 import { FaCalendarCheck, FaCheck, FaEye, FaEyeSlash, FaRegCopy } from 'react-icons/fa6'
 import { HiShieldCheck } from 'react-icons/hi2'
@@ -66,7 +68,21 @@ const MaskedDots = () => (
     </MaskedDotsContainer>
 )
 
-const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
+export interface OverviewActivitiesProps {
+    loading: boolean
+    error: string | null
+    items: UserActivityItemResponse[]
+    total: number
+    onRetry: () => void
+}
+
+const OverviewFeature = ({
+    props,
+    activities
+}: {
+    props: OverviewFeatureProps
+    activities: OverviewActivitiesProps
+}) => {
     const { showToast } = useToast()
     const primaryProfile = props.profile.profiles.find((profile) => profile.is_primary)
     const displayCardProfile = primaryProfile ?? (!props.session.isPrimary ? props.profile.profiles[0] : undefined)
@@ -185,11 +201,14 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                     </ProfilePreviewCard>
                 </div>
                 <div style={{ gridColumn: 'span 1', display: 'flex' }}>
-                    <RecentActivityCard title="最近活动">
-                        <div>
-                            <p>功能未完成</p>
-                        </div>
-                    </RecentActivityCard>
+                    <RecentActivitiesCard
+                        isPrimary={props.session.isPrimary}
+                        loading={activities.loading}
+                        error={activities.error}
+                        items={activities.items}
+                        total={activities.total}
+                        onRetry={activities.onRetry}
+                    />
                 </div>
                 <div style={{ gridColumn: 'span 1', alignSelf: 'start' }}>
                     <AccountInfoCard title="账户信息">
@@ -520,23 +539,6 @@ const ComingSoon = styled.div`
     justify-content: center;
 
     color: var(--color-font-secondary);
-`
-
-const RecentActivityCard = styled(DashCard)`
-    grid-column: span 1;
-    min-height: 400px;
-
-    div {
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-
-        p {
-            color: var(--color-font-secondary);
-        }
-    }
 `
 
 const ProfilePreviewCard = styled(DashCard)`
