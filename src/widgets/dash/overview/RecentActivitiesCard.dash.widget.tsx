@@ -35,18 +35,7 @@ const RecentActivitiesCard = ({ isPrimary, loading, error, items, total, onRetry
                     )}
                 </CardHeader>
 
-                {!isPrimary ? (
-                    <CenterState>
-                        <LockBadge>
-                            <FaLock />
-                        </LockBadge>
-                        <StateTitle>受限模式已保护</StateTitle>
-                        <StateDesc>登录活动包含 IP 与设备信息，验证主密码后即可查看</StateDesc>
-                        <UnlockButton type="button" onClick={() => setElevateOpen(true)}>
-                            验证密码解锁
-                        </UnlockButton>
-                    </CenterState>
-                ) : loading ? (
+                {loading ? (
                     <ActivityList>
                         {Array.from({ length: 4 }, (_, idx) => (
                             <SkeletonItem key={idx}>
@@ -58,6 +47,17 @@ const RecentActivitiesCard = ({ isPrimary, loading, error, items, total, onRetry
                             </SkeletonItem>
                         ))}
                     </ActivityList>
+                ) : !isPrimary ? (
+                    <CenterState>
+                        <LockBadge>
+                            <FaLock />
+                        </LockBadge>
+                        <StateTitle>受限模式已保护</StateTitle>
+                        <StateDesc>登录活动包含 IP 与设备信息，验证主密码后即可查看</StateDesc>
+                        <UnlockButton type="button" onClick={() => setElevateOpen(true)}>
+                            验证密码解锁
+                        </UnlockButton>
+                    </CenterState>
                 ) : error ? (
                     <CenterState>
                         <StateDesc>{error}</StateDesc>

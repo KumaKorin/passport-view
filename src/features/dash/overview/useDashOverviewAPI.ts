@@ -36,6 +36,13 @@ const emptyActivitiesState: ActivitiesState = {
     total: 0
 }
 
+const initialActivitiesState: ActivitiesState = {
+    loading: true,
+    error: null,
+    items: [],
+    total: 0
+}
+
 const emptyOverviewData: OverviewFeatureProps = {
     appCount: null,
     profile: {
@@ -71,7 +78,7 @@ export const useDashOverviewAPI = (): UseDashOverviewAPIResult => {
     const [stage, setStage] = useState<OverviewStage>('idle')
     const [error, setError] = useState<string | null>(null)
     const [data, setData] = useState<OverviewFeatureProps>(emptyOverviewData)
-    const [activities, setActivities] = useState<ActivitiesState>(emptyActivitiesState)
+    const [activities, setActivities] = useState<ActivitiesState>(initialActivitiesState)
 
     const fetchActivitiesOnly = useCallback(async () => {
         if (!isPrimary) {

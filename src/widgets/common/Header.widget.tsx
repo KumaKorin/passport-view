@@ -1,12 +1,13 @@
 import { useSiteConfig } from '@context/SiteConfig.context'
 import styled from '@emotion/styled'
 import { useScrollThreshold } from '@hooks/useScrollThreshold'
+import { SkeletonText, SoftReveal } from '@ui/Skeleton.ui'
 import { NavLink, useNavigate } from 'react-router'
 
 const Header = () => {
     const navigate = useNavigate()
     const isScrolled = useScrollThreshold(10)
-    const { config } = useSiteConfig()
+    const { config, loaded } = useSiteConfig()
     const customTitle = config.brand.title.trim()
     const logoUrl = config.brand.logo_url.trim()
     const isDefaultTitle = !customTitle || customTitle === 'MIAOMC Passport'
@@ -15,13 +16,21 @@ const Header = () => {
         <HeaderWrapper className={isScrolled ? 'scrolled' : ''}>
             <HeaderContainer>
                 <HeaderLogo onClick={() => navigate('/')}>
-                    {logoUrl && <img className="brand-icon" src={logoUrl} alt={customTitle || 'MIAOMC Passport'} />}
-                    {isDefaultTitle ? (
-                        <>
-                            <span className="logo">MIAOMC</span> Passport Service
-                        </>
+                    {!loaded ? (
+                        <SkeletonText $width="160px" $height="22px" />
                     ) : (
-                        <span className="logo">{customTitle}</span>
+                        <SoftReveal style={{ display: 'flex', alignItems: 'center' }}>
+                            {logoUrl && (
+                                <img className="brand-icon" src={logoUrl} alt={customTitle || 'MIAOMC Passport'} />
+                            )}
+                            {isDefaultTitle ? (
+                                <>
+                                    <span className="logo">MIAOMC</span> Passport Service
+                                </>
+                            ) : (
+                                <span className="logo">{customTitle}</span>
+                            )}
+                        </SoftReveal>
                     )}
                 </HeaderLogo>
                 <HeaderItemContainer>

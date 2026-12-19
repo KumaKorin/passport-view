@@ -1,9 +1,10 @@
 import { DEFAULT_SITE_CONFIGS, useSiteConfig } from '@context/SiteConfig.context'
 import styled from '@emotion/styled'
 import { LinkButton } from '@ui/Button.ui'
+import { SkeletonBox, SoftReveal } from '@ui/Skeleton.ui'
 
 const LandingHero = () => {
-    const { config } = useSiteConfig()
+    const { config, loaded } = useSiteConfig()
     const heroSubtitle = config.landing.hero_subtitle.trim() || DEFAULT_SITE_CONFIGS.landing.hero_subtitle
     const heroTitle = config.landing.hero_title.trim() || DEFAULT_SITE_CONFIGS.landing.hero_title
     const heroDescription = config.landing.hero_description.trim() || DEFAULT_SITE_CONFIGS.landing.hero_description
@@ -15,17 +16,34 @@ const LandingHero = () => {
                 <div className="glow right" />
             </BackgroundGlow>
             <LandingHeroContent>
-                <LandingHeroSubtitle>{heroSubtitle}</LandingHeroSubtitle>
-                <LandingHeroTitle>{heroTitle}</LandingHeroTitle>
-                <LandingHeroDescription>{heroDescription}</LandingHeroDescription>
-                <ButtonGroup>
-                    <LinkButton variant="gradient" to="/login">
-                        开始使用
-                    </LinkButton>
-                    <LinkButton variant="secondary" to="/about">
-                        发现更多
-                    </LinkButton>
-                </ButtonGroup>
+                {!loaded ? (
+                    <HeroSkeleton>
+                        <SkeletonBox $width="240px" $height="34px" $radius="8px" />
+                        <SkeletonBox $width="min(420px, 85%)" $height="56px" $radius="12px" />
+                        <SkeletonDescGroup>
+                            <SkeletonBox $width="min(460px, 90%)" $height="20px" $radius="6px" />
+                            <SkeletonBox $width="min(380px, 75%)" $height="20px" $radius="6px" />
+                        </SkeletonDescGroup>
+                        <ButtonGroup>
+                            <SkeletonBox $width="140px" $height="44px" $radius="8px" />
+                            <SkeletonBox $width="140px" $height="44px" $radius="8px" />
+                        </ButtonGroup>
+                    </HeroSkeleton>
+                ) : (
+                    <SoftReveal>
+                        <LandingHeroSubtitle>{heroSubtitle}</LandingHeroSubtitle>
+                        <LandingHeroTitle>{heroTitle}</LandingHeroTitle>
+                        <LandingHeroDescription>{heroDescription}</LandingHeroDescription>
+                        <ButtonGroup>
+                            <LinkButton variant="gradient" to="/login">
+                                开始使用
+                            </LinkButton>
+                            <LinkButton variant="secondary" to="/about">
+                                发现更多
+                            </LinkButton>
+                        </ButtonGroup>
+                    </SoftReveal>
+                )}
             </LandingHeroContent>
         </LandingHeroWrapper>
     )
@@ -84,6 +102,22 @@ const LandingHeroContent = styled.div`
     max-width: 800px;
     z-index: 1;
     padding: 0 24px;
+`
+
+const HeroSkeleton = styled.div`
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+`
+
+const SkeletonDescGroup = styled.div`
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
 `
 
 const LandingHeroSubtitle = styled.p`

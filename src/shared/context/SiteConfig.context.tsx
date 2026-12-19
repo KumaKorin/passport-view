@@ -4,6 +4,8 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 
 export const DEFAULT_SITE_LOGO_URL = 'https://i1.mcobj.com/imgb/u1/20250807_68939c68977b5.png'
 
+const SITE_CONFIG_CACHE_KEY = 'miaomc:site-configs:v1'
+
 export const DEFAULT_SITE_CONFIGS: SitePublicConfigsResponse = {
     brand: {
         title: 'MIAOMC Passport',
@@ -21,6 +23,42 @@ export const DEFAULT_SITE_CONFIGS: SitePublicConfigsResponse = {
     }
 }
 
+const normalizeConfigs = (raw?: Partial<SitePublicConfigsResponse> | null): SitePublicConfigsResponse => ({
+    brand: {
+        title: raw?.brand?.title ?? DEFAULT_SITE_CONFIGS.brand.title,
+        description: raw?.brand?.description ?? DEFAULT_SITE_CONFIGS.brand.description,
+        logo_url: raw?.brand?.logo_url ?? DEFAULT_SITE_CONFIGS.brand.logo_url,
+        announcement: raw?.brand?.announcement ?? DEFAULT_SITE_CONFIGS.brand.announcement
+    },
+    landing: {
+        hero_subtitle: raw?.landing?.hero_subtitle ?? DEFAULT_SITE_CONFIGS.landing.hero_subtitle,
+        hero_title: raw?.landing?.hero_title ?? DEFAULT_SITE_CONFIGS.landing.hero_title,
+        hero_description: raw?.landing?.hero_description ?? DEFAULT_SITE_CONFIGS.landing.hero_description
+    },
+    account: {
+        allow_registration_directly:
+            raw?.account?.allow_registration_directly ?? DEFAULT_SITE_CONFIGS.account.allow_registration_directly
+    }
+})
+
+const readCachedSiteConfigs = (): SitePublicConfigsResponse | null => {
+    try {
+        const raw = window.sessionStorage.getItem(SITE_CONFIG_CACHE_KEY)
+        if (!raw) return null
+        return normalizeConfigs(JSON.parse(raw) as Partial<SitePublicConfigsResponse>)
+    } catch {
+        return null
+    }
+}
+
+const writeCachedSiteConfigs = (configs: SitePublicConfigsResponse) => {
+    try {
+        window.sessionStorage.setItem(SITE_CONFIG_CACHE_KEY, JSON.stringify(configs))
+    } catch {
+        // 隐私模式或存储受限时静默忽略
+    }
+}
+
 interface SiteConfigContextValue {
     config: SitePublicConfigsResponse
     loaded: boolean
@@ -29,37 +67,22 @@ interface SiteConfigContextValue {
 
 const SiteConfigContext = createContext<SiteConfigContextValue>({
     config: DEFAULT_SITE_CONFIGS,
-    loaded: false,
+    loaded: true,
     refresh: async () => {}
 })
 
 export const SiteConfigProvider = ({ children }: { children: ReactNode }) => {
-    const [config, setConfig] = useState<SitePublicConfigsResponse>(DEFAULT_SITE_CONFIGS)
-    const [loaded, setLoaded] = useState(false)
+    const [initialCached] = useState<SitePublicConfigsResponse | null>(() => readCachedSiteConfigs())
+    const [config, setConfig] = useState<SitePublicConfigsResponse>(() => initialCached ?? DEFAULT_SITE_CONFIGS)
+    const [loaded, setLoaded] = useState<boolean>(() => initialCached !== null)
 
     const refresh = useCallback(async () => {
         try {
             const res = await siteGetPublicConfigsRequest()
             if (res.success && res.data) {
-                setConfig({
-                    brand: {
-                        title: res.data.brand?.title ?? DEFAULT_SITE_CONFIGS.brand.title,
-                        description: res.data.brand?.description ?? DEFAULT_SITE_CONFIGS.brand.description,
-                        logo_url: res.data.brand?.logo_url ?? DEFAULT_SITE_CONFIGS.brand.logo_url,
-                        announcement: res.data.brand?.announcement ?? DEFAULT_SITE_CONFIGS.brand.announcement
-                    },
-                    landing: {
-                        hero_subtitle: res.data.landing?.hero_subtitle ?? DEFAULT_SITE_CONFIGS.landing.hero_subtitle,
-                        hero_title: res.data.landing?.hero_title ?? DEFAULT_SITE_CONFIGS.landing.hero_title,
-                        hero_description:
-                            res.data.landing?.hero_description ?? DEFAULT_SITE_CONFIGS.landing.hero_description
-                    },
-                    account: {
-                        allow_registration_directly:
-                            res.data.account?.allow_registration_directly ??
-                            DEFAULT_SITE_CONFIGS.account.allow_registration_directly
-                    }
-                })
+                const normalized = normalizeConfigs(res.data)
+                setConfig(normalized)
+                writeCachedSiteConfigs(normalized)
             }
         } catch {
             // 公开配置拉取失败时静默回退至默认值，不阻塞页面正常访问
