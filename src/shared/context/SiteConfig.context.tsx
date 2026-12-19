@@ -23,21 +23,26 @@ export const DEFAULT_SITE_CONFIGS: SitePublicConfigsResponse = {
     }
 }
 
+const asString = (value: unknown, fallback: string): string => (typeof value === 'string' ? value : fallback)
+const asBoolean = (value: unknown, fallback: boolean): boolean => (typeof value === 'boolean' ? value : fallback)
+
 const normalizeConfigs = (raw?: Partial<SitePublicConfigsResponse> | null): SitePublicConfigsResponse => ({
     brand: {
-        title: raw?.brand?.title ?? DEFAULT_SITE_CONFIGS.brand.title,
-        description: raw?.brand?.description ?? DEFAULT_SITE_CONFIGS.brand.description,
-        logo_url: raw?.brand?.logo_url ?? DEFAULT_SITE_CONFIGS.brand.logo_url,
-        announcement: raw?.brand?.announcement ?? DEFAULT_SITE_CONFIGS.brand.announcement
+        title: asString(raw?.brand?.title, DEFAULT_SITE_CONFIGS.brand.title),
+        description: asString(raw?.brand?.description, DEFAULT_SITE_CONFIGS.brand.description),
+        logo_url: asString(raw?.brand?.logo_url, DEFAULT_SITE_CONFIGS.brand.logo_url),
+        announcement: asString(raw?.brand?.announcement, DEFAULT_SITE_CONFIGS.brand.announcement)
     },
     landing: {
-        hero_subtitle: raw?.landing?.hero_subtitle ?? DEFAULT_SITE_CONFIGS.landing.hero_subtitle,
-        hero_title: raw?.landing?.hero_title ?? DEFAULT_SITE_CONFIGS.landing.hero_title,
-        hero_description: raw?.landing?.hero_description ?? DEFAULT_SITE_CONFIGS.landing.hero_description
+        hero_subtitle: asString(raw?.landing?.hero_subtitle, DEFAULT_SITE_CONFIGS.landing.hero_subtitle),
+        hero_title: asString(raw?.landing?.hero_title, DEFAULT_SITE_CONFIGS.landing.hero_title),
+        hero_description: asString(raw?.landing?.hero_description, DEFAULT_SITE_CONFIGS.landing.hero_description)
     },
     account: {
-        allow_registration_directly:
-            raw?.account?.allow_registration_directly ?? DEFAULT_SITE_CONFIGS.account.allow_registration_directly
+        allow_registration_directly: asBoolean(
+            raw?.account?.allow_registration_directly,
+            DEFAULT_SITE_CONFIGS.account.allow_registration_directly
+        )
     }
 })
 

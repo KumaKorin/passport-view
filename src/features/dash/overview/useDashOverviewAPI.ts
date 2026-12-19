@@ -133,6 +133,7 @@ export const useDashOverviewAPI = (): UseDashOverviewAPIResult => {
         let mounted = true
 
         const fetchOverview = async () => {
+            const activitiesReqId = ++activitiesReqIdRef.current
             setStage('loading')
             setError(null)
             if (isPrimary) {
@@ -200,7 +201,7 @@ export const useDashOverviewAPI = (): UseDashOverviewAPIResult => {
                 if (!mounted) return
                 setData(nextData)
 
-                if (isPrimary) {
+                if (isPrimary && activitiesReqId === activitiesReqIdRef.current) {
                     if (activitiesRes?.success && activitiesRes.data) {
                         setActivities({
                             loading: false,
@@ -223,7 +224,7 @@ export const useDashOverviewAPI = (): UseDashOverviewAPIResult => {
                 console.error('Fetch dash overview error:', err)
                 if (!mounted) return
                 setError('获取概览数据失败，请稍后重试')
-                if (isPrimary) {
+                if (isPrimary && activitiesReqId === activitiesReqIdRef.current) {
                     setActivities({
                         loading: false,
                         error: '获取登录活动失败',
@@ -238,6 +239,7 @@ export const useDashOverviewAPI = (): UseDashOverviewAPIResult => {
         fetchOverview()
         return () => {
             mounted = false
+            activitiesReqIdRef.current += 1
         }
     }, [isPrimary, sessionLoading, user])
 

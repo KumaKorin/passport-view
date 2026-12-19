@@ -12,16 +12,20 @@ const isSafeHref = (rawUrl: string): boolean => {
     }
 }
 
-const INLINE_TOKEN_RE = /(`[^`\n]+`|\[([^\]\n]+)\]\(([^)\s]+)\)|\*\*([^*\n]+)\*\*|~~([^~\n]+)~~|\*([^*\n]+)\*)/g
+const INLINE_TOKEN_SOURCE =
+    '(`[^`\\n]+`|\\[([^\\]\\n]+)\\]\\(([^)\\s]+)\\)|\\*\\*([^*\\n]+)\\*\\*|~~([^~\\n]+)~~|\\*([^*\\n]+)\\*)'
+const MAX_INLINE_DEPTH = 6
 
-const renderInline = (text: string, keyPrefix: string): ReactNode[] => {
+const renderInline = (text: string, keyPrefix: string, inLink = false, depth = 0): ReactNode[] => {
+    if (depth >= MAX_INLINE_DEPTH) return [text]
+
+    const tokenRe = new RegExp(INLINE_TOKEN_SOURCE, 'g')
     const nodes: ReactNode[] = []
     let lastIndex = 0
     let match: RegExpExecArray | null
     let tokenIdx = 0
 
-    INLINE_TOKEN_RE.lastIndex = 0
-    while ((match = INLINE_TOKEN_RE.exec(text)) !== null) {
+    while ((match = tokenRe.exec(text)) !== null) {
         if (match.index > lastIndex) {
             nodes.push(text.slice(lastIndex, match.index))
         }
@@ -34,21 +38,21 @@ const renderInline = (text: string, keyPrefix: string): ReactNode[] => {
         } else if (match[2] !== undefined && match[3] !== undefined) {
             const label = match[2]
             const href = match[3]
-            if (isSafeHref(href)) {
+            if (!inLink && isSafeHref(href)) {
                 nodes.push(
                     <a key={key} href={href} target="_blank" rel="noopener noreferrer">
-                        {renderInline(label, `${key}-a`)}
+                        {renderInline(label, `${key}-a`, true, depth + 1)}
                     </a>
                 )
             } else {
-                nodes.push(label)
+                nodes.push(...renderInline(label, `${key}-a`, inLink, depth + 1))
             }
         } else if (match[4] !== undefined) {
-            nodes.push(<strong key={key}>{renderInline(match[4], `${key}-b`)}</strong>)
+            nodes.push(<strong key={key}>{renderInline(match[4], `${key}-b`, inLink, depth + 1)}</strong>)
         } else if (match[5] !== undefined) {
-            nodes.push(<del key={key}>{renderInline(match[5], `${key}-d`)}</del>)
+            nodes.push(<del key={key}>{renderInline(match[5], `${key}-d`, inLink, depth + 1)}</del>)
         } else if (match[6] !== undefined) {
-            nodes.push(<em key={key}>{renderInline(match[6], `${key}-i`)}</em>)
+            nodes.push(<em key={key}>{renderInline(match[6], `${key}-i`, inLink, depth + 1)}</em>)
         } else {
             nodes.push(full)
         }
