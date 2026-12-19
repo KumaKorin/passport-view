@@ -6,7 +6,8 @@ import { useCallback, useState } from 'react'
 
 export const useProfileAPI = () => {
     const [profiles, setProfiles] = useState<ProfileItem[]>([])
-    const [loading, setLoading] = useState(false)
+    const [loading, setLoading] = useState(true)
+    const [initialized, setInitialized] = useState(false)
     const { isPrimary, refresh: refreshSession } = useUserSession()
 
     const fetchProfileList = useCallback(async () => {
@@ -20,6 +21,7 @@ export const useProfileAPI = () => {
             console.error('Fetch profile list error:', err)
         } finally {
             setLoading(false)
+            setInitialized(true)
         }
     }, [])
 
@@ -45,6 +47,7 @@ export const useProfileAPI = () => {
     return {
         profiles,
         loading,
+        initialized,
         isPrimary,
         fetchProfileList,
         setPrimaryProfile

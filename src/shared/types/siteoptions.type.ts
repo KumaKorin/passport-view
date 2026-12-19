@@ -3,6 +3,9 @@ export const SITE_OPTION_KEYS = [
     'site.brand.description',
     'site.brand.logoUrl',
     'site.brand.announcement',
+    'site.landing.heroSubtitle',
+    'site.landing.heroTitle',
+    'site.landing.heroDescription',
     'site.account.allowRegistrationDirectly'
 ] as const
 

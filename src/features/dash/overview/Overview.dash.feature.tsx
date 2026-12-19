@@ -1,8 +1,13 @@
 import styled from '@emotion/styled'
 import { type ProfileRole, type ProfileStatus, profileTextMap } from '@maps/profile.text.map'
+import type { UserActivityItemResponse } from '@schema/api/user/response.schema'
+import MarkdownText from '@ui/MarkdownText.ui'
+import { SkeletonBox, SkeletonCircle, SkeletonText } from '@ui/Skeleton.ui'
 import { useToast } from '@ui/Toast.ui'
 import { formatDateTime } from '@utils/formatDateTime'
 import DashCard from '@widgets/dash/overview/DashCard.dash.widget'
+import RecentActivitiesCard from '@widgets/dash/overview/RecentActivitiesCard.dash.widget'
+import { motion } from 'framer-motion'
 import { useCallback, useRef, useState } from 'react'
 import { FaCalendarCheck, FaCheck, FaEye, FaEyeSlash, FaRegCopy } from 'react-icons/fa6'
 import { HiShieldCheck } from 'react-icons/hi2'
@@ -66,7 +71,95 @@ const MaskedDots = () => (
     </MaskedDotsContainer>
 )
 
-const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
+export interface OverviewActivitiesProps {
+    loading: boolean
+    error: string | null
+    items: UserActivityItemResponse[]
+    total: number
+    onRetry: () => void
+}
+
+const revealTransition = (delay: number) => ({
+    duration: 0.24,
+    delay,
+    ease: [0.22, 1, 0.36, 1] as const
+})
+
+const OverviewSkeleton = () => (
+    <Wrapper>
+        <Container>
+            {[0, 1, 2, 3].map((idx) => (
+                <div key={idx} style={{ gridColumn: 'span 1', display: 'flex' }}>
+                    <StatCard>
+                        <StateCardContent style={{ width: '100%', padding: '6px 0' }}>
+                            <SkeletonCircle $size="48px" $radius="12px" />
+                            <div className="description" style={{ gap: '8px', flex: 1 }}>
+                                <SkeletonText $width="64px" $height="14px" />
+                                <SkeletonText $width="88px" $height="22px" />
+                            </div>
+                        </StateCardContent>
+                    </StatCard>
+                </div>
+            ))}
+            <div style={{ gridColumn: 'span 2', display: 'flex' }}>
+                <ProfilePreviewCard title="我的身份">
+                    <ProfileItemsList>
+                        {[0, 1, 2, 3].map((idx) => (
+                            <ProfileRowItem key={idx}>
+                                <ProfileItemLeft>
+                                    <SkeletonCircle $size="32px" $radius="6px" />
+                                    <SkeletonText $width="110px" $height="15px" />
+                                    <SkeletonBox $width="58px" $height="22px" $radius="6px" />
+                                </ProfileItemLeft>
+                                <ProfileItemRight>
+                                    <SkeletonBox $width="56px" $height="22px" $radius="6px" />
+                                    <SkeletonBox $width="52px" $height="22px" $radius="6px" />
+                                </ProfileItemRight>
+                            </ProfileRowItem>
+                        ))}
+                    </ProfileItemsList>
+                </ProfilePreviewCard>
+            </div>
+            <div style={{ gridColumn: 'span 1', display: 'flex' }}>
+                <RecentActivitiesCard isPrimary loading error={null} items={[]} total={0} onRetry={() => {}} />
+            </div>
+            <div style={{ gridColumn: 'span 1', alignSelf: 'start' }}>
+                <AccountInfoCard title="账户信息">
+                    <PrimaryProfileCard>
+                        <div className="profile" style={{ flex: 1 }}>
+                            <SkeletonCircle $size="36px" $radius="8px" />
+                            <SkeletonText $width="100px" $height="16px" />
+                        </div>
+                        <SkeletonBox $width="58px" $height="22px" $radius="6px" />
+                    </PrimaryProfileCard>
+                    <AccountInfoContent>
+                        {[0, 1, 2, 3].map((idx) => (
+                            <AccountInfoItems key={idx}>
+                                <SkeletonText $width="72px" $height="12px" style={{ marginBottom: '8px' }} />
+                                <SkeletonText $width={idx < 2 ? '82%' : '56%'} $height="16px" />
+                            </AccountInfoItems>
+                        ))}
+                        <Splitter />
+                    </AccountInfoContent>
+                    <TwoStepInfo>
+                        <SkeletonText $width="56px" $height="14px" />
+                        <SkeletonBox $width="72px" $height="22px" $radius="6px" />
+                    </TwoStepInfo>
+                </AccountInfoCard>
+            </div>
+        </Container>
+    </Wrapper>
+)
+
+const OverviewFeature = ({
+    props,
+    loading = false,
+    activities
+}: {
+    props: OverviewFeatureProps
+    loading?: boolean
+    activities: OverviewActivitiesProps
+}) => {
     const { showToast } = useToast()
     const primaryProfile = props.profile.profiles.find((profile) => profile.is_primary)
     const displayCardProfile = primaryProfile ?? (!props.session.isPrimary ? props.profile.profiles[0] : undefined)
@@ -99,17 +192,33 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
         return Math.max(1, Math.floor((Date.now() - d.getTime()) / 86400000) + 1)
     })()
 
+    if (loading) {
+        return <OverviewSkeleton />
+    }
+
     return (
         <Wrapper>
             <Container>
                 {props.announcement && (
-                    <div style={{ gridColumn: '1 / -1' }}>
+                    <motion.div
+                        style={{ gridColumn: '1 / -1' }}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={revealTransition(0)}
+                    >
                         <AnnounceCard title="站内公告">
-                            <p>{props.announcement}</p>
+                            <AnnouncementBody>
+                                <MarkdownText content={props.announcement} />
+                            </AnnouncementBody>
                         </AnnounceCard>
-                    </div>
+                    </motion.div>
                 )}
-                <div style={{ gridColumn: 'span 1', display: 'flex' }}>
+                <motion.div
+                    style={{ gridColumn: 'span 1', display: 'flex' }}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={revealTransition(0.02)}
+                >
                     <StatCard>
                         <StateCardContent>
                             <HiShieldCheck />
@@ -121,8 +230,13 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                             </div>
                         </StateCardContent>
                     </StatCard>
-                </div>
-                <div style={{ gridColumn: 'span 1', display: 'flex' }}>
+                </motion.div>
+                <motion.div
+                    style={{ gridColumn: 'span 1', display: 'flex' }}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={revealTransition(0.05)}
+                >
                     <StatCard>
                         <StateCardContent>
                             <MdPeopleAlt />
@@ -132,8 +246,13 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                             </div>
                         </StateCardContent>
                     </StatCard>
-                </div>
-                <div style={{ gridColumn: 'span 1', display: 'flex' }}>
+                </motion.div>
+                <motion.div
+                    style={{ gridColumn: 'span 1', display: 'flex' }}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={revealTransition(0.08)}
+                >
                     <StatCard>
                         <StateCardContent>
                             <FaCalendarCheck />
@@ -143,8 +262,13 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                             </div>
                         </StateCardContent>
                     </StatCard>
-                </div>
-                <div style={{ gridColumn: 'span 1', display: 'flex' }}>
+                </motion.div>
+                <motion.div
+                    style={{ gridColumn: 'span 1', display: 'flex' }}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={revealTransition(0.11)}
+                >
                     <StatCard>
                         <StateCardContent>
                             <PiPlugsFill />
@@ -154,8 +278,13 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                             </div>
                         </StateCardContent>
                     </StatCard>
-                </div>
-                <div style={{ gridColumn: 'span 2', display: 'flex' }}>
+                </motion.div>
+                <motion.div
+                    style={{ gridColumn: 'span 2', display: 'flex' }}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={revealTransition(0.14)}
+                >
                     <ProfilePreviewCard title="我的身份">
                         {props.profile.profiles.length === 0 ? (
                             <EmptyProfiles>暂无绑定身份</EmptyProfiles>
@@ -183,15 +312,28 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                             </ProfileItemsList>
                         )}
                     </ProfilePreviewCard>
-                </div>
-                <div style={{ gridColumn: 'span 1', display: 'flex' }}>
-                    <RecentActivityCard title="最近活动">
-                        <div>
-                            <p>功能未完成</p>
-                        </div>
-                    </RecentActivityCard>
-                </div>
-                <div style={{ gridColumn: 'span 1', alignSelf: 'start' }}>
+                </motion.div>
+                <motion.div
+                    style={{ gridColumn: 'span 1', display: 'flex' }}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={revealTransition(0.17)}
+                >
+                    <RecentActivitiesCard
+                        isPrimary={props.session.isPrimary}
+                        loading={activities.loading}
+                        error={activities.error}
+                        items={activities.items}
+                        total={activities.total}
+                        onRetry={activities.onRetry}
+                    />
+                </motion.div>
+                <motion.div
+                    style={{ gridColumn: 'span 1', alignSelf: 'start' }}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={revealTransition(0.2)}
+                >
                     <AccountInfoCard title="账户信息">
                         <PrimaryProfileCard>
                             <div className="profile">
@@ -280,7 +422,7 @@ const OverviewFeature = ({ props }: { props: OverviewFeatureProps }) => {
                             <TwoStepBadge>功能未完成</TwoStepBadge>
                         </TwoStepInfo>
                     </AccountInfoCard>
-                </div>
+                </motion.div>
                 <div style={{ gridColumn: '1 / -1' }}>
                     <ComingSoon>—— {__BUILD_VERSION__ ? `构建: ${__BUILD_VERSION__}` : '构建: 未知'} ——</ComingSoon>
                 </div>
@@ -522,23 +664,6 @@ const ComingSoon = styled.div`
     color: var(--color-font-secondary);
 `
 
-const RecentActivityCard = styled(DashCard)`
-    grid-column: span 1;
-    min-height: 400px;
-
-    div {
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-
-        p {
-            color: var(--color-font-secondary);
-        }
-    }
-`
-
 const ProfilePreviewCard = styled(DashCard)`
     grid-column: span 2;
     min-height: 400px;
@@ -771,12 +896,10 @@ const StatCard = styled(DashCard)`
 const AnnounceCard = styled(DashCard)`
     width: 100%;
     grid-column: 1 / -1 !important;
+`
 
-    p {
-        margin: 16px 0 0 0;
-        font-size: var(--font-size-regular);
-        color: var(--color-font-secondary);
-    }
+const AnnouncementBody = styled.div`
+    margin-top: 12px;
 `
 
 const Wrapper = styled.div`

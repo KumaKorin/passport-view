@@ -2,6 +2,7 @@ import styled from '@emotion/styled'
 import { normalizeProfileRole, normalizeProfileStatus, profileTextMap } from '@maps/profile.text.map'
 import type { ProfileItem } from '@schema/api/profile/response.schema'
 import { Button } from '@ui/Button.ui'
+import { SkeletonBox, SkeletonCircle, SkeletonText, SoftReveal } from '@ui/Skeleton.ui'
 import { useToast } from '@ui/Toast.ui'
 import { formatDateTime } from '@utils/formatDateTime'
 import { DEFAULT_AVATAR_URL, getProfileAvatar } from '@utils/getProfileAvatar'
@@ -17,7 +18,7 @@ interface ProfileProps {
 }
 
 const ProfileFeature = ({ profiles: defaultProfiles = [] }: ProfileProps) => {
-    const { profiles, loading, fetchProfileList, setPrimaryProfile } = useProfileAPI()
+    const { profiles, loading, initialized, fetchProfileList, setPrimaryProfile } = useProfileAPI()
     const [switching, setSwitching] = useState(false)
     const { showInfo, showError } = useToast()
     const navigate = useNavigate()
@@ -44,6 +45,7 @@ const ProfileFeature = ({ profiles: defaultProfiles = [] }: ProfileProps) => {
         isPrimary: profile.is_primary,
         createdAt: profile.created_at
     }))
+    const initialLoading = !initialized && displayProfiles.length === 0
 
     return (
         <Wrapper>
@@ -59,29 +61,57 @@ const ProfileFeature = ({ profiles: defaultProfiles = [] }: ProfileProps) => {
                 <div>
                     <Title>
                         <h2>身份管理</h2>
-                        <p>
-                            共 <b>{displayProfiles.length}</b> 个身份
-                            {(loading || switching) && (
-                                <span style={{ marginLeft: 16, color: 'var(--color-primary-500)', fontSize: '14px' }}>
-                                    ↻ {switching ? '正在切换主要身份...' : '正在同步数据...'}
-                                </span>
-                            )}
-                        </p>
+                        {initialLoading ? (
+                            <SkeletonText $width="96px" $height="18px" style={{ marginTop: '6px' }} />
+                        ) : (
+                            <p>
+                                共 <b>{displayProfiles.length}</b> 个身份
+                                {(loading || switching) && (
+                                    <span
+                                        style={{ marginLeft: 16, color: 'var(--color-primary-500)', fontSize: '14px' }}
+                                    >
+                                        ↻ {switching ? '正在切换主要身份...' : '正在同步数据...'}
+                                    </span>
+                                )}
+                            </p>
+                        )}
                     </Title>
                 </div>
 
                 <ProfileContainer>
-                    {displayProfiles.length === 0 ? (
-                        <p>暂无身份</p>
+                    {initialLoading ? (
+                        [0, 1].map((idx) => (
+                            <ProfileSkeletonCard key={idx}>
+                                <ProfileSkeletonHeader>
+                                    <SkeletonCircle $size="48px" $radius="10px" />
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
+                                        <SkeletonText $width="120px" $height="18px" />
+                                        <SkeletonBox $width="68px" $height="22px" $radius="6px" />
+                                    </div>
+                                </ProfileSkeletonHeader>
+                                <div
+                                    style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '16px' }}
+                                >
+                                    <SkeletonText $width="80%" $height="14px" />
+                                    <SkeletonText $width="65%" $height="14px" />
+                                    <SkeletonText $width="72%" $height="14px" />
+                                </div>
+                                <SkeletonBox $width="100%" $height="38px" $radius="8px" style={{ marginTop: '20px' }} />
+                            </ProfileSkeletonCard>
+                        ))
+                    ) : displayProfiles.length === 0 ? (
+                        <SoftReveal>
+                            <p>暂无身份</p>
+                        </SoftReveal>
                     ) : (
                         displayProfiles.map((item) => (
-                            <div key={item.id} style={{ display: 'flex' }}>
+                            <SoftReveal key={item.id} style={{ display: 'flex' }}>
                                 <ProfileCardWidget
                                     profile={item}
                                     loading={loading || switching}
                                     setPrimary={() => handleSetPrimary(item.id)}
                                 />
-                            </div>
+                            </SoftReveal>
                         ))
                     )}
                 </ProfileContainer>
@@ -403,4 +433,19 @@ const Container = styled.div`
     padding: 24px;
 
     box-shadow: 0 2px 10px var(--color-shadow);
+`
+
+const ProfileSkeletonCard = styled.div`
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    border-radius: 10px;
+    background-color: var(--color-card-secondary-bg);
+    border: 1px solid var(--color-card-border);
+`
+
+const ProfileSkeletonHeader = styled.div`
+    display: flex;
+    align-items: center;
+    gap: 14px;
 `

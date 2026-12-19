@@ -6,7 +6,7 @@ import type { AppCreateRequest, AppEditRequest, AppTransferRequest } from '@sche
 import { StopIcon } from '@ui/BigIcons.ui'
 import { Button } from '@ui/Button.ui'
 import { OtpInput } from '@ui/OtpInput.ui'
-import { SkeletonBox, SkeletonCircle, SkeletonText } from '@ui/Skeleton.ui'
+import { SkeletonBox, SkeletonCircle, SkeletonText, SoftReveal } from '@ui/Skeleton.ui'
 import { useToast } from '@ui/Toast.ui'
 import ModalWidget from '@widgets/common/Modal.widget'
 import TipsWidget from '@widgets/common/Tips.widget'
@@ -377,68 +377,72 @@ const OpenPlatformFeature = () => {
                         ))}
                     </AppGrid>
                 ) : apps.length === 0 ? (
-                    isMember ? (
-                        <NoPermissionState>
-                            <StopIcon bg="gray" />
-                            <h3>当前没有权限创建 App</h3>
-                            <p>请联系管理员</p>
-                        </NoPermissionState>
-                    ) : (
-                        <EmptyState>暂无应用，点击上方按钮创建您的第一个应用</EmptyState>
-                    )
+                    <SoftReveal>
+                        {isMember ? (
+                            <NoPermissionState>
+                                <StopIcon bg="gray" />
+                                <h3>当前没有权限创建 App</h3>
+                                <p>请联系管理员</p>
+                            </NoPermissionState>
+                        ) : (
+                            <EmptyState>暂无应用，点击上方按钮创建您的第一个应用</EmptyState>
+                        )}
+                    </SoftReveal>
                 ) : (
-                    <AppGrid>
-                        {apps.map((app) => (
-                            <AppCardWidget
-                                key={app.id}
-                                app={app}
-                                actions={
-                                    <>
-                                        <ActionBtn
-                                            variant="ghost"
-                                            title="应用信息"
-                                            onClick={() => handleOpenDetail(app)}
-                                            disabled={loading || submitting}
-                                        >
-                                            <FaEye />
-                                        </ActionBtn>
-                                        <ActionBtn
-                                            variant="ghost"
-                                            title="应用配置"
-                                            onClick={() => handleOpenEdit(app)}
-                                            disabled={loading || submitting}
-                                        >
-                                            <FaPen />
-                                        </ActionBtn>
-                                        <ActionBtn
-                                            variant="ghost"
-                                            title="轮换密钥"
-                                            onClick={() => handleOpenRotate(app)}
-                                            disabled={loading || submitting}
-                                        >
-                                            <FaRotate />
-                                        </ActionBtn>
-                                        <ActionBtn
-                                            variant="ghost"
-                                            title="转移所有权"
-                                            onClick={() => handleOpenTransfer(app)}
-                                            disabled={loading || submitting}
-                                        >
-                                            <HiSwitchHorizontal />
-                                        </ActionBtn>
-                                        <ActionBtn
-                                            variant="dangerGhost"
-                                            title="删除应用"
-                                            onClick={() => handleOpenDelete(app)}
-                                            disabled={loading || submitting}
-                                        >
-                                            <FaTrashCan />
-                                        </ActionBtn>
-                                    </>
-                                }
-                            />
-                        ))}
-                    </AppGrid>
+                    <SoftReveal>
+                        <AppGrid>
+                            {apps.map((app) => (
+                                <AppCardWidget
+                                    key={app.id}
+                                    app={app}
+                                    actions={
+                                        <>
+                                            <ActionBtn
+                                                variant="ghost"
+                                                title="应用信息"
+                                                onClick={() => handleOpenDetail(app)}
+                                                disabled={loading || submitting}
+                                            >
+                                                <FaEye />
+                                            </ActionBtn>
+                                            <ActionBtn
+                                                variant="ghost"
+                                                title="应用配置"
+                                                onClick={() => handleOpenEdit(app)}
+                                                disabled={loading || submitting}
+                                            >
+                                                <FaPen />
+                                            </ActionBtn>
+                                            <ActionBtn
+                                                variant="ghost"
+                                                title="轮换密钥"
+                                                onClick={() => handleOpenRotate(app)}
+                                                disabled={loading || submitting}
+                                            >
+                                                <FaRotate />
+                                            </ActionBtn>
+                                            <ActionBtn
+                                                variant="ghost"
+                                                title="转移所有权"
+                                                onClick={() => handleOpenTransfer(app)}
+                                                disabled={loading || submitting}
+                                            >
+                                                <HiSwitchHorizontal />
+                                            </ActionBtn>
+                                            <ActionBtn
+                                                variant="dangerGhost"
+                                                title="删除应用"
+                                                onClick={() => handleOpenDelete(app)}
+                                                disabled={loading || submitting}
+                                            >
+                                                <FaTrashCan />
+                                            </ActionBtn>
+                                        </>
+                                    }
+                                />
+                            ))}
+                        </AppGrid>
+                    </SoftReveal>
                 )}
             </Container>
 

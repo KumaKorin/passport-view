@@ -1,7 +1,9 @@
+import { DEFAULT_SITE_LOGO_URL, useSiteConfig } from '@context/SiteConfig.context'
 import { useUserSession } from '@context/UserSession.context'
 import styled from '@emotion/styled'
 import { useScrollThreshold } from '@hooks/useScrollThreshold'
 import { profileTextMap } from '@maps/profile.text.map'
+import { SkeletonCircle, SkeletonText, SoftReveal } from '@ui/Skeleton.ui'
 import { useEffect, useRef, useState } from 'react'
 import { FaGear, FaUser } from 'react-icons/fa6'
 import { HiShieldCheck } from 'react-icons/hi2'
@@ -15,7 +17,17 @@ import ElevateModal from './ElevateModal.widget'
 const DashHeader = () => {
     const [open, setOpen] = useState(false)
     const [elevateOpen, setElevateOpen] = useState(false)
-    const { activeAvatar, activeDisplayName, activeRole, isPrimary, logout } = useUserSession()
+    const { activeAvatar, activeDisplayName, activeRole, isPrimary, loading: sessionLoading, logout } = useUserSession()
+    const { config, loaded: siteConfigLoaded } = useSiteConfig()
+    const configuredLogoUrl = config.brand.logo_url.trim()
+    const [logoFailed, setLogoFailed] = useState(false)
+    const logoUrl = !configuredLogoUrl || logoFailed ? DEFAULT_SITE_LOGO_URL : configuredLogoUrl
+    const brandTitle = config.brand.title.trim()
+    const consoleTitle = !brandTitle || brandTitle === 'MIAOMC Passport' ? 'Passport 控制台' : `${brandTitle} 控制台`
+
+    useEffect(() => {
+        setLogoFailed(false)
+    }, [configuredLogoUrl])
     const isScrolled = useScrollThreshold(10)
     const wrapperRef = useRef<HTMLDivElement>(null)
     const navigate = useNavigate()
@@ -40,8 +52,23 @@ const DashHeader = () => {
             <HeaderContainer>
                 <DashLeft>
                     <HeaderLogo onClick={() => navigate('/dashboard')} style={{ cursor: 'pointer' }}>
-                        <img src="https://i1.mcobj.com/imgb/u1/20250807_68939c68977b5.png" alt="Passport Logo" />
-                        <span className="logo">Passport 控制台</span>
+                        {!siteConfigLoaded ? (
+                            <>
+                                <SkeletonCircle $size="38px" $radius="8px" style={{ marginRight: '6px' }} />
+                                <SkeletonText $width="124px" $height="20px" />
+                            </>
+                        ) : (
+                            <SoftReveal style={{ display: 'flex', alignItems: 'center' }}>
+                                <img
+                                    src={logoUrl}
+                                    alt={brandTitle || 'Passport Logo'}
+                                    onError={() => {
+                                        if (configuredLogoUrl && !logoFailed) setLogoFailed(true)
+                                    }}
+                                />
+                                <span className="logo">{consoleTitle}</span>
+                            </SoftReveal>
+                        )}
                     </HeaderLogo>
                     <DashItemWrapper>
                         <div>
@@ -68,11 +95,23 @@ const DashHeader = () => {
                 <DashRight>
                     <ItemWrapper>
                         <AvatarWrapper ref={wrapperRef}>
-                            <DashRightItem onClick={() => setOpen((prev) => !prev)} style={{ cursor: 'pointer' }}>
-                                <img src={activeAvatar} alt={activeDisplayName} />
-                                <span className="user-name">{activeDisplayName}</span>
-                                {!isPrimary && <ModeBadge variant="restricted">受限模式</ModeBadge>}
-                            </DashRightItem>
+                            {sessionLoading ? (
+                                <DashRightItem>
+                                    <SkeletonCircle $size="32px" $radius="6px" />
+                                    <SkeletonText $width="72px" $height="16px" />
+                                </DashRightItem>
+                            ) : (
+                                <SoftReveal>
+                                    <DashRightItem
+                                        onClick={() => setOpen((prev) => !prev)}
+                                        style={{ cursor: 'pointer' }}
+                                    >
+                                        <img src={activeAvatar} alt={activeDisplayName} />
+                                        <span className="user-name">{activeDisplayName}</span>
+                                        {!isPrimary && <ModeBadge variant="restricted">受限模式</ModeBadge>}
+                                    </DashRightItem>
+                                </SoftReveal>
+                            )}
 
                             <DropdownMenu className={open ? 'show' : ''}>
                                 <MenuUser>
