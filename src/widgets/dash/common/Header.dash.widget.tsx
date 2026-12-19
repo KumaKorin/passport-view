@@ -1,3 +1,4 @@
+import { DEFAULT_SITE_LOGO_URL, useSiteConfig } from '@context/SiteConfig.context'
 import { useUserSession } from '@context/UserSession.context'
 import styled from '@emotion/styled'
 import { useScrollThreshold } from '@hooks/useScrollThreshold'
@@ -16,6 +17,10 @@ const DashHeader = () => {
     const [open, setOpen] = useState(false)
     const [elevateOpen, setElevateOpen] = useState(false)
     const { activeAvatar, activeDisplayName, activeRole, isPrimary, logout } = useUserSession()
+    const { config } = useSiteConfig()
+    const logoUrl = config.brand.logo_url.trim() || DEFAULT_SITE_LOGO_URL
+    const brandTitle = config.brand.title.trim()
+    const consoleTitle = !brandTitle || brandTitle === 'MIAOMC Passport' ? 'Passport 控制台' : `${brandTitle} 控制台`
     const isScrolled = useScrollThreshold(10)
     const wrapperRef = useRef<HTMLDivElement>(null)
     const navigate = useNavigate()
@@ -40,8 +45,8 @@ const DashHeader = () => {
             <HeaderContainer>
                 <DashLeft>
                     <HeaderLogo onClick={() => navigate('/dashboard')} style={{ cursor: 'pointer' }}>
-                        <img src="https://i1.mcobj.com/imgb/u1/20250807_68939c68977b5.png" alt="Passport Logo" />
-                        <span className="logo">Passport 控制台</span>
+                        <img src={logoUrl} alt={brandTitle || 'Passport Logo'} />
+                        <span className="logo">{consoleTitle}</span>
                     </HeaderLogo>
                     <DashItemWrapper>
                         <div>

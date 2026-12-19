@@ -8,7 +8,7 @@ import { SkeletonBox } from '@ui/Skeleton.ui'
 import { useToast } from '@ui/Toast.ui'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-type SectionId = 'brand' | 'announcement' | 'access'
+type SectionId = 'brand' | 'landing' | 'announcement' | 'access'
 type SiteOptionItem = AdminSiteOptionsListResponse[number]
 type DraftValues = Record<SiteOptionKey, string | boolean>
 
@@ -17,6 +17,10 @@ const DEFAULT_FALLBACK: DraftValues = {
     'site.brand.description': '',
     'site.brand.logoUrl': '',
     'site.brand.announcement': '',
+    'site.landing.heroSubtitle': '一个账号即可访问',
+    'site.landing.heroTitle': '所有 MIAOMC 服务',
+    'site.landing.heroDescription':
+        '安全、可信的 MIAOMC 统一鉴权服务。\n使用统一控制台来畅游生态，构建并管理您的身份。',
     'site.account.allowRegistrationDirectly': false
 }
 
@@ -135,6 +139,14 @@ const SiteOptionsPage = () => {
                     </NavLinkBtn>
                     <NavLinkBtn
                         type="button"
+                        $active={activeSection === 'landing'}
+                        onClick={() => handleScrollTo('landing')}
+                    >
+                        <NavBar $active={activeSection === 'landing'} />
+                        <span>首页文案</span>
+                    </NavLinkBtn>
+                    <NavLinkBtn
+                        type="button"
                         $active={activeSection === 'announcement'}
                         onClick={() => handleScrollTo('announcement')}
                     >
@@ -236,7 +248,95 @@ const SiteOptionsPage = () => {
 
                             <Hairline />
 
-                            {/* Section 2: 全站公告 */}
+                            {/* Section 2: 首页文案 */}
+                            <SectionBlock id="site-opt-landing">
+                                <SectionTitle>首页文案</SectionTitle>
+
+                                <OptionRow>
+                                    <OptionLabel>
+                                        <span className="name">首页副标题</span>
+                                        <span className="key">site.landing.heroSubtitle</span>
+                                    </OptionLabel>
+                                    <OptionInput
+                                        type="text"
+                                        maxLength={100}
+                                        value={String(draft['site.landing.heroSubtitle'])}
+                                        onChange={(e) =>
+                                            setDraft((prev) => ({
+                                                ...prev,
+                                                'site.landing.heroSubtitle': e.target.value
+                                            }))
+                                        }
+                                        placeholder="一个账号即可访问"
+                                        disabled={saving}
+                                    />
+                                    {!isDefaultVal('site.landing.heroSubtitle') && (
+                                        <ResetLink
+                                            type="button"
+                                            onClick={() => handleResetField('site.landing.heroSubtitle')}
+                                        >
+                                            恢复默认
+                                        </ResetLink>
+                                    )}
+                                </OptionRow>
+
+                                <OptionRow>
+                                    <OptionLabel>
+                                        <span className="name">首页主标题</span>
+                                        <span className="key">site.landing.heroTitle</span>
+                                    </OptionLabel>
+                                    <OptionInput
+                                        type="text"
+                                        maxLength={100}
+                                        value={String(draft['site.landing.heroTitle'])}
+                                        onChange={(e) =>
+                                            setDraft((prev) => ({ ...prev, 'site.landing.heroTitle': e.target.value }))
+                                        }
+                                        placeholder="所有 MIAOMC 服务"
+                                        disabled={saving}
+                                    />
+                                    {!isDefaultVal('site.landing.heroTitle') && (
+                                        <ResetLink
+                                            type="button"
+                                            onClick={() => handleResetField('site.landing.heroTitle')}
+                                        >
+                                            恢复默认
+                                        </ResetLink>
+                                    )}
+                                </OptionRow>
+
+                                <OptionRow>
+                                    <OptionLabel>
+                                        <span className="name">首页简介</span>
+                                        <span className="key">site.landing.heroDescription</span>
+                                    </OptionLabel>
+                                    <OptionTextarea
+                                        rows={3}
+                                        maxLength={500}
+                                        value={String(draft['site.landing.heroDescription'])}
+                                        onChange={(e) =>
+                                            setDraft((prev) => ({
+                                                ...prev,
+                                                'site.landing.heroDescription': e.target.value
+                                            }))
+                                        }
+                                        placeholder="支持换行显示，例如：安全、可信的 MIAOMC 统一鉴权服务。"
+                                        disabled={saving}
+                                    />
+                                    {!isDefaultVal('site.landing.heroDescription') && (
+                                        <ResetLink
+                                            type="button"
+                                            onClick={() => handleResetField('site.landing.heroDescription')}
+                                        >
+                                            恢复默认
+                                        </ResetLink>
+                                    )}
+                                </OptionRow>
+                            </SectionBlock>
+
+                            <Hairline />
+
+                            {/* Section 3: 全站公告 */}
                             <SectionBlock id="site-opt-announcement">
                                 <SectionHeaderRow>
                                     <SectionTitle>全站公告</SectionTitle>
@@ -487,6 +587,39 @@ const OptionInput = styled.input`
     color: #242428;
     outline: none;
     box-sizing: border-box;
+    transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease;
+
+    &::placeholder {
+        color: #8a8a93;
+    }
+
+    &:focus {
+        border-color: #ea6c24;
+        background: #ffffff;
+    }
+
+    &:disabled {
+        opacity: 0.65;
+    }
+`
+
+const OptionTextarea = styled.textarea`
+    flex: 1;
+    min-width: 0;
+    min-height: 76px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: #f7f7f9;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #242428;
+    outline: none;
+    box-sizing: border-box;
+    resize: vertical;
     transition:
         border-color 0.15s ease,
         background-color 0.15s ease;

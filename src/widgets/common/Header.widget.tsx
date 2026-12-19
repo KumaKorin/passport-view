@@ -1,3 +1,4 @@
+import { useSiteConfig } from '@context/SiteConfig.context'
 import styled from '@emotion/styled'
 import { useScrollThreshold } from '@hooks/useScrollThreshold'
 import { NavLink, useNavigate } from 'react-router'
@@ -5,12 +6,23 @@ import { NavLink, useNavigate } from 'react-router'
 const Header = () => {
     const navigate = useNavigate()
     const isScrolled = useScrollThreshold(10)
+    const { config } = useSiteConfig()
+    const customTitle = config.brand.title.trim()
+    const logoUrl = config.brand.logo_url.trim()
+    const isDefaultTitle = !customTitle || customTitle === 'MIAOMC Passport'
 
     return (
         <HeaderWrapper className={isScrolled ? 'scrolled' : ''}>
             <HeaderContainer>
                 <HeaderLogo onClick={() => navigate('/')}>
-                    <span className="logo">MIAOMC</span> Passport Service
+                    {logoUrl && <img className="brand-icon" src={logoUrl} alt={customTitle || 'MIAOMC Passport'} />}
+                    {isDefaultTitle ? (
+                        <>
+                            <span className="logo">MIAOMC</span> Passport Service
+                        </>
+                    ) : (
+                        <span className="logo">{customTitle}</span>
+                    )}
                 </HeaderLogo>
                 <HeaderItemContainer>
                     <ItemWrapper>
@@ -65,8 +77,19 @@ const HeaderContainer = styled.div`
 `
 
 const HeaderLogo = styled.div`
+    display: flex;
+    align-items: center;
+    cursor: pointer;
     font-size: var(--font-size-regular);
     color: var(--color-font-secondary);
+
+    .brand-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        object-fit: cover;
+        margin-right: 8px;
+    }
 
     .logo {
         font-size: var(--font-size-xmedium);

@@ -1,7 +1,13 @@
+import { DEFAULT_SITE_CONFIGS, useSiteConfig } from '@context/SiteConfig.context'
 import styled from '@emotion/styled'
 import { LinkButton } from '@ui/Button.ui'
 
 const LandingHero = () => {
+    const { config } = useSiteConfig()
+    const heroSubtitle = config.landing.hero_subtitle.trim() || DEFAULT_SITE_CONFIGS.landing.hero_subtitle
+    const heroTitle = config.landing.hero_title.trim() || DEFAULT_SITE_CONFIGS.landing.hero_title
+    const heroDescription = config.landing.hero_description.trim() || DEFAULT_SITE_CONFIGS.landing.hero_description
+
     return (
         <LandingHeroWrapper>
             <BackgroundGlow>
@@ -9,13 +15,9 @@ const LandingHero = () => {
                 <div className="glow right" />
             </BackgroundGlow>
             <LandingHeroContent>
-                <LandingHeroSubtitle>一个账号即可访问</LandingHeroSubtitle>
-                <LandingHeroTitle>所有 MIAOMC 服务</LandingHeroTitle>
-                <LandingHeroDescription>
-                    安全、可信的 MIAOMC 统一鉴权服务。
-                    <br />
-                    使用统一控制台来畅游生态，构建并管理您的身份。
-                </LandingHeroDescription>
+                <LandingHeroSubtitle>{heroSubtitle}</LandingHeroSubtitle>
+                <LandingHeroTitle>{heroTitle}</LandingHeroTitle>
+                <LandingHeroDescription>{heroDescription}</LandingHeroDescription>
                 <ButtonGroup>
                     <LinkButton variant="gradient" to="/login">
                         开始使用
@@ -117,6 +119,7 @@ const LandingHeroDescription = styled.p`
     line-height: 1.6;
     max-width: 600px;
     margin: 0 auto;
+    white-space: pre-line;
 `
 
 const ButtonGroup = styled.div`
