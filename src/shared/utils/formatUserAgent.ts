@@ -6,11 +6,12 @@ export const summarizeUserAgent = (ua?: string | null): string => {
     if (!raw) return '未知设备'
 
     let browser = ''
-    if (/Edg\//i.test(raw)) browser = 'Edge'
+    if (/Edg(?:A|iOS)?\//i.test(raw)) browser = 'Edge'
     else if (/OPR\/|Opera/i.test(raw)) browser = 'Opera'
-    else if (/Firefox\//i.test(raw)) browser = 'Firefox'
-    else if (/Chrome\//i.test(raw) && !/Chromium\//i.test(raw)) browser = 'Chrome'
-    else if (/Safari\//i.test(raw) && !/Chrome\//i.test(raw)) browser = 'Safari'
+    else if (/Firefox\/|FxiOS\//i.test(raw)) browser = 'Firefox'
+    else if (/Chromium\//i.test(raw)) browser = 'Chromium'
+    else if (/Chrome\/|CriOS\//i.test(raw)) browser = 'Chrome'
+    else if (/Safari\//i.test(raw) && !/Chrome\/|CriOS\//i.test(raw)) browser = 'Safari'
     else if (/curl\//i.test(raw)) browser = 'curl'
 
     let os = ''

@@ -8,7 +8,7 @@ import { normalizeProfileStatus, normalizeRole } from '@maps/profile.text.map'
 import type { UserActivityItemResponse } from '@schema/api/user/response.schema'
 import { DEFAULT_AVATAR_URL, getProfileAvatar } from '@utils/getProfileAvatar'
 import { sortProfilesByPrimaryAndCreatedAt } from '@utils/sortProfiles'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 type OverviewStage = 'idle' | 'loading' | 'success' | 'error'
 
@@ -79,16 +79,28 @@ export const useDashOverviewAPI = (): UseDashOverviewAPIResult => {
     const [error, setError] = useState<string | null>(null)
     const [data, setData] = useState<OverviewFeatureProps>(emptyOverviewData)
     const [activities, setActivities] = useState<ActivitiesState>(initialActivitiesState)
+    const mountedRef = useRef(true)
+    const activitiesReqIdRef = useRef(0)
+
+    useEffect(() => {
+        mountedRef.current = true
+        return () => {
+            mountedRef.current = false
+        }
+    }, [])
 
     const fetchActivitiesOnly = useCallback(async () => {
         if (!isPrimary) {
+            activitiesReqIdRef.current += 1
             setActivities(emptyActivitiesState)
             return
         }
 
+        const reqId = ++activitiesReqIdRef.current
         setActivities((prev) => ({ ...prev, loading: true, error: null }))
         try {
             const res = await userGetActivitiesRequest({ offset: 0, limit: OVERVIEW_ACTIVITY_LIMIT })
+            if (!mountedRef.current || reqId !== activitiesReqIdRef.current) return
             if (res.success && res.data) {
                 setActivities({
                     loading: false,
@@ -105,6 +117,7 @@ export const useDashOverviewAPI = (): UseDashOverviewAPIResult => {
                 })
             }
         } catch {
+            if (!mountedRef.current || reqId !== activitiesReqIdRef.current) return
             setActivities({
                 loading: false,
                 error: '网络异常，获取登录活动失败',

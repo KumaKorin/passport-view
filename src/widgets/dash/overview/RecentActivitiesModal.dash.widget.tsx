@@ -7,7 +7,7 @@ import { formatCompactActivityTime, formatDateTime } from '@utils/formatDateTime
 import { summarizeUserAgent } from '@utils/formatUserAgent'
 import { getProfileAvatar } from '@utils/getProfileAvatar'
 import ModalWidget from '@widgets/common/Modal.widget'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
     FaArrowRotateRight,
     FaCheck,
@@ -50,11 +50,25 @@ const RecentActivitiesModal = ({ open, onClose }: RecentActivitiesModalProps) =>
     const [items, setItems] = useState<UserActivityItemResponse[]>([])
     const [total, setTotal] = useState(0)
     const [copiedId, setCopiedId] = useState<number | null>(null)
+    const requestIdRef = useRef(0)
+    const mountedRef = useRef(true)
+    const copyTimerRef = useRef<number | null>(null)
+
+    useEffect(() => {
+        mountedRef.current = true
+        return () => {
+            mountedRef.current = false
+            if (copyTimerRef.current !== null) {
+                window.clearTimeout(copyTimerRef.current)
+            }
+        }
+    }, [])
 
     const fetchActivities = useCallback(async (targetPage: number, targetRange: TimeRangeKey) => {
+        const reqId = ++requestIdRef.current
         setLoading(true)
         setError(null)
-        const offset = Math.min((targetPage - 1) * PAGE_SIZE, MAX_OFFSET)
+        const offset = (targetPage - 1) * PAGE_SIZE
 
         try {
             const res = await userGetActivitiesRequest({
@@ -63,6 +77,8 @@ const RecentActivitiesModal = ({ open, onClose }: RecentActivitiesModalProps) =>
                 from: resolveFromIso(targetRange)
             })
 
+            if (!mountedRef.current || reqId !== requestIdRef.current) return
+
             if (res.success && res.data) {
                 setItems(res.data.items)
                 setTotal(res.data.total)
@@ -70,9 +86,12 @@ const RecentActivitiesModal = ({ open, onClose }: RecentActivitiesModalProps) =>
                 setError(res.message || '加载登录活动失败')
             }
         } catch {
+            if (!mountedRef.current || reqId !== requestIdRef.current) return
             setError('网络异常，加载登录活动失败')
         } finally {
-            setLoading(false)
+            if (mountedRef.current && reqId === requestIdRef.current) {
+                setLoading(false)
+            }
         }
     }, [])
 
@@ -83,8 +102,10 @@ const RecentActivitiesModal = ({ open, onClose }: RecentActivitiesModalProps) =>
 
     useEffect(() => {
         if (!open) {
+            requestIdRef.current += 1
             setRange('all')
             setPage(1)
+            setError(null)
             setCopiedId(null)
         }
     }, [open])
@@ -95,13 +116,25 @@ const RecentActivitiesModal = ({ open, onClose }: RecentActivitiesModalProps) =>
         setPage(1)
     }
 
-    const handleCopyIp = (id: number, ip: string) => {
-        navigator.clipboard.writeText(ip)
-        showToast('IP 地址已复制', { type: 'info' })
-        setCopiedId(id)
-        window.setTimeout(() => {
-            setCopiedId((prev) => (prev === id ? null : prev))
-        }, 1500)
+    const handleCopyIp = async (id: number, ip: string) => {
+        try {
+            if (!navigator.clipboard?.writeText) {
+                throw new Error('Clipboard API unavailable')
+            }
+            await navigator.clipboard.writeText(ip)
+            showToast('IP 地址已复制', { type: 'info' })
+            setCopiedId(id)
+            if (copyTimerRef.current !== null) {
+                window.clearTimeout(copyTimerRef.current)
+            }
+            copyTimerRef.current = window.setTimeout(() => {
+                if (mountedRef.current) {
+                    setCopiedId((prev) => (prev === id ? null : prev))
+                }
+            }, 1500)
+        } catch {
+            showToast('复制失败，请手动复制', { type: 'error' })
+        }
     }
 
     const maxPage = Math.max(1, Math.min(Math.ceil(total / PAGE_SIZE), Math.floor(MAX_OFFSET / PAGE_SIZE) + 1))
@@ -112,7 +145,7 @@ const RecentActivitiesModal = ({ open, onClose }: RecentActivitiesModalProps) =>
         <ModalWidget
             open={open}
             title="全部登录活动"
-            description="展示当前账号近期的网页密码登录与游戏端快捷登录记录（最多可翻阅最近 266 条）。"
+            description="展示当前账号近期的网页密码登录与游戏端快捷登录记录（最多可翻阅最近 260 条）。"
             wide
             hideActions
             onConfirm={onClose}
@@ -124,6 +157,8 @@ const RecentActivitiesModal = ({ open, onClose }: RecentActivitiesModalProps) =>
                         <RangeTab
                             key={opt.key}
                             type="button"
+                            role="tab"
+                            aria-selected={range === opt.key}
                             $active={range === opt.key}
                             onClick={() => handleSelectRange(opt.key)}
                             disabled={loading}

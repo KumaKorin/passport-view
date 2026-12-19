@@ -19,9 +19,15 @@ const DashHeader = () => {
     const [elevateOpen, setElevateOpen] = useState(false)
     const { activeAvatar, activeDisplayName, activeRole, isPrimary, loading: sessionLoading, logout } = useUserSession()
     const { config, loaded: siteConfigLoaded } = useSiteConfig()
-    const logoUrl = config.brand.logo_url.trim() || DEFAULT_SITE_LOGO_URL
+    const configuredLogoUrl = config.brand.logo_url.trim()
+    const [logoFailed, setLogoFailed] = useState(false)
+    const logoUrl = !configuredLogoUrl || logoFailed ? DEFAULT_SITE_LOGO_URL : configuredLogoUrl
     const brandTitle = config.brand.title.trim()
     const consoleTitle = !brandTitle || brandTitle === 'MIAOMC Passport' ? 'Passport 控制台' : `${brandTitle} 控制台`
+
+    useEffect(() => {
+        setLogoFailed(false)
+    }, [configuredLogoUrl])
     const isScrolled = useScrollThreshold(10)
     const wrapperRef = useRef<HTMLDivElement>(null)
     const navigate = useNavigate()
@@ -53,7 +59,13 @@ const DashHeader = () => {
                             </>
                         ) : (
                             <SoftReveal style={{ display: 'flex', alignItems: 'center' }}>
-                                <img src={logoUrl} alt={brandTitle || 'Passport Logo'} />
+                                <img
+                                    src={logoUrl}
+                                    alt={brandTitle || 'Passport Logo'}
+                                    onError={() => {
+                                        if (configuredLogoUrl && !logoFailed) setLogoFailed(true)
+                                    }}
+                                />
                                 <span className="logo">{consoleTitle}</span>
                             </SoftReveal>
                         )}

@@ -1,6 +1,7 @@
 import styled from '@emotion/styled'
 import { type ProfileRole, type ProfileStatus, profileTextMap } from '@maps/profile.text.map'
 import type { UserActivityItemResponse } from '@schema/api/user/response.schema'
+import MarkdownText from '@ui/MarkdownText.ui'
 import { SkeletonBox, SkeletonCircle, SkeletonText } from '@ui/Skeleton.ui'
 import { useToast } from '@ui/Toast.ui'
 import { formatDateTime } from '@utils/formatDateTime'
@@ -206,7 +207,9 @@ const OverviewFeature = ({
                         transition={revealTransition(0)}
                     >
                         <AnnounceCard title="站内公告">
-                            <p>{props.announcement}</p>
+                            <AnnouncementBody>
+                                <MarkdownText content={props.announcement} />
+                            </AnnouncementBody>
                         </AnnounceCard>
                     </motion.div>
                 )}
@@ -893,12 +896,10 @@ const StatCard = styled(DashCard)`
 const AnnounceCard = styled(DashCard)`
     width: 100%;
     grid-column: 1 / -1 !important;
+`
 
-    p {
-        margin: 16px 0 0 0;
-        font-size: var(--font-size-regular);
-        color: var(--color-font-secondary);
-    }
+const AnnouncementBody = styled.div`
+    margin-top: 12px;
 `
 
 const Wrapper = styled.div`

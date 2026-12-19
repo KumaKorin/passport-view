@@ -22,7 +22,7 @@ export const formatCompactActivityTime = (value?: Date | string | number | null)
     const now = Date.now()
     const diffSec = Math.floor((now - date.getTime()) / 1000)
 
-    if (diffSec >= 0 && diffSec < 60) return '刚刚'
+    if (diffSec > -60 && diffSec < 60) return '刚刚'
     if (diffSec >= 60 && diffSec < 3600) return `${Math.floor(diffSec / 60)} 分钟前`
     if (diffSec >= 3600 && diffSec < 86400) return `${Math.floor(diffSec / 3600)} 小时前`
 

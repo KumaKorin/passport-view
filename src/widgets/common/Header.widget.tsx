@@ -2,6 +2,7 @@ import { useSiteConfig } from '@context/SiteConfig.context'
 import styled from '@emotion/styled'
 import { useScrollThreshold } from '@hooks/useScrollThreshold'
 import { SkeletonText, SoftReveal } from '@ui/Skeleton.ui'
+import { useEffect, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router'
 
 const Header = () => {
@@ -11,6 +12,11 @@ const Header = () => {
     const customTitle = config.brand.title.trim()
     const logoUrl = config.brand.logo_url.trim()
     const isDefaultTitle = !customTitle || customTitle === 'MIAOMC Passport'
+    const [logoFailed, setLogoFailed] = useState(false)
+
+    useEffect(() => {
+        setLogoFailed(false)
+    }, [logoUrl])
 
     return (
         <HeaderWrapper className={isScrolled ? 'scrolled' : ''}>
@@ -20,8 +26,13 @@ const Header = () => {
                         <SkeletonText $width="160px" $height="22px" />
                     ) : (
                         <SoftReveal style={{ display: 'flex', alignItems: 'center' }}>
-                            {logoUrl && (
-                                <img className="brand-icon" src={logoUrl} alt={customTitle || 'MIAOMC Passport'} />
+                            {logoUrl && !logoFailed && (
+                                <img
+                                    className="brand-icon"
+                                    src={logoUrl}
+                                    alt={customTitle || 'MIAOMC Passport'}
+                                    onError={() => setLogoFailed(true)}
+                                />
                             )}
                             {isDefaultTitle ? (
                                 <>
